@@ -10,7 +10,7 @@
 
       <div class="px-4 py-6 md:px-6">
         <div v-if="loading" class="py-16 text-center text-gray-500">
-          <div class="inline-block w-6 h-6 rounded-full border-b-2 border-blue-500 animate-spin"></div>
+          <div class="inline-block w-6 h-6 rounded-full border-b-2 border-primary-500 animate-spin"></div>
           <p class="mt-2 text-sm">Cargando métricas...</p>
         </div>
 

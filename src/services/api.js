@@ -71,9 +71,6 @@ const addAuthInterceptor = (apiInstance) => {
     const token = localStorage.getItem('accessToken')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
-      console.log('[API] Adding Authorization header:', config.headers.Authorization)
-    } else {
-      console.log('[API] No accessToken found in localStorage')
     }
     return config
   },
@@ -117,7 +114,7 @@ const addResponseInterceptor = (apiInstance) => {
             const res = await refreshApi.post('jwt/refresh/', { refresh: refreshToken });
           const newAccess = res.data.access;
             
-          localStorage.setItem('accessToken', newAccess);
+          storeRefreshedTokens(newAccess, res.data.refresh);
           originalRequest.headers['Authorization'] = `Bearer ${newAccess}`;
             
             processQueue(null, newAccess);
@@ -125,13 +122,14 @@ const addResponseInterceptor = (apiInstance) => {
             
             return apiInstance(originalRequest);
         } catch (refreshError) {
-            console.log('[API] Token refresh failed, clearing auth and redirecting...');
-            console.log('[API] Refresh error:', refreshError.response?.data || refreshError.message);
             processQueue(refreshError, null);
             isRefreshing = false;
             
-            // Clear all auth data
-            clearAuthData();
+            // Only end the session if the server rejected the refresh token.
+            // Outages and network errors say nothing about the session.
+            if ([400, 401, 403].includes(refreshError.response?.status)) {
+              clearAuthData();
+            }
             
           return Promise.reject(refreshError);
         }
@@ -159,6 +157,18 @@ const addResponseInterceptor = (apiInstance) => {
 );
 }
 
+// Persist refreshed tokens and keep the Pinia store in step with localStorage
+const storeRefreshedTokens = (access, refresh) => {
+  localStorage.setItem('accessToken', access);
+  if (refresh) localStorage.setItem('refreshToken', refresh);
+
+  const auth = getActivePinia()?.state.value.auth;
+  if (auth) {
+    auth.accessToken = access;
+    if (refresh) auth.refreshToken = refresh;
+  }
+}
+
 // Helper function to clear authentication data
 const clearAuthData = () => {
   localStorage.removeItem('accessToken');
@@ -183,7 +193,8 @@ const clearAuthData = () => {
 
   // Redirect to login (only once)
   if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
-    window.location.href = '/login';
+    const next = window.location.pathname + window.location.search;
+    window.location.href = `/login?next=${encodeURIComponent(next)}`;
   }
 }
 

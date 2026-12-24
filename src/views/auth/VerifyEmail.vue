@@ -7,18 +7,18 @@
         
         <!-- Title -->
         <h1 class="mb-2 text-3xl font-extrabold text-center md:text-4xl">
-          <span class="login-gradient-text">Verifica tu Email</span>
+          <span class="text-brand">Verifica tu Email</span>
         </h1>
         
         <!-- Content -->
         <div class="text-center mb-6">
           <div class="mb-4">
-            <i class="fas fa-envelope-open text-6xl text-[#7c3aed] mb-4"></i>
+            <i class="fas fa-envelope-open text-6xl text-primary-600 mb-4"></i>
           </div>
           <p class="text-gray-600 mb-4">
             Hemos enviado un email de verificación a:
           </p>
-          <p class="font-semibold text-[#7c3aed] mb-4">{{ email }}</p>
+          <p class="font-semibold text-primary-600 mb-4">{{ email }}</p>
           <p class="text-sm text-gray-500 mb-6">
             Revisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.
             Si no ves el email, revisa tu carpeta de spam.
@@ -30,14 +30,14 @@
           <button 
             @click="resendEmail" 
             :disabled="loading || resendCooldown > 0"
-            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition disabled:opacity-60"
+            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition disabled:opacity-60"
           >
             {{ loading ? 'Enviando...' : resendCooldown > 0 ? `Reenviar en ${resendCooldown}s` : 'Reenviar Email' }}
           </button>
           
           <router-link 
             to="/login" 
-            class="w-full py-3 rounded-xl font-bold text-lg text-center text-[#7c3aed] border-2 border-[#7c3aed] hover:bg-[#7c3aed] hover:text-white transition"
+            class="w-full py-3 rounded-xl font-bold text-lg text-center text-primary-600 border-2 border-primary-600 hover:bg-primary-600 hover:text-white transition"
           >
             Ir a Iniciar Sesión
           </router-link>
@@ -50,7 +50,7 @@
         <div v-if="success" class="mt-4 text-sm text-center text-green-600">{{ success }}</div>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -116,13 +116,3 @@ const resendEmail = async () => {
   }
 }
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

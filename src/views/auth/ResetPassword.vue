@@ -7,7 +7,7 @@
         
         <!-- Title -->
         <h1 class="mb-2 text-3xl font-extrabold text-center md:text-4xl">
-          <span class="login-gradient-text">Restablecer Contraseña</span>
+          <span class="text-brand">Restablecer Contraseña</span>
         </h1>
         
         <form @submit.prevent="handleResetPassword" class="flex flex-col gap-5 w-full">
@@ -17,7 +17,7 @@
               id="newPassword" 
               v-model="newPassword" 
               type="password" 
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400" 
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400" 
               placeholder="Ingresa tu nueva contraseña..." 
               required 
             />
@@ -29,7 +29,7 @@
               id="confirmPassword" 
               v-model="confirmPassword" 
               type="password" 
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400" 
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400" 
               placeholder="Confirma tu nueva contraseña..." 
               required 
             />
@@ -38,7 +38,7 @@
           <button 
             type="submit" 
             :disabled="loading" 
-            class="w-full py-3 mt-2 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition disabled:opacity-60"
+            class="w-full py-3 mt-2 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition disabled:opacity-60"
           >
             {{ loading ? 'Restableciendo...' : 'Restablecer Contraseña' }}
           </button>
@@ -50,13 +50,13 @@
         <!-- Back to Login -->
         <router-link 
           to="/login" 
-          class="block mt-6 text-center text-[#7c3aed] hover:text-[#22d3ee] underline text-sm"
+          class="block mt-6 text-center text-primary-600 hover:text-primary-800 underline text-sm"
         >
           ← Volver a Iniciar Sesión
         </router-link>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -132,13 +132,3 @@ const handleResetPassword = async () => {
   }
 }
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

@@ -1,16 +1,18 @@
 <template>
-  <p
-    ref="textRef"
-    class="split-parent overflow-hidden inline-block whitespace-normal"
-    :class="className"
-    :style="{
-      textAlign,
-      wordWrap: 'break-word',
-      position: splitType === 'lines' ? 'relative' : 'static'
-    }"
-  >
-    <slot>{{ text }}</slot>
-  </p>
+  <!-- Screen readers get the whole text; the animated copy is split into pieces -->
+  <span class="inline-block" :class="className">
+    <span class="sr-only">{{ text }}</span>
+    <span
+      ref="textRef"
+      aria-hidden="true"
+      class="split-parent overflow-hidden inline-block whitespace-normal"
+      :style="{
+        textAlign,
+        wordWrap: 'break-word',
+        position: splitType === 'lines' ? 'relative' : 'static'
+      }"
+    >{{ text }}</span>
+  </span>
 </template>
 
 <script setup>
@@ -103,6 +105,7 @@ const createSplitText = (el) => {
 
   splitter = new GSAPSplitText(el, {
     type: props.splitType,
+    aria: 'none',
     absolute: absoluteLines,
     linesClass: 'split-line'
   })

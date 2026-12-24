@@ -1,5 +1,5 @@
 <template>
-  <div class="calendar-wrapper" :class="{ 'staff-calendar': isStaff }">
+  <div ref="wrapperRef" class="calendar-wrapper" :class="{ 'staff-calendar': isStaff }">
     <v-date-picker
       class="my-calendar"
       v-model="internalDate"
@@ -11,11 +11,12 @@
       is-inline
       locale="es"
       @dayclick="onDayClick"
+      @did-move="labelArrows"
     />
     <!-- Leyenda -->
-    <div class="flex gap-4 justify-center mt-3 text-xs text-gray-500">
+    <div class="flex gap-4 justify-center mt-3 text-xs text-gray-600">
       <span class="flex gap-1.5 items-center">
-        <span class="inline-block w-3 h-3 rounded-full bg-gradient-to-br from-[#22d3ee] to-[#06b6d4]"></span>
+        <span class="inline-block w-3 h-3 rounded-full bg-primary-600"></span>
         Seleccionada
       </span>
       <span class="flex gap-1.5 items-center">
@@ -209,12 +210,26 @@ watch(() => props.modelValue, (val) => {
   internalDate.value = d;
 })
 
-onMounted(fetchOccupiedEvents)
+// v-calendar gives its arrow buttons no accessible name
+const wrapperRef = ref(null)
+function labelArrows() {
+  nextTick(() => {
+    wrapperRef.value?.querySelector('.vc-prev')?.setAttribute('aria-label', 'Mes anterior')
+    wrapperRef.value?.querySelector('.vc-next')?.setAttribute('aria-label', 'Mes siguiente')
+  })
+}
+
+onMounted(() => {
+  labelArrows()
+  fetchOccupiedEvents()
+})
 </script>
 
 <style scoped>
 /* ── Wrapper ── */
 .calendar-wrapper {
+  width: 100%;
+  max-width: 26rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -228,11 +243,17 @@ onMounted(fetchOccupiedEvents)
   padding: 1.25rem 1.5rem 1.1rem !important;
   background: #fff !important;
   font-family: inherit !important;
-  min-width: 300px;
+  width: 100%;
+  min-width: 280px;
+}
+@media (max-width: 639px) {
+  :deep(.my-calendar.vc-container) { padding: 1rem 0.75rem !important; }
 }
 
 /* ── Header ── */
 :deep(.my-calendar .vc-header) {
+  height: auto !important;
+  min-height: 44px;
   padding: 0 0 0.8rem 0 !important;
   border-bottom: 1.5px solid #e0f2fe !important;
   margin-bottom: 0.6rem !important;
@@ -251,11 +272,11 @@ onMounted(fetchOccupiedEvents)
 /* ── Nav arrows ── */
 :deep(.my-calendar .vc-arrow) {
   border-radius: 0.55rem !important;
-  color: #06b6d4 !important;
+  color: #0e7490 !important;
   background: #f0fdff !important;
   border: 1.5px solid #a5f3fc !important;
-  width: 28px !important;
-  height: 28px !important;
+  width: 44px !important;
+  height: 44px !important;
   transition: background 0.15s !important;
 }
 :deep(.my-calendar .vc-arrow:hover) { background: #cffafe !important; }
@@ -264,7 +285,7 @@ onMounted(fetchOccupiedEvents)
 :deep(.my-calendar .vc-weekday) {
   font-size: 0.68rem !important;
   font-weight: 700 !important;
-  color: #94a3b8 !important;
+  color: #4b5563 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.07em !important;
   padding-bottom: 0.4rem !important;
@@ -274,8 +295,8 @@ onMounted(fetchOccupiedEvents)
 :deep(.my-calendar .vc-day-content) {
   font-size: 0.875rem !important;
   font-weight: 500 !important;
-  width: 36px !important;
-  height: 36px !important;
+  width: min(44px, 100%) !important;
+  height: 44px !important;
   border-radius: 0.65rem !important;
   transition: background 0.15s, color 0.15s, transform 0.1s !important;
   color: #1e293b !important;
@@ -284,15 +305,15 @@ onMounted(fetchOccupiedEvents)
 /* Hover on available days */
 :deep(.my-calendar .vc-day-content:hover:not([disabled])) {
   background: #e0f9ff !important;
-  color: #0891b2 !important;
+  color: #0e7490 !important;
   font-weight: 700 !important;
   transform: scale(1.08) !important;
 }
 
 /* ── Today ── */
 :deep(.my-calendar .vc-day.is-today .vc-day-content) {
-  border: 2px solid #22d3ee !important;
-  color: #0891b2 !important;
+  border: 2px solid #0891b2 !important;
+  color: #0e7490 !important;
   font-weight: 800 !important;
   background: #f0fdff !important;
 }
@@ -320,8 +341,8 @@ onMounted(fetchOccupiedEvents)
   pointer-events: auto !important;
 }
 :deep(.my-calendar .vc-day.is-not-in-month .vc-day-content:not(.vc-occupied)) {
-  opacity: 0.5 !important;
-  color: #94a3b8 !important;
+  opacity: 1 !important;
+  color: #6b7280 !important;
   font-weight: 400 !important;
   background: transparent !important;
   pointer-events: auto !important;
@@ -336,16 +357,22 @@ onMounted(fetchOccupiedEvents)
   opacity: 1 !important;
   cursor: not-allowed !important;
   pointer-events: none !important;
-  width: 30px !important;
-  height: 30px !important;
+  width: min(38px, 100%) !important;
+  height: 38px !important;
 }
 
 /* ── Selection highlight: cyan gradient ── */
 :deep(.my-calendar .vc-highlight-bg-solid) {
-  background: linear-gradient(135deg, #22d3ee, #06b6d4) !important;
+  background: #0e7490 !important;
   border-radius: 0.65rem !important;
-  width: 36px !important;
-  height: 36px !important;
+  width: min(44px, 100%) !important;
+  height: 44px !important;
+}
+/* White text on the selected day */
+:deep(.my-calendar .vc-day-content.vc-highlight-content-solid:not(.vc-occupied)),
+:deep(.my-calendar .vc-day-content.vc-highlight-content-solid:not(.vc-occupied):hover:not([disabled])) {
+  color: #fff !important;
+  background: transparent !important;
 }
 /* Occupied highlight bg: hide it — red comes from .vc-day-content.vc-occupied */
 :deep(.my-calendar .vc-day-layer.vc-red .vc-highlight-bg-solid) {
@@ -355,8 +382,9 @@ onMounted(fetchOccupiedEvents)
 /* ── Row spacing ── */
 :deep(.my-calendar .vc-week) { margin-bottom: 1px !important; }
 
-/* ── Focus ring off ── */
-:deep(.my-calendar .vc-day-content:focus) { box-shadow: none !important; outline: none !important; }
+/* ── Focus ring: keyboard only ── */
+:deep(.my-calendar .vc-day-content:focus) { box-shadow: none !important; }
+:deep(.my-calendar .vc-day-content:focus-visible) { outline: 3px solid #0891b2 !important; outline-offset: 1px; }
 
 /* ── Prevent iOS double-tap zoom on calendar cells ── */
 :deep(.my-calendar .vc-day-content),

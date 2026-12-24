@@ -9,7 +9,7 @@
       <h1 class="mb-2 text-4xl font-extrabold text-center">
         <span class="text-gray-900">Reglamento</span>
         <span
-          class="bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] bg-clip-text text-transparent"
+          class="text-brand"
         >
           General
         </span>
@@ -24,7 +24,7 @@
           :key="idx"
           class="flex gap-3 p-5 bg-white rounded-xl shadow"
         >
-          <div class="flex items-start text-2xl text-blue-600">
+          <div class="flex items-start text-2xl text-primary-600">
             <i :class="regla.icono"></i>
           </div>
           <div>
@@ -158,20 +158,3 @@ Cualquier daño o pérdida en el mobiliario deberá ser cubierto o reemplazado p
   }
 ])
 </script>
-
-<style scoped>
-.faq-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-.regla-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style> 

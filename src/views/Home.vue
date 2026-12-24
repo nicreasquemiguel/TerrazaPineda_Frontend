@@ -1,149 +1,121 @@
 <template>
-  <div class="min-h-screen">
-    <!-- Hero Section -->
-    <section
-      class="overflow-hidden relative min-h-[calc(100vh-4rem)] flex items-center bg-black bg-center bg-cover"
-      style="background-image: url('/hero.jpg')"
-    >
-      <!-- Gradient overlay: darker at edges, lighter in centre so the venue is visible -->
-      <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.70) 100%);"></div>
-
-      <div class="relative w-full px-6 py-24 mx-auto max-w-4xl text-center sm:px-10 lg:py-40">
-        <!-- Logo -->
-        <img src="/tp-white.svg" alt="Terraza Pineda" class="mx-auto mb-10 w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 opacity-90" />
-
-        <!-- Headline -->
-        <h1 class="mb-4 text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
-          <SplitText
-            text="¡CELEBRA "
-            splitType="words"
-            :delay="150"
-            :duration="0.8"
-            :from="{ opacity: 0, y: 50 }"
-            :to="{ opacity: 1, y: 0 }"
-            class="text-white uppercase"
-          />
-          <span class="block uppercase">
-            <span v-html="gradientTypingText"></span><span class="animate-pulse text-white">|</span>
-          </span>
+  <div class="min-h-screen bg-white">
+    <!-- Hero -->
+    <section class="flex overflow-hidden relative items-end bg-black min-h-[calc(100svh-4rem)] sm:items-center">
+      <HeroBackground />
+      <div class="relative px-4 py-12 mx-auto w-full max-w-7xl sm:px-8 sm:py-20">
+        <h1 class="mb-5 max-w-3xl text-5xl font-extrabold tracking-tight text-white leading-[1.05] sm:text-7xl lg:text-8xl">
+          Tu fiesta con <span class="text-glow">alberca</span> en Zapopan
         </h1>
-
-        <!-- Subline -->
-        <p class="mx-auto mb-12 max-w-xl text-base text-white/70 sm:text-lg">
-          El lugar perfecto para tu evento en Zapopan. Terraza privada, alberca y todo lo que necesitas.
+        <p class="mb-4 max-w-xl text-lg text-white/90 sm:text-xl">
+          Terraza privada con alberca climatizada, mobiliario y asador. Para cumpleaños, albercadas y reuniones.
         </p>
-
-        <!-- CTA buttons -->
-        <div class="flex flex-wrap gap-4 justify-center">
-          <router-link
-            to="/reservar"
-            class="relative px-8 py-3.5 text-base font-semibold uppercase tracking-wide text-white rounded-full bg-white/20 border border-white/30 backdrop-blur-md hover:bg-white/30 transition-all shadow-lg whitespace-nowrap group overflow-hidden"
-          >
-            <span class="animated-gradient-text">Reservar ahora</span>
-            <span class="absolute inset-0 pointer-events-none group-hover:button-gradient-shadow"></span>
-          </router-link>
-          <router-link
-            to="/precios"
-            class="relative px-8 py-3.5 text-base font-semibold uppercase tracking-wide text-white rounded-full bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all whitespace-nowrap"
-          >
-            Ver precios
-          </router-link>
-          <router-link
-            to="/login"
-            class="relative px-8 py-3.5 text-base font-semibold uppercase tracking-wide text-white rounded-full bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all whitespace-nowrap"
-          >
-            Mi cuenta
-          </router-link>
+        <router-link to="/precios" class="inline-flex gap-2 items-center mb-6 text-lg font-semibold text-white underline min-h-[44px] decoration-glow decoration-2 underline-offset-4 hover:text-glow">
+          {{ fromPrice ? `Desde ${formatMoney(fromPrice)}, hasta ${maxPeople} personas` : 'Ver paquetes y precios' }}
+          <span aria-hidden="true">→</span>
+        </router-link>
+        <div class="flex flex-col gap-3 max-w-xs sm:flex-row sm:max-w-none">
+          <router-link to="/reservar" class="px-8 text-lg btn-primary min-h-[52px]">Reservar ahora</router-link>
+          <a :href="WHATSAPP_URL" target="_blank" rel="noopener" class="px-8 text-lg text-white border-white/70 btn min-h-[52px] hover:bg-white/15">
+            <Icon icon="mdi:whatsapp" class="w-6 h-6" aria-hidden="true" />
+            WhatsApp
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Features Section -->
-    <section class="py-20 bg-white">
-      <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-        <div class="mb-16 text-center">
-          <h2 class="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">
-            Detalles de renta
-          </h2>
-          <p class="mx-auto max-w-3xl text-xl text-gray-600">
-            A continuacion explicamos los pasos a seguir (Nota: Para reservaciones en linea se envia como solicitud)
-          </p>
+    <!-- Photos -->
+    <section class="py-14 sm:py-20">
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <div class="flex flex-wrap gap-x-6 justify-between items-end mb-5">
+          <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Así es la terraza</h2>
+          <router-link to="/fotos" class="inline-flex gap-1 items-center font-semibold underline min-h-[44px] text-primary-600 hover:text-primary-800">
+            Ver todas las fotos <span aria-hidden="true">→</span>
+          </router-link>
         </div>
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          <img :src="mainPhoto.src" :alt="mainPhoto.alt" loading="lazy" decoding="async" class="object-cover col-span-2 w-full h-full rounded-2xl aspect-[4/3] lg:row-span-2 lg:aspect-square" />
+          <img v-for="photo in smallPhotos" :key="photo.src" :src="photo.thumb" :alt="photo.alt" loading="lazy" decoding="async" class="object-cover w-full rounded-2xl aspect-square" />
+        </div>
+      </div>
+    </section>
 
-        <div class="grid gap-8 items-stretch md:grid-cols-2 lg:grid-cols-3">
-          <div
-            v-for="(feature, i) in features"
-            :key="feature.title"
-            class="relative h-full group"
-          >
-            <div
-              class="absolute inset-0 z-0 rounded-xl translate-x-2 translate-y-2 pointer-events-none"
-              :style="`background: ${cardGradients[i % cardGradients.length]}`"
-            ></div>
-            <div class="relative bg-white backdrop-blur-md rounded-xl border border-gray-200 p-6 z-10 h-full min-h-[220px] flex flex-col transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl">
-              <div class="flex justify-center items-center mb-4 w-12 h-12">
-                <Icon :icon="feature.icon" :class="feature.icon === 'carbon:request-quote' ? 'w-8 h-8 text-black -600' : 'w-12 h-12 text-black -600'" />
-              </div>
-              <h3 class="mb-2 text-xl font-semibold text-gray-900">
-                {{ feature.title }}
-              </h3>
-              <p class="text-gray-600" v-html="feature.description"></p>
+    <!-- What's included + price -->
+    <section class="py-14 sm:py-20 bg-sand">
+      <div class="grid gap-10 px-4 mx-auto max-w-7xl sm:px-8 lg:grid-cols-3 lg:gap-16">
+        <div class="lg:col-span-2">
+          <h2 class="mb-6 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Todo esto va incluido</h2>
+          <ul class="grid grid-cols-2 gap-x-6 gap-y-4 text-gray-900 sm:text-lg">
+            <li v-for="item in included" :key="item.label" class="flex gap-3 items-center">
+              <Icon :icon="item.icon" class="w-6 h-6 shrink-0 text-accent-600" aria-hidden="true" />
+              {{ item.label }}
+            </li>
+          </ul>
+          <p class="mt-6 max-w-xl text-gray-700">También puedes pedir servicios adicionales como DJ, fotografía y catering.</p>
+        </div>
+        <div class="p-6 text-white rounded-2xl sm:p-8 bg-accent-600">
+          <template v-if="fromPrice">
+            <p class="text-lg">Paquetes desde</p>
+            <p class="mb-3 text-5xl font-extrabold tracking-tight">{{ formatMoney(fromPrice) }}</p>
+            <p>De {{ minPeople }} a {{ maxPeople }} personas</p>
+          </template>
+          <p v-else class="mb-3 text-3xl font-extrabold tracking-tight">Paquetes para cada tamaño de fiesta</p>
+          <p class="mb-6">De {{ horario }}</p>
+          <router-link to="/precios" class="w-full bg-white btn text-accent-700 hover:bg-accent-50">Ver todos los precios</router-link>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="py-14 sm:py-20">
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <h2 class="mb-8 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Cómo reservar</h2>
+        <ol class="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+          <li v-for="(step, i) in bookingSteps" :key="step.title" class="flex gap-4 lg:flex-col lg:gap-2">
+            <span class="w-9 text-5xl font-extrabold leading-none shrink-0 text-accent-600" aria-hidden="true">{{ i + 1 }}</span>
+            <div>
+              <h3 class="mb-1 text-xl font-bold text-gray-900">{{ step.title }}</h3>
+              <p class="text-gray-700">{{ step.text }}</p>
             </div>
-          </div>
+          </li>
+        </ol>
+        <div class="pt-6 mt-10 border-t border-gray-200">
+          <h3 class="mb-2 text-lg font-bold text-gray-900">Antes de reservar, ten en cuenta</h3>
+          <ul class="pl-5 space-y-1 max-w-3xl list-disc text-gray-700">
+            <li>El horario es de {{ horario }}, por límite actual del Ayuntamiento.</li>
+            <li>Una persona queda como responsable y entrega una credencial vigente.</li>
+            <li>El lugar se entrega limpio, con la basura recogida.</li>
+            <li>Los cambios de fecha se piden con al menos {{ dateChangeNoticeDays }} días de anticipación.</li>
+          </ul>
+          <router-link to="/reglamento" class="inline-flex gap-1 items-center mt-2 font-semibold underline min-h-[44px] text-primary-600 hover:text-primary-800">
+            Ver reglamento, cambios y cancelaciones <span aria-hidden="true">→</span>
+          </router-link>
         </div>
       </div>
     </section>
 
-    <!-- Services Carousel & Description Section -->
-    <section class="py-20 backdrop-blur-md bg-white/80">
-      <div class="flex flex-col gap-12 items-center px-4 mx-auto max-w-6xl sm:px-6 lg:px-8 md:flex-row">
-        <!-- Carousel -->
-        <div class="w-full md:w-1/2">
-          <div class="overflow-hidden relative rounded-2xl border shadow-xl backdrop-blur-lg border-white/20 bg-white/30">
-            <img :src="serviceSlides[serviceSlideIndex]" class="object-cover w-full h-64 transition-all duration-700" :alt="`Service Slide ${serviceSlideIndex + 1}`" />
-            <button @click="prevServiceSlide" class="absolute left-2 top-1/2 z-10 p-2 text-gray-700 rounded-full shadow transition -translate-y-1/2 bg-white/70 hover:bg-white">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-            <button @click="nextServiceSlide" class="absolute right-2 top-1/2 z-10 p-2 text-gray-700 rounded-full shadow transition -translate-y-1/2 bg-white/70 hover:bg-white">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-            <div class="flex absolute bottom-2 left-1/2 z-10 gap-2 -translate-x-1/2">
-              <button v-for="(img, i) in serviceSlides" :key="i" @click="goToServiceSlide(i)" class="w-2 h-2 rounded-full transition-colors duration-200" :class="serviceSlideIndex === i ? 'bg-[#7c3aed]' : 'bg-gray-300'" />
-            </div>
-          </div>
+    <!-- Location -->
+    <section class="py-14 sm:py-20 bg-sand">
+      <div class="grid gap-8 px-4 mx-auto max-w-7xl sm:px-8 lg:grid-cols-3 lg:gap-16">
+        <div>
+          <h2 class="mb-4 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">¿Dónde estamos?</h2>
+          <address class="text-lg not-italic text-gray-700">
+            Privada Bugambilias 443,<br />
+            Vicente Guerrero, 45134<br />
+            Zapopan, Jal., México
+            <a href="tel:+523334952066" class="flex gap-2 items-center mt-3 min-h-[44px] hover:underline">
+              <Icon icon="mdi:phone-outline" class="w-5 h-5 text-accent-600" aria-hidden="true" /> 33 3495 2066
+            </a>
+            <a href="mailto:terrazapineda7@gmail.com" class="flex gap-2 items-center min-h-[44px] hover:underline">
+              <Icon icon="mdi:email-outline" class="w-5 h-5 text-accent-600" aria-hidden="true" /> terrazapineda7@gmail.com
+            </a>
+          </address>
         </div>
-        <!-- Description -->
-        <div class="w-full text-center md:w-1/2 md:text-left">
-          <h2 class="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">Nuestros Servicios</h2>
-          <p class="mb-6 text-xl text-gray-700">En Terraza Pineda ofrecemos renta de espacio para eventos, albercadas, fiestas infantiles, reuniones familiares y más. Contamos con alberca climatizada, mobiliario, área techada, asador, WiFi, y servicios adicionales como DJ, fotografía y catering para que tu evento sea inolvidable.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Address & Map Section -->
-    <section class="py-20 backdrop-blur-md bg-white/80">
-      <div class="px-4 mx-auto max-w-4xl text-center sm:px-6 lg:px-8">
-        <h2 class="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">¿Dónde estamos?</h2>
-        <div class="flex flex-col gap-2 items-center mb-6 text-lg text-gray-700">
-          <div class="text-2xl font-bold text-gray-900">Terraza Pineda</div>
-          <div>Privada Bugambilias 443,</div>
-          <div>Vicente Guerrero, 45134</div>
-          <div>Zapopan, Jal., México</div>
-          <div class="flex gap-2 justify-center items-center mt-2">
-            <Icon icon="mdi:email-outline" class="w-5 h-5 text-primary-600" />
-            <span>terrazapineda7@gmail.com</span>
-          </div>
-          <div class="flex gap-2 justify-center items-center">
-            <Icon icon="mdi:phone-outline" class="w-5 h-5 text-primary-600" />
-            <span>33 3495 2066</span>
-          </div>
-        </div>
-        <div class="overflow-hidden rounded-2xl border shadow-xl backdrop-blur-lg border-white/20 bg-white/30">
+        <div class="overflow-hidden rounded-2xl lg:col-span-2">
           <iframe
+            title="Mapa de la ubicación de Terraza Pineda"
             src="https://www.google.com/maps?q=Terraza+Pineda,+Privada+Bugambilias+443,+Vicente+Guerrero,+45134+Zapopan,+Jal.,+Mexico&z=12&output=embed"
-            width="100%"
-            height="350"
-            style="border:0;"
+            class="block w-full border-0 h-[350px]"
             allowfullscreen=""
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
@@ -151,192 +123,58 @@
         </div>
       </div>
     </section>
-
   </div>
 </template>
 
 <script setup>
-import SplitText from '@/components/SplitText.vue'
-import { ref, onMounted, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
-import { useVenueConfigStore, formatTimeWords } from '@/stores/venueConfig'
+import api from '@/services/api'
+import HeroBackground from '@/components/HeroBackground.vue'
+import { terrazaPhotos } from '@/assets/terraza/photos'
+import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
+import { formatMoney } from '@/utils/money'
+import { WHATSAPP_URL } from '@/utils/contact'
 
 const venueConfigStore = useVenueConfigStore()
 venueConfigStore.fetchConfig()
-const minimumDeposit = computed(() => venueConfigStore.minimumDeposit)
 const dateChangeNoticeDays = computed(() => venueConfigStore.dateChangeNoticeDays)
+const horario = computed(() => `${formatTimeAmPm(venueConfigStore.openTime)} a ${formatTimeAmPm(venueConfigStore.closeTime)}`)
 
-const typingTexts = [
-  'albercadas!',
-  ' cumpleaños!',
-  ' fiestas!',
-  ' de todo!'
+const mainPhoto = terrazaPhotos.lluvia
+const smallPhotos = [terrazaPhotos.atardecer, terrazaPhotos.mesas, terrazaPhotos.mesasadornos, terrazaPhotos.fiesta]
+
+const packages = ref([])
+const fromPrice = computed(() => packages.value.length ? Math.min(...packages.value.map(p => Number(p.price))) : null)
+const minPeople = computed(() => Math.min(...packages.value.map(p => p.n_people)))
+const maxPeople = computed(() => Math.max(...packages.value.map(p => p.n_people)))
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get('/api/bookings/packages/?limit=10')
+    packages.value = Array.isArray(data) ? data : data.results || []
+  } catch {
+    // The page links to Precios without showing amounts
+  }
+})
+
+const included = [
+  { label: 'Alberca climatizada', icon: 'mdi:pool' },
+  { label: 'Mesas y sillas', icon: 'mdi:table-chair' },
+  { label: 'Mantelería', icon: 'mdi:table' },
+  { label: 'Área techada', icon: 'mdi:home-roof' },
+  { label: 'Asador', icon: 'mdi:grill' },
+  { label: 'Hielera', icon: 'mdi:fridge-outline' },
+  { label: 'Futbolito', icon: 'mdi:soccer' },
+  { label: 'Piñatero', icon: 'mdi:party-popper' },
+  { label: 'WiFi', icon: 'mdi:wifi' },
+  { label: 'Baños', icon: 'mdi:toilet' },
 ]
-const typingText = ref('')
-let textIndex = 0
-let charIndex = 0
-let isDeleting = false
 
-function typeEffect() {
-  const current = typingTexts[textIndex]
-  if (!isDeleting) {
-    typingText.value = current.substring(0, charIndex + 1)
-    charIndex++
-    if (charIndex === current.length) {
-      isDeleting = true
-      setTimeout(typeEffect, 1200)
-      return
-    }
-  } else {
-    typingText.value = current.substring(0, charIndex - 1)
-    charIndex--
-    if (charIndex === 0) {
-      isDeleting = false
-      textIndex = (textIndex + 1) % typingTexts.length
-    }
-  }
-  setTimeout(typeEffect, isDeleting ? 60 : 120)
-}
-
-const features = computed(() => [
-  {
-    title: 'Solicitud de Reserva',
-    description: 'Para apartados en línea, se requiere de una solicitud la cual nos ayudará a comprender su tipo de evento, en caso de aceptarse se les notificará para seguir con el apartado',
-    icon: 'carbon:request-quote'
-  },
-  {
-    title: 'Apartado',
-    description: `Se aparta fecha solamente con $${minimumDeposit.value.toLocaleString()}, los cuales pueden ser depositados, o en la sección de <a href="/reservar" class="text-purple-600 underline">Reservar</a> de esta página o entregados en la terraza.`,
-    icon: 'fluent:money-hand-20-regular'
-  },
-  {
-    title: 'Liquidar',
-    description: 'Debe quedar liquidado antes o al momento de la entrega del lugar. En caso de requerir algún otro servicio durante su evento, notificar al personal correspondiente',
-    icon: 'mdi:cash-remove'
-  },
-  {
-    title: 'Persona Responsable',
-    description: 'Una persona quedará responsable del lugar, se tendrá que entregar una credencial vigente, para cualquier caso de irregularidad.',
-    icon: 'mdi:card-account-details-outline'
-  },
-  {
-    title: 'Horario de Renta',
-    description: `Por el momento, el Ayuntamiento nos ha limitado, al horario de ${formatTimeWords(venueConfigStore.openTime)} hasta ${formatTimeWords(venueConfigStore.closeTime)}. Estamos en proceso de recuperarlo, sin embargo, hasta nuevo aviso estaremos manejando este horario.`,
-    icon: 'mdi:clock-time-four-outline'
-  },
-  {
-    title: 'Cambios o cancelaciones',
-    description: `Cambios de fechas se necesitan hacer con al menos ${dateChangeNoticeDays.value} días de anticipación. Cancelaciones se pierde apartado, sin excepción.`,
-    icon: 'mdi:calendar-remove-outline'
-  },
-  {
-    title: 'Limpieza',
-    description: 'Se tendrá que hacer la limpieza del lugar, se tiene que entregar con la basura y objetos ajenos a la terraza recogidos.',
-    icon: 'mdi:broom'
-  }
+const bookingSteps = computed(() => [
+  { title: 'Elige fecha y paquete', text: 'Manda tu solicitud en línea y cuéntanos de tu evento.' },
+  { title: 'Te confirmamos', text: 'Revisamos tu solicitud y te avisamos si fue aceptada.' },
+  { title: `Aparta con ${formatMoney(venueConfigStore.minimumDeposit)}`, text: 'Paga en línea, por depósito o directamente en la terraza.' },
+  { title: 'Liquida y celebra', text: 'Paga el resto antes de tu evento y recibe la terraza lista.' },
 ])
-
-const cardGradients = [
-  'linear-gradient(90deg, #7c3aed, #22d3ee)',
-  'linear-gradient(90deg, #f472b6, #fbbf24)',
-  'linear-gradient(90deg, #34d399, #a3e635)',
-]
-
-const gradientTypingText = computed(() => {
-  const wordIdx = textIndex % typingTexts.length
-  const gradient = cardGradients[wordIdx % cardGradients.length]
-  const word = typingText.value
-  return `<span style="background: ${gradient}; -webkit-background-clip: text; background-clip: text; color: transparent;">${word.toUpperCase()}</span>`
-})
-
-const serviceSlides = [
-  '/hero.jpg',
-  '/src/assets/terraza/albercaflores.jpg',
-  '/src/assets/terraza/mesas.jpg',
-  '/src/assets/terraza/mesasadornos.jpg',
-]
-const serviceSlideIndex = ref(0)
-let serviceInterval = null
-
-function nextServiceSlide() {
-  serviceSlideIndex.value = (serviceSlideIndex.value + 1) % serviceSlides.length
-}
-function prevServiceSlide() {
-  serviceSlideIndex.value = (serviceSlideIndex.value - 1 + serviceSlides.length) % serviceSlides.length
-}
-function goToServiceSlide(i) {
-  serviceSlideIndex.value = i
-}
-function startServiceAutoplay() {
-  stopServiceAutoplay()
-  serviceInterval = setInterval(nextServiceSlide, 4000)
-}
-function stopServiceAutoplay() {
-  if (serviceInterval) clearInterval(serviceInterval)
-}
-
-onMounted(() => {
-  typeEffect()
-  startServiceAutoplay()
-})
-
-onBeforeUnmount(() => {
-  stopServiceAutoplay()
-})
 </script>
-
-<style>
-.text-shadow-glow {
-  text-shadow: 0 0 8px #7c3aed, 0 0 16px #22d3ee;
-}
-
-.button-gradient-shadow {
-  box-shadow: 0 0 0 4px #fff, 0 4px 32px 0px #7c3aed, 0 4px 32px 8px #22d3ee;
-  border-radius: 20px;
-  z-index: 1;
-  opacity: 0.7;
-  transition: box-shadow 0.3s;
-}
-
-@keyframes float1 {
-  0%, 100% { transform: translate(-50%, 0); }
-  25% { transform: translate(-60%, 10px); }
-  50% { transform: translate(-50%, 30px); }
-  75% { transform: translate(-40%, 10px); }
-}
-@keyframes float2 {
-  0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-10px, 10px); }
-  50% { transform: translate(-20px, 30px); }
-  80% { transform: translate(-10px, 10px); }
-}
-@keyframes float3 {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(10px, -10px); }
-  60% { transform: translate(20px, 20px); }
-  90% { transform: translate(10px, -10px); }
-}
-.animate-circle1 {
-  animation: float1 7s ease-in-out infinite;
-}
-.animate-circle2 {
-  animation: float2 8s ease-in-out infinite;
-}
-.animate-circle3 {
-  animation: float3 9s ease-in-out infinite;
-}
-.animated-gradient-text {
-  background: linear-gradient(270deg, #7c3aed, #22d3ee, #f472b6, #7c3aed);
-  background-size: 600% 600%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-  animation: gradientPulse 5s ease-in-out infinite;
-}
-@keyframes gradientPulse {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-</style>

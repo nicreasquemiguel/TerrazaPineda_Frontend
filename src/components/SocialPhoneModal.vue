@@ -20,14 +20,14 @@
             placeholder="000-000-0000"
             required
             maxlength="12"
-            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
           />
           <p v-if="error" class="mt-2 text-xs text-red-500">{{ error }}</p>
 
           <button
             type="submit"
             :disabled="loading || phone.replace(/\D/g, '').length < 10"
-            class="mt-5 w-full rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] py-3 font-bold text-white shadow-md transition hover:opacity-90 disabled:opacity-50"
+            class="mt-5 w-full rounded-xl bg-primary-600 py-3 font-bold text-white shadow-md transition hover:bg-primary-700 disabled:opacity-50"
           >
             {{ loading ? 'Guardando...' : 'Continuar' }}
           </button>

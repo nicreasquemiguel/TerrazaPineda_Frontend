@@ -5,6 +5,8 @@ import { fileURLToPath, URL } from 'node:url'
 export default defineConfig({
     assetsInclude: ['**/*.HEIC'],
   plugins: [vue()],
+  // Drop console.log from production builds: several log customer and payment data
+  esbuild: { pure: ['console.log'] },
   define: {
     global: 'globalThis',
   },

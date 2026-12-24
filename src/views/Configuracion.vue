@@ -23,8 +23,8 @@
           <!-- Horario del Lugar -->
           <section class="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
             <div class="flex items-center gap-3 mb-4">
-              <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 flex-shrink-0">
-                <i class="text-blue-500 fa-solid fa-clock"></i>
+              <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-50 flex-shrink-0">
+                <i class="text-primary-500 fa-solid fa-clock"></i>
               </div>
               <div>
                 <h2 class="text-base font-bold text-gray-800">Horario del Lugar</h2>
@@ -39,7 +39,7 @@
                   <input
                     v-model="form.open_time"
                     type="time"
-                    class="p-3 w-full text-sm rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    class="p-3 w-full text-sm rounded-lg border focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     :class="timeError ? 'border-red-300' : 'border-gray-300'"
                   />
                 </div>
@@ -48,7 +48,7 @@
                   <input
                     v-model="form.close_time"
                     type="time"
-                    class="p-3 w-full text-sm rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    class="p-3 w-full text-sm rounded-lg border focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     :class="timeError ? 'border-red-300' : 'border-gray-300'"
                   />
                 </div>
@@ -84,7 +84,7 @@
                   inputmode="decimal"
                   min="0"
                   step="1"
-                  class="p-3 pl-6 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="p-3 pl-6 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
               <p class="text-xs text-gray-400">
@@ -113,7 +113,7 @@
                 inputmode="numeric"
                 min="0"
                 step="1"
-                class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               />
               <p class="text-xs text-gray-400">
                 Ejemplo: con un evento en 15 días, un cliente no podría cambiar la fecha (mínimo {{ form.date_change_notice_days || 0 }} días).
@@ -142,7 +142,7 @@
                   inputmode="numeric"
                   min="0"
                   step="1"
-                  class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
               <div>
@@ -155,7 +155,7 @@
                     min="0"
                     max="100"
                     step="1"
-                    class="p-3 pr-8 w-full text-sm rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    class="p-3 pr-8 w-full text-sm rounded-lg border focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     :class="percentError ? 'border-red-300' : 'border-gray-300'"
                   />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">%</span>
@@ -186,7 +186,7 @@
         <button
           @click="save"
           :disabled="saving || loading || !isDirty || !!timeError || !!percentError"
-          class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-5 py-2.5 text-sm font-semibold text-white bg-primary-600 rounded-lg transition hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span v-if="saving" class="flex gap-2 items-center justify-center">
             <div class="w-4 h-4 rounded-full border-2 border-white animate-spin border-t-transparent"></div>

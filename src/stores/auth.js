@@ -39,35 +39,17 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('user', JSON.stringify(userData))
   }
 
+  // Loads the current user, which also confirms the session is still good: an
+  // expired access token is refreshed and retried by the API interceptor.
+  // Only log out when the server rejects the session, not when it is unreachable.
   async function fetchUser() {
     if (!accessToken.value) return
     try {
       const res = await api.get('/auth/users/me/')
       setUser(res.data)
     } catch (error) {
-      console.log('[Auth] Error fetching user, logging out:', error.response?.status);
-      logout()
+      if ([401, 403].includes(error.response?.status)) logout()
     }
-  }
-
-  // Function to check if token is valid
-  async function checkTokenValidity() {
-    if (!accessToken.value) return false
-    
-    try {
-      const res = await api.post('/auth/jwt/verify/', { token: accessToken.value })
-      return res.status === 200
-    } catch (error) {
-      console.log('[Auth] Token is invalid, clearing auth...');
-      logout()
-      return false
-    }
-  }
-
-  // Function to clear auth data when token is invalid
-  function clearInvalidAuth() {
-    console.log('[Auth] Clearing invalid authentication data...');
-    logout()
   }
 
   // Login action for Django JWT
@@ -81,11 +63,6 @@ export const useAuthStore = defineStore('auth', () => {
       await fetchUser()
       return { success: true }
     } catch (error) {
-      console.error('Login error:', error)
-      console.error('Error response:', error.response)
-      console.error('Error message:', error.message)
-      console.error('Error code:', error.code)
-      
       logout()
       
       // Better error handling with more specific messages
@@ -274,7 +251,7 @@ export const useAuthStore = defineStore('auth', () => {
       const res = await api.post('/api/users/social/jwt/', { provider, token })
       setToken(res.data.access, res.data.refresh)
       await fetchUser()
-      const needsPhone = !user.value?.phone
+      const needsPhone = !!user.value && !user.value.phone
       return { success: true, created: res.data.created, needsPhone }
     } catch (error) {
       console.error('[Auth] Social login error:', error.response?.data)
@@ -322,8 +299,6 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     setUser,
     fetchUser,
-    checkTokenValidity,
-    clearInvalidAuth,
     login,
     loginWithSocial,
     register,

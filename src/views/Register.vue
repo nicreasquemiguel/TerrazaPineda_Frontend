@@ -7,7 +7,7 @@
         <img src="/tp.svg" alt="Terraza Pineda Logo" class="mb-4 w-16 h-16" />
         <!-- Title -->
         <h1 class="mb-1 text-3xl font-extrabold text-center md:text-4xl">
-          <span class="login-gradient-text">Crear cuenta</span>
+          <span class="text-brand">Crear cuenta</span>
         </h1>
         <p class="mb-6 text-center text-gray-500 text-sm">Únete a Terraza Pineda</p>
 
@@ -20,7 +20,7 @@
                 id="first_name"
                 v-model="first_name"
                 type="text"
-                class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+                class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
                 placeholder="Tu nombre"
                 required
                 autocomplete="given-name"
@@ -32,7 +32,7 @@
                 id="last_name"
                 v-model="last_name"
                 type="text"
-                class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+                class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
                 placeholder="Tus apellidos"
                 required
                 autocomplete="family-name"
@@ -48,7 +48,7 @@
               type="tel"
               inputmode="numeric"
               @input="formatPhone"
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
               placeholder="000-000-0000"
               required
               autocomplete="tel"
@@ -61,7 +61,7 @@
               id="email"
               v-model="email"
               type="email"
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
               placeholder="tu@correo.com"
               required
               autocomplete="email"
@@ -75,7 +75,7 @@
                 id="password"
                 v-model="password"
                 :type="showPassword ? 'text' : 'password'"
-                class="w-full rounded-xl border border-gray-200 bg-white/60 px-4 py-3 pr-12 text-base focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+                class="w-full rounded-xl border border-gray-200 bg-white/60 px-4 py-3 pr-12 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
                 placeholder="Mínimo 8 caracteres"
                 required
                 autocomplete="new-password"
@@ -83,9 +83,8 @@
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7c3aed] transition"
-                tabindex="-1"
-                aria-label="Mostrar/ocultar contraseña"
+                class="flex absolute right-0.5 top-1/2 justify-center items-center w-11 h-11 text-gray-500 rounded-xl transition -translate-y-1/2 hover:text-primary-600"
+                :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
               >
                 <svg v-if="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -118,7 +117,7 @@
                 v-model="confirmPassword"
                 :type="showConfirmPassword ? 'text' : 'password'"
                 class="w-full rounded-xl border border-gray-200 bg-white/60 px-4 py-3 pr-12 text-base focus:outline-none focus:ring-2 placeholder-gray-400 transition"
-                :class="confirmPassword ? (passwordsMatch ? 'focus:ring-green-400 border-green-300' : 'focus:ring-red-400 border-red-300') : 'focus:ring-[#7c3aed]'"
+                :class="confirmPassword ? (passwordsMatch ? 'focus:ring-green-400 border-green-300' : 'focus:ring-red-400 border-red-300') : 'focus:ring-primary-500'"
                 placeholder="Repite tu contraseña"
                 required
                 autocomplete="new-password"
@@ -126,9 +125,8 @@
               <button
                 type="button"
                 @click="showConfirmPassword = !showConfirmPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7c3aed] transition"
-                tabindex="-1"
-                aria-label="Mostrar/ocultar contraseña"
+                class="flex absolute right-0.5 top-1/2 justify-center items-center w-11 h-11 text-gray-500 rounded-xl transition -translate-y-1/2 hover:text-primary-600"
+                :aria-label="showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
               >
                 <svg v-if="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -156,7 +154,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition disabled:opacity-60"
+            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition disabled:opacity-60"
           >
             {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
           </button>
@@ -166,7 +164,7 @@
         <div class="flex flex-col items-center gap-3 mt-6 w-full">
           <div class="flex items-center w-full gap-2">
             <div class="flex-1 h-px bg-gray-200"></div>
-            <span class="text-xs text-gray-400 whitespace-nowrap">o regístrate con</span>
+            <span class="text-xs text-gray-600 whitespace-nowrap">o regístrate con</span>
             <div class="flex-1 h-px bg-gray-200"></div>
           </div>
           <div class="flex gap-3 w-full">
@@ -188,7 +186,7 @@
               type="button"
               @click="handleFacebookLogin"
               :disabled="socialLoading"
-              class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1877F2] bg-[#1877F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1565d8] transition disabled:opacity-60"
+              class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1565d8] bg-[#1565d8] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1254b5] transition disabled:opacity-60"
             >
               <svg class="h-5 w-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -199,12 +197,12 @@
           <p v-if="socialError" class="text-xs text-red-500 text-center">{{ socialError }}</p>
         </div>
 
-        <router-link to="/login" class="block mt-4 text-center text-sm text-[#7c3aed] hover:text-[#22d3ee] underline transition">
+        <router-link :to="{ path: '/login', query: route.query }" class="flex justify-center items-center mt-2 text-sm min-h-[44px] text-primary-600 hover:text-primary-800 underline transition">
           ¿Ya tienes cuenta? Iniciar sesión
         </router-link>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -212,12 +210,13 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from 'vue-toastification'
 import SocialPhoneModal from '@/components/SocialPhoneModal.vue'
 
 const toast = useToast()
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -301,6 +300,12 @@ const handleRegister = async () => {
 
     if (result.success) {
       localStorage.setItem('pendingEmail', email.value)
+      if (route.query.next) {
+        // Registering also signs in, so a booking in progress can go on right away
+        toast.success('¡Cuenta creada! Continúa donde te quedaste. También te enviamos un correo para verificarla.')
+        router.push(route.query.next)
+        return
+      }
       toast.success('¡Registro exitoso! Revisa tu email para activar tu cuenta')
       router.push({ path: '/auth/verify-email', query: { email: email.value } })
     } else {
@@ -342,13 +347,13 @@ function afterSocialSuccess(result) {
   if (result.needsPhone) {
     showPhoneModal.value = true
   } else {
-    router.push('/mis-reservas')
+    router.push(route.query.next || '/mis-reservas')
   }
 }
 
 function onPhoneSaved() {
   showPhoneModal.value = false
-  router.push('/mis-reservas')
+  router.push(route.query.next || '/mis-reservas')
 }
 
 async function handleGoogleLogin() {
@@ -401,13 +406,3 @@ async function handleFacebookLogin() {
   }
 }
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

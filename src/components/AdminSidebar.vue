@@ -5,17 +5,17 @@
     <div class="flex items-center gap-2 px-5 py-4 border-b border-gray-800">
       <img src="/tp-white.svg" alt="Logo" class="w-8 h-8" />
       <span class="text-sm font-bold text-white">Terraza Pineda</span>
-      <span class="ml-auto text-xs text-gray-600 font-medium">Admin</span>
+      <span class="ml-auto text-xs text-gray-400 font-medium">Admin</span>
     </div>
 
     <!-- User Profile -->
     <div class="p-5 border-b border-gray-800">
       <div class="flex items-center space-x-3">
-        <div class="flex justify-center items-center w-11 h-11 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex-shrink-0">
+        <div class="flex justify-center items-center w-11 h-11 bg-accent-600 rounded-full flex-shrink-0">
           <span class="text-base font-bold text-white">{{ userInitials }}</span>
         </div>
         <div class="flex-1 min-w-0">
-          <router-link to="/perfil" class="block text-sm font-bold text-white truncate hover:text-blue-400 transition-colors">
+          <router-link to="/perfil" class="block text-sm font-bold text-white truncate hover:text-primary-400 transition-colors">
             {{ userName }}
           </router-link>
           <div class="text-xs text-gray-400">{{ userRole }}</div>
@@ -25,11 +25,12 @@
             @click="router.push('/perfil?notifications=true')"
             class="relative p-1.5 text-gray-400 hover:text-white transition-colors"
             title="Notificaciones"
+            aria-label="Notificaciones"
           >
             <i class="fa-solid fa-bell"></i>
             <div v-if="unreadCount > 0" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full"></div>
           </button>
-          <button @click="handleLogout" class="p-1.5 text-gray-400 hover:text-red-400 transition-colors" title="Cerrar Sesión">
+          <button @click="handleLogout" class="p-1.5 text-gray-400 hover:text-red-400 transition-colors" title="Cerrar Sesión" aria-label="Cerrar sesión">
             <i class="fa-solid fa-sign-out-alt"></i>
           </button>
         </div>
@@ -39,25 +40,25 @@
     <!-- Navigation -->
     <div class="overflow-y-auto flex-1 py-3">
       <nav class="px-3 space-y-0.5">
-        <div class="px-3 mb-2 text-xs font-semibold tracking-wider text-gray-600 uppercase">Panel Admin</div>
-        <div
+        <div class="px-3 mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">Panel Admin</div>
+        <router-link
           v-for="item in adminItems"
           :key="item.path"
-          @click="router.push(item.path)"
+          :to="item.path"
           class="flex items-center px-3 py-2.5 rounded-lg transition-colors cursor-pointer"
-          :class="isActive(item.path) ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'"
+          :class="isActive(item.path) ? 'bg-primary-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'"
         >
           <i :class="item.icon + ' w-5 text-center mr-3 text-sm'"></i>
           <span class="text-sm font-medium">{{ item.label }}</span>
-        </div>
+        </router-link>
         <div class="pt-3 pb-1"><div class="border-t border-gray-800"></div></div>
-        <div
-          @click="router.push('/')"
+        <router-link
+          to="/"
           class="flex items-center px-3 py-2.5 rounded-lg transition-colors cursor-pointer text-gray-400 hover:bg-gray-800 hover:text-white"
         >
           <i class="fa-solid fa-globe w-5 text-center mr-3 text-sm"></i>
           <span class="text-sm font-medium">Ver sitio</span>
-        </div>
+        </router-link>
       </nav>
     </div>
   </div>
@@ -73,7 +74,9 @@
         <button
           @click="showProfileMenu = !showProfileMenu"
           data-profile-btn
-          class="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 border-2 border-white shadow overflow-hidden flex-shrink-0"
+          aria-label="Menú de perfil"
+          :aria-expanded="showProfileMenu"
+          class="flex items-center justify-center w-9 h-9 rounded-full bg-accent-600 border-2 border-white shadow overflow-hidden flex-shrink-0"
         >
           <span class="text-sm font-bold text-white">{{ userInitials }}</span>
         </button>
@@ -90,14 +93,14 @@
           >
             <!-- Header -->
             <div class="flex items-center gap-3 px-5 py-4 bg-gradient-to-br from-gray-900 to-black">
-              <div class="flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex-shrink-0">
+              <div class="flex items-center justify-center w-11 h-11 rounded-full bg-accent-600 flex-shrink-0">
                 <span class="text-base font-bold text-white">{{ userInitials }}</span>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-bold text-white truncate">{{ userName }}</div>
                 <div class="text-xs text-gray-400">{{ userRole }}</div>
               </div>
-              <router-link to="/perfil" @click="showProfileMenu = false" class="text-xs text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap">
+              <router-link to="/perfil" @click="showProfileMenu = false" class="text-xs text-primary-400 hover:text-primary-300 transition-colors whitespace-nowrap">
                 Ver perfil →
               </router-link>
             </div>
@@ -105,25 +108,27 @@
             <!-- Nav items -->
             <div class="py-2">
               <div class="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Panel Admin</div>
-              <div
+              <router-link
                 v-for="item in adminItems"
                 :key="item.path"
-                @click="router.push(item.path); showProfileMenu = false"
+                :to="item.path"
+                @click="showProfileMenu = false"
                 class="flex items-center gap-3 px-4 py-2.5 text-sm cursor-pointer transition-colors"
-                :class="isActive(item.path) ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'"
+                :class="isActive(item.path) ? 'bg-primary-50 text-primary-600' : 'text-gray-700 hover:bg-gray-50'"
               >
-                <div class="flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0" :class="isActive(item.path) ? 'bg-blue-100' : 'bg-gray-100'">
-                  <i :class="item.icon + ' text-xs'" :style="isActive(item.path) ? 'color:#2563eb' : 'color:#6b7280'"></i>
+                <div class="flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0" :class="isActive(item.path) ? 'bg-primary-100' : 'bg-gray-100'">
+                  <i :class="item.icon + ' text-xs'" :style="isActive(item.path) ? 'color:#0e7490' : 'color:#6b7280'"></i>
                 </div>
                 <span class="font-medium">{{ item.label }}</span>
-                <i v-if="isActive(item.path)" class="ml-auto fa-solid fa-circle-check text-blue-500 text-xs"></i>
-              </div>
+                <i v-if="isActive(item.path)" class="ml-auto fa-solid fa-circle-check text-primary-500 text-xs"></i>
+              </router-link>
             </div>
 
             <!-- Notifications -->
             <div class="border-t border-gray-100">
-              <div
-                @click="router.push('/perfil?notifications=true'); showProfileMenu = false"
+              <router-link
+                to="/perfil?notifications=true"
+                @click="showProfileMenu = false"
                 class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 cursor-pointer transition-colors hover:bg-gray-50"
               >
                 <div class="relative flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 flex-shrink-0">
@@ -133,7 +138,7 @@
                 <span class="font-medium">Notificaciones</span>
                 <span v-if="unreadCount > 0" class="ml-auto inline-flex items-center px-2 py-0.5 text-xs font-semibold text-white bg-red-500 rounded-full">{{ unreadCount }}</span>
                 <i v-else class="ml-auto fa-solid fa-chevron-right text-gray-300 text-xs"></i>
-              </div>
+              </router-link>
             </div>
 
             <!-- Logout -->
@@ -175,14 +180,14 @@
             <img src="/tp-white.svg" alt="Logo" class="w-7 h-7" />
             <span class="text-sm font-bold text-white">Terraza Pineda</span>
           </div>
-          <button @click="showDrawer = false" class="p-1.5 text-gray-400 hover:text-white transition-colors">
+          <button @click="showDrawer = false" aria-label="Cerrar menú" class="p-1.5 text-gray-400 hover:text-white transition-colors">
             <i class="fa-solid fa-xmark text-base"></i>
           </button>
         </div>
 
         <!-- User info -->
         <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-800">
-          <div class="flex justify-center items-center w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex-shrink-0">
+          <div class="flex justify-center items-center w-10 h-10 bg-accent-600 rounded-full flex-shrink-0">
             <span class="text-sm font-bold text-white">{{ userInitials }}</span>
           </div>
           <div class="flex-1 min-w-0">
@@ -194,26 +199,27 @@
         <!-- Nav items -->
         <div class="overflow-y-auto flex-1 py-3">
           <nav class="px-3 space-y-0.5">
-            <div class="px-3 mb-2 text-xs font-semibold tracking-wider text-gray-600 uppercase">Panel Admin</div>
-            <div
+            <div class="px-3 mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">Panel Admin</div>
+            <router-link
               v-for="item in adminItems"
               :key="item.path"
-              @click="navigate(item.path)"
+              :to="item.path"
+              @click="showDrawer = false"
               class="flex items-center px-3 py-3 rounded-lg transition-colors cursor-pointer"
-              :class="isActive(item.path) ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'"
+              :class="isActive(item.path) ? 'bg-primary-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'"
             >
               <i :class="item.icon + ' w-5 text-center mr-3 text-sm'"></i>
               <span class="text-sm font-medium">{{ item.label }}</span>
-            </div>
+            </router-link>
             <div class="pt-3 pb-1"><div class="border-t border-gray-800"></div></div>
-            <div @click="navigate('/')" class="flex items-center px-3 py-3 rounded-lg transition-colors cursor-pointer text-gray-400 hover:bg-gray-800 hover:text-white">
+            <router-link to="/" @click="showDrawer = false" class="flex items-center px-3 py-3 rounded-lg transition-colors cursor-pointer text-gray-400 hover:bg-gray-800 hover:text-white">
               <i class="fa-solid fa-globe w-5 text-center mr-3 text-sm"></i>
               <span class="text-sm font-medium">Ver sitio</span>
-            </div>
-            <div @click="navigate('/perfil')" class="flex items-center px-3 py-3 rounded-lg transition-colors cursor-pointer text-gray-400 hover:bg-gray-800 hover:text-white">
+            </router-link>
+            <router-link to="/perfil" @click="showDrawer = false" class="flex items-center px-3 py-3 rounded-lg transition-colors cursor-pointer text-gray-400 hover:bg-gray-800 hover:text-white">
               <i class="fa-solid fa-user w-5 text-center mr-3 text-sm"></i>
               <span class="text-sm font-medium">Perfil</span>
-            </div>
+            </router-link>
           </nav>
         </div>
 
@@ -269,11 +275,6 @@ const adminItems = [
 ]
 
 const isActive = (path) => route.path === path
-
-function navigate(path) {
-  showDrawer.value = false
-  router.push(path)
-}
 
 const user = computed(() => authStore.user)
 

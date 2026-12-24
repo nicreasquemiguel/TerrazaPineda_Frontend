@@ -7,7 +7,7 @@
         
         <!-- Title -->
         <h1 class="mb-2 text-3xl font-extrabold text-center md:text-4xl">
-          <span class="login-gradient-text">¿Olvidaste tu Contraseña?</span>
+          <span class="text-brand">¿Olvidaste tu Contraseña?</span>
         </h1>
         <p class="mb-6 text-center text-gray-600">Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña.</p>
         
@@ -18,7 +18,7 @@
               id="email" 
               v-model="email" 
               type="email" 
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400" 
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400" 
               placeholder="Ingresa tu correo electrónico..." 
               required 
             />
@@ -27,7 +27,7 @@
           <button 
             type="submit" 
             :disabled="loading" 
-            class="w-full py-3 mt-2 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition disabled:opacity-60"
+            class="w-full py-3 mt-2 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition disabled:opacity-60"
           >
             {{ loading ? 'Enviando...' : 'Enviar Enlace de Restablecimiento' }}
           </button>
@@ -44,7 +44,7 @@
           <p class="text-gray-600 mb-4">
             Hemos enviado un email de restablecimiento a:
           </p>
-          <p class="font-semibold text-[#7c3aed] mb-4">{{ email }}</p>
+          <p class="font-semibold text-primary-600 mb-4">{{ email }}</p>
           <p class="text-sm text-gray-500 mb-6">
             Revisa tu bandeja de entrada y haz clic en el enlace para restablecer tu contraseña.
             Si no ves el email, revisa tu carpeta de spam.
@@ -54,13 +54,13 @@
         <!-- Back to Login -->
         <router-link 
           to="/login" 
-          class="block mt-6 text-center text-[#7c3aed] hover:text-[#22d3ee] underline text-sm"
+          class="block mt-6 text-center text-primary-600 hover:text-primary-800 underline text-sm"
         >
           ← Volver a Iniciar Sesión
         </router-link>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -110,13 +110,3 @@ const handleForgotPassword = async () => {
   }
 }
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

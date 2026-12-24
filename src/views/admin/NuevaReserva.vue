@@ -16,7 +16,7 @@
           </div>
         </div>
         <div class="w-full h-0.5 bg-gray-100">
-          <div class="h-0.5 bg-indigo-500 transition-all duration-300"
+          <div class="h-0.5 bg-primary-600 transition-all duration-300"
             :style="{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }"></div>
         </div>
       </div>
@@ -41,7 +41,7 @@
             <div class="relative mb-3">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none"></i>
               <input v-model="userSearchQuery" @input="onUserSearch" v-focus-desktop
-                class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition-all"
+                class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all"
                 placeholder="Buscar por nombre, email o teléfono..."
                 style="font-size: 16px;" />
             </div>
@@ -52,9 +52,9 @@
               <button v-for="u in userSearchResults" :key="u.id" @click="selectUser(u)"
                 :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all text-left',
                   selectedUser?.id === u.id
-                    ? 'border-indigo-500 bg-indigo-50'
-                    : 'border-gray-100 bg-white hover:border-indigo-200']">
-                <div class="flex-shrink-0 w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm uppercase">
+                    ? 'border-primary-500 bg-primary-50'
+                    : 'border-gray-100 bg-white hover:border-primary-200']">
+                <div class="flex-shrink-0 w-9 h-9 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-sm uppercase">
                   {{ (u.first_name?.[0] || '') + (u.last_name?.[0] || '') || '?' }}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -62,12 +62,12 @@
                   <div class="text-xs text-gray-400 truncate">{{ u.email }}</div>
                   <div v-if="u.phone" class="text-xs text-gray-400">{{ u.phone }}</div>
                 </div>
-                <i v-if="selectedUser?.id === u.id" class="fa-solid fa-circle-check text-indigo-500 flex-shrink-0"></i>
+                <i v-if="selectedUser?.id === u.id" class="fa-solid fa-circle-check text-primary-500 flex-shrink-0"></i>
               </button>
             </div>
             <div v-else-if="userSearchQuery.length >= 2 && !userSearchLoading" class="py-8 text-center">
               <div class="text-gray-400 text-sm mb-2">Sin resultados para "{{ userSearchQuery }}"</div>
-              <button @click="clientMode = 'guest'" class="text-sm text-indigo-500 font-semibold hover:text-indigo-700">
+              <button @click="clientMode = 'guest'" class="text-sm text-primary-500 font-semibold hover:text-primary-700">
                 + Crear nuevo cliente
               </button>
             </div>
@@ -85,20 +85,20 @@
                 <div>
                   <label class="text-xs font-semibold text-gray-500 mb-1.5 block">Nombre *</label>
                   <input v-model="guestForm.first_name"
-                    class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400"
+                    class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                     placeholder="María" style="font-size: 16px;" />
                 </div>
                 <div>
                   <label class="text-xs font-semibold text-gray-500 mb-1.5 block">Apellido *</label>
                   <input v-model="guestForm.last_name"
-                    class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400"
+                    class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                     placeholder="García" style="font-size: 16px;" />
                 </div>
               </div>
               <div>
                 <label class="text-xs font-semibold text-gray-500 mb-1.5 block">Teléfono *</label>
                 <input v-model="guestForm.phone" type="tel"
-                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                   placeholder="55 1234 5678" style="font-size: 16px;" />
               </div>
               <div>
@@ -106,7 +106,7 @@
                   Correo <span class="font-normal text-gray-300">(opcional)</span>
                 </label>
                 <input v-model="guestForm.email" type="email"
-                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                   placeholder="maria@correo.com" style="font-size: 16px;" />
               </div>
               <p class="text-xs text-gray-400 pt-1">
@@ -122,9 +122,9 @@
           <h2 class="text-xl font-bold text-gray-900 mb-1">¿Cuándo es el evento?</h2>
           <p class="text-sm text-gray-400 mb-5">Selecciona una fecha disponible.</p>
           <CalendarPicker v-model="selectedDate" :isStaff="false" />
-          <div v-if="selectedDate" class="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-indigo-50 border border-indigo-200">
-            <i class="fa-solid fa-calendar-check text-indigo-500 flex-shrink-0"></i>
-            <span class="text-sm font-semibold text-indigo-800 capitalize">{{ formatDate(selectedDate) }}</span>
+          <div v-if="selectedDate" class="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-primary-50 border border-primary-200">
+            <i class="fa-solid fa-calendar-check text-primary-500 flex-shrink-0"></i>
+            <span class="text-sm font-semibold text-primary-800 capitalize">{{ formatDate(selectedDate) }}</span>
           </div>
         </div>
 
@@ -139,10 +139,10 @@
             <button v-for="pkg in packages" :key="pkg.id" @click="selectedPackage = pkg"
               :class="['w-full flex items-center gap-4 px-4 py-4 rounded-xl border-2 transition-all text-left',
                 selectedPackage?.id === pkg.id
-                  ? 'border-indigo-500 bg-indigo-50'
-                  : 'border-gray-100 bg-white hover:border-indigo-200']">
-              <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-indigo-100 flex items-center justify-center">
-                <i :class="[pkg.icon || 'fa-solid fa-users', 'text-indigo-600 text-lg']"></i>
+                  ? 'border-primary-500 bg-primary-50'
+                  : 'border-gray-100 bg-white hover:border-primary-200']">
+              <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-primary-100 flex items-center justify-center">
+                <i :class="[pkg.icon || 'fa-solid fa-users', 'text-primary-600 text-lg']"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="font-bold text-sm text-gray-900">{{ pkg.title }}</div>
@@ -150,7 +150,7 @@
               </div>
               <div class="text-right flex-shrink-0">
                 <div class="font-bold text-gray-900">${{ Math.round(pkg.price).toLocaleString('es-MX') }}</div>
-                <i v-if="selectedPackage?.id === pkg.id" class="fa-solid fa-circle-check text-indigo-500 mt-0.5 block"></i>
+                <i v-if="selectedPackage?.id === pkg.id" class="fa-solid fa-circle-check text-primary-500 mt-0.5 block"></i>
               </div>
             </button>
           </div>
@@ -170,12 +170,12 @@
             <button v-for="extra in extras" :key="extra.id" @click="toggleExtra(extra)"
               :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all text-left',
                 isExtraSelected(extra.id)
-                  ? 'border-indigo-500 bg-indigo-50'
+                  ? 'border-primary-500 bg-primary-50'
                   : 'border-gray-100 bg-white hover:border-gray-200']">
               <i :class="[extra.icon || 'fa-solid fa-star', 'text-gray-400 w-4 text-center flex-shrink-0 text-sm']"></i>
               <div class="flex-1 text-sm font-semibold text-gray-800">{{ extra.name }}</div>
               <div class="text-sm font-medium text-gray-500 flex-shrink-0">${{ Number(extra.price).toLocaleString('es-MX') }}</div>
-              <i v-if="isExtraSelected(extra.id)" class="fa-solid fa-circle-check text-indigo-500 flex-shrink-0"></i>
+              <i v-if="isExtraSelected(extra.id)" class="fa-solid fa-circle-check text-primary-500 flex-shrink-0"></i>
             </button>
           </div>
         </div>
@@ -273,13 +273,13 @@
             </div>
             <div class="flex gap-2">
               <input v-model="newDiscount.description"
-                class="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                class="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                 placeholder="Descripción" style="font-size: 16px;" />
               <input v-model.number="newDiscount.amount" type="number" min="1"
-                class="w-24 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                class="w-24 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400"
                 placeholder="$0" style="font-size: 16px;" />
               <button @click="addDiscount" :disabled="!newDiscount.description.trim() || !(newDiscount.amount > 0)"
-                class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-xl bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                 <i class="fa-solid fa-plus text-xs"></i>
               </button>
             </div>
@@ -291,7 +291,7 @@
           <h2 class="text-xl font-bold text-gray-900 mb-1">Notas adicionales</h2>
           <p class="text-sm text-gray-400 mb-5">Opcionales — agrega cualquier detalle relevante del evento.</p>
           <textarea v-model="description" rows="6"
-            class="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition-all"
+            class="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all"
             placeholder="Ej: Cumpleaños de 15 años, requieren decoración especial, acceso a las 16:00..."
             style="font-size: 16px;"></textarea>
         </div>
@@ -305,7 +305,7 @@
             <!-- Client -->
             <div class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-user text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-user text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Cliente</span>
               </div>
               <div class="font-semibold text-gray-900">{{ clientDisplayName }}</div>
@@ -319,7 +319,7 @@
             <!-- Date -->
             <div class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-calendar text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-calendar text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Fecha</span>
               </div>
               <div class="font-semibold text-gray-900 capitalize">{{ formatDate(selectedDate) }}</div>
@@ -328,7 +328,7 @@
             <!-- Package + extras -->
             <div class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-box text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-box text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Paquete</span>
               </div>
               <div class="flex justify-between text-sm">
@@ -350,7 +350,7 @@
             <div v-if="customCharges.length > 0 || couponPreview || manualDiscounts.length > 0"
               class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-receipt text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-receipt text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Ajustes</span>
               </div>
               <div v-for="(charge, idx) in customCharges" :key="`c${idx}`" class="flex justify-between text-sm mt-1">
@@ -370,7 +370,7 @@
             <!-- Description -->
             <div v-if="description.trim()" class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-note-sticky text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-note-sticky text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Notas</span>
               </div>
               <div class="text-sm text-gray-700 whitespace-pre-line">{{ description }}</div>
@@ -379,11 +379,11 @@
             <!-- Initial status -->
             <div class="px-4 py-4 bg-white rounded-xl border border-gray-100 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-circle-dot text-indigo-400 text-xs w-3.5 text-center"></i>
+                <i class="fa-solid fa-circle-dot text-primary-400 text-xs w-3.5 text-center"></i>
                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Estado inicial</span>
               </div>
               <select v-model="initialStatus"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200"
                 style="font-size: 16px;">
                 <option value="solicitud">Solicitud</option>
                 <option value="aceptacion">Aceptación</option>
@@ -394,8 +394,8 @@
           </div>
 
           <!-- Total breakdown -->
-          <div class="mt-4 px-4 py-3 bg-indigo-50 border border-indigo-200 rounded-xl space-y-1">
-            <div class="flex justify-between text-sm text-indigo-600">
+          <div class="mt-4 px-4 py-3 bg-primary-50 border border-primary-200 rounded-xl space-y-1">
+            <div class="flex justify-between text-sm text-primary-600">
               <span>Subtotal</span>
               <span>${{ subtotalPrice.toLocaleString('es-MX') }}</span>
             </div>
@@ -404,7 +404,7 @@
               <span>Ajustes</span>
               <span>{{ totalAdjustments > 0 ? '+' : '' }}${{ totalAdjustments.toLocaleString('es-MX') }}</span>
             </div>
-            <div class="flex justify-between font-bold text-indigo-700 text-base pt-1 border-t border-indigo-200">
+            <div class="flex justify-between font-bold text-primary-700 text-base pt-1 border-t border-primary-200">
               <span>Total estimado</span>
               <span>${{ totalPrice.toLocaleString('es-MX') }}</span>
             </div>
@@ -429,7 +429,7 @@
         Omitir
       </button>
       <button @click="handleNext" :disabled="!canProceed || submitting"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-700 active:scale-[0.98]">
+        class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary-700 active:scale-[0.98]">
         <i v-if="submitting" class="fa-solid fa-circle-notch fa-spin"></i>
         <template v-else>
           {{ currentStep === STEPS.length - 1 ? 'Crear Reserva' : 'Continuar' }}
@@ -447,6 +447,7 @@ import { useToast } from 'vue-toastification'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import CalendarPicker from '@/ReservarForm/CalendarPicker.vue'
 import api from '@/services/api'
+import { toDateString, toVenueDateTime } from '@/utils/dates'
 
 const router = useRouter()
 const toast = useToast()
@@ -663,11 +664,11 @@ async function submitBooking() {
   submitting.value = true
   submitError.value = ''
   try {
-    const d = selectedDate.value instanceof Date ? selectedDate.value : new Date(selectedDate.value)
+    const eventDate = toVenueDateTime(toDateString(selectedDate.value))
     const payload = {
       package_id: selectedPackage.value.id,
-      start_datetime: d.toISOString(),
-      end_datetime: d.toISOString(),
+      start_datetime: eventDate,
+      end_datetime: eventDate,
       extra_service_ids: selectedExtras.value.map(e => e.id),
       description: description.value || '',
       status: initialStatus.value,
@@ -685,34 +686,55 @@ async function submitBooking() {
     const res = await api.post('/api/bookings/bookings/', payload)
     const bookingId = res.data.id
 
+    // The booking already exists from here on, so a failure below must not look like
+    // the booking failed: retrying would only collide with the one just created.
+    const notApplied = []
+
     // Apply custom charges
     for (const charge of customCharges.value) {
-      await api.post(`/api/bookings/bookings/${bookingId}/add_custom_charge/`, {
-        description: charge.description,
-        price: charge.price,
-      })
+      try {
+        await api.post(`/api/bookings/bookings/${bookingId}/add_custom_charge/`, {
+          description: charge.description,
+          price: charge.price,
+        })
+      } catch {
+        notApplied.push(`el cargo "${charge.description}"`)
+      }
     }
 
     // Apply coupon
     if (couponCode.value && couponPreview.value) {
-      await api.post(`/api/bookings/bookings/${bookingId}/apply_coupon/`, {
-        code: couponCode.value,
-      })
+      try {
+        await api.post(`/api/bookings/bookings/${bookingId}/apply_coupon/`, {
+          code: couponCode.value,
+        })
+      } catch {
+        notApplied.push(`el cupón "${couponCode.value}"`)
+      }
     }
 
     // Apply manual discounts
     for (const disc of manualDiscounts.value) {
-      await api.post(`/api/bookings/bookings/${bookingId}/add_discount/`, {
-        description: disc.description,
-        amount: disc.amount,
-      })
+      try {
+        await api.post(`/api/bookings/bookings/${bookingId}/add_discount/`, {
+          description: disc.description,
+          amount: disc.amount,
+        })
+      } catch {
+        notApplied.push(`el descuento "${disc.description}"`)
+      }
     }
 
     toast.success('Reserva creada exitosamente')
+    if (notApplied.length) {
+      toast.warning(`La reserva se creó, pero no se pudo aplicar ${notApplied.join(' ni ')}. Agrégalo desde el detalle.`, { timeout: 12000 })
+    }
     router.push(`/detalle-reserva/${bookingId}`)
   } catch (err) {
     const data = err.response?.data
-    if (data && typeof data === 'object') {
+    if (String(data?.start_datetime).includes('not available')) {
+      submitError.value = 'Esta fecha ya está ocupada. Elige otra fecha.'
+    } else if (data && typeof data === 'object') {
       submitError.value = Object.values(data).flat().join(' ')
     } else {
       submitError.value = 'Error al crear la reserva. Intenta de nuevo.'

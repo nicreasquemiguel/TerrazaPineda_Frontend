@@ -1,13 +1,11 @@
 <template>
   <div class="min-h-screen">
     <!-- Hero Section -->
-    <section class="relative overflow-hidden bg-black bg-cover bg-center min-h-[55vh] flex items-center"
-      style="background-image: url('/hero.jpg')">
-      <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.72) 100%);"></div>
-      <div class="relative w-full px-6 py-20 mx-auto max-w-4xl text-center">
-        <img src="/tp-white.svg" alt="Terraza Pineda" class="mx-auto mb-8 w-16 h-16 sm:w-20 sm:h-20 lg:w-28 lg:h-28 opacity-90" />
-        <h1 class="mb-4 text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">Precios y Paquetes</h1>
-        <p class="mx-auto max-w-xl text-base text-white/70 sm:text-lg">
+    <section class="relative overflow-hidden bg-black min-h-[40vh] flex items-end">
+      <HeroBackground />
+      <div class="relative px-4 pt-28 pb-10 mx-auto w-full max-w-7xl sm:px-8">
+        <h1 class="mb-4 text-5xl font-extrabold tracking-tight text-white leading-[1.05] sm:text-6xl lg:text-7xl">Precios y Paquetes</h1>
+        <p class="max-w-xl text-lg text-white/90">
           Paquetes hechos para cualquier ocasión. Contáctanos si tienes alguna duda.
         </p>
       </div>
@@ -15,92 +13,52 @@
 
     <!-- Carousel Section -->
     <section class="py-10 bg-white">
-      <div class="max-w-5xl px-4 mx-auto">
-        <div class="relative overflow-hidden rounded-2xl shadow-lg group">
-          <img
-            :src="slides[currentSlide]"
-            class="object-cover w-full h-64 sm:h-80 lg:h-96 transition-all duration-700"
-            :alt="`Slide ${currentSlide + 1}`"
-          />
-          <!-- Left arrow -->
-          <button
-            @click="prevSlide"
-            class="absolute z-10 p-2.5 text-gray-700 transition -translate-y-1/2 rounded-full shadow-md left-3 top-1/2 bg-white/90 hover:bg-white"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <!-- Right arrow -->
-          <button
-            @click="nextSlide"
-            class="absolute z-10 p-2.5 text-gray-700 transition -translate-y-1/2 rounded-full shadow-md right-3 top-1/2 bg-white/90 hover:bg-white"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-          <!-- Dots -->
-          <div class="absolute z-10 flex gap-2 -translate-x-1/2 bottom-3 left-1/2">
-            <button
-              v-for="(img, i) in slides"
-              :key="i"
-              @click="goToSlide(i)"
-              class="w-2 h-2 transition-all duration-200 rounded-full"
-              :class="currentSlide === i ? 'bg-white scale-125' : 'bg-white/50'"
-            />
-          </div>
-        </div>
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <PhotoCarousel :photos="photos" image-class="h-64 sm:h-80 lg:h-[30rem]" />
       </div>
     </section>
 
     <!-- Packages Section -->
     <section class="py-12 bg-white">
-      <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-        <h2 class="mb-8 text-3xl font-bold text-center text-gray-900 md:text-4xl">Paquetes</h2>
-        <div v-if="paquetesLoading">Cargando paquetes...</div>
-        <div v-else-if="paquetesError">Error: {{ paquetesError.message }}</div>
-        <div v-else-if="!paquetes.length">No hay paquetes disponibles.</div>
-        <div class="grid w-full gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div v-for="(paquete, i) in paquetes" :key="i" class="relative group">
-            <div
-              class="absolute inset-0 z-0 translate-x-2 translate-y-2 pointer-events-none rounded-xl"
-              :style="`background: ${cardGradients[i % cardGradients.length]}`"
-            ></div>
-            <div class="relative z-10 flex flex-col items-center h-full p-6 transition-shadow transition-transform duration-300 bg-white border border-gray-200 rounded-xl group-hover:-translate-y-2 group-hover:shadow-2xl">
-              <div class="flex items-center justify-center mb-4 rounded-lg w-14 h-14 bg-primary-100">
-                <Icon :icon="paquete.icon" class="w-10 h-10 text-primary-600" />
-              </div>
-              <h3 class="mb-1 text-xl font-semibold text-gray-900">{{ paquete.title }}</h3>
-              <div class="mb-2 text-lg font-bold text-primary-600">${{ paquete.price }}</div>
-              <div class="mb-2 text-gray-600">{{ paquete.n_people }} personas</div>
-              <div class="mb-2 text-sm text-gray-500">{{ paquete.hours }}</div>
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <h2 class="mb-2 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Paquetes</h2>
+        <p class="mb-8 text-gray-700">Todos con horario de {{ horario }}</p>
+        <p v-if="paquetesLoading" class="text-gray-600">Cargando paquetes...</p>
+        <p v-else-if="paquetesError" class="text-red-700" role="alert">No pudimos cargar los paquetes. Recarga la página o escríbenos por WhatsApp.</p>
+        <p v-else-if="!paquetes.length" class="text-gray-600">No hay paquetes disponibles.</p>
+        <template v-else>
+          <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+            <div v-for="paquete in paquetes" :key="paquete.id" class="p-4 rounded-2xl sm:p-6 bg-sand">
+              <h3 class="font-semibold text-gray-900 sm:text-lg">{{ paquete.title }}</h3>
+              <div class="my-1 text-3xl font-extrabold tracking-tight sm:text-4xl text-accent-600">{{ formatMoney(paquete.price) }}</div>
+              <div class="text-gray-700">{{ paquete.n_people }} personas</div>
             </div>
           </div>
-        </div>
+          <div class="mt-8">
+            <router-link to="/reservar" class="px-8 w-full sm:w-auto text-lg btn-primary min-h-[52px]">Elegir fecha y paquete</router-link>
+          </div>
+        </template>
       </div>
     </section>
 
     <!-- Included Section -->
-    <section class="py-16 bg-gray-50">
-      <div class="max-w-6xl px-4 mx-auto">
-        <h2 class="mb-2 text-3xl font-extrabold text-center text-gray-900 md:text-4xl">¿Qué incluyen?</h2>
-        <p class="mb-10 text-center text-gray-500">Todo lo que necesitas para tu evento en un solo lugar</p>
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <section class="py-14 bg-sand">
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <h2 class="mb-2 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">¿Qué incluyen?</h2>
+        <p class="mb-8 text-gray-700">Todo lo que necesitas para tu evento en un solo lugar</p>
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div
             v-for="(cat, i) in included"
             :key="i"
-            class="relative flex flex-col p-6 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden group hover:shadow-md transition-shadow duration-300"
           >
-            <!-- top accent bar -->
-            <div class="absolute top-0 left-0 right-0 h-1 rounded-t-2xl" :style="`background: ${catGradients[i % catGradients.length]}`"></div>
-            <!-- icon + title -->
-            <div class="flex items-center gap-3 mb-5">
-              <div class="flex items-center justify-center w-10 h-10 rounded-xl shrink-0" :style="`background: ${catBg[i % catBg.length]}`">
-                <Icon :icon="cat.icon" class="w-5 h-5" :style="`color: ${catColor[i % catColor.length]}`" />
-              </div>
-              <span class="text-sm font-bold tracking-wider uppercase" :style="`color: ${catColor[i % catColor.length]}`">{{ cat.title }}</span>
-            </div>
+            <h3 class="flex gap-2 items-center mb-3 text-xl font-bold text-gray-900">
+              <Icon :icon="cat.icon" class="w-6 h-6 text-accent-600" aria-hidden="true" />
+              {{ cat.title }}
+            </h3>
             <!-- items -->
             <ul class="flex flex-col gap-2.5">
-              <li v-for="(item, j) in cat.items" :key="j" class="flex items-center gap-2.5 text-gray-700 text-sm">
-                <Icon :icon="item.icon" class="w-4 h-4 shrink-0 text-gray-400" />
+              <li v-for="(item, j) in cat.items" :key="j" class="flex items-center gap-2.5 text-gray-700">
+                <Icon :icon="item.icon" class="w-5 h-5 shrink-0 text-gray-500" aria-hidden="true" />
                 <span>{{ item.label }}</span>
               </li>
             </ul>
@@ -111,27 +69,21 @@
 
     <!-- Extras Section -->
     <section class="py-12 bg-white">
-      <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-        <h2 class="mb-8 text-3xl font-bold text-center text-gray-900">Extras</h2>
-        <div v-if="extrasLoading">Cargando extras...</div>
-        <div v-else-if="extrasError">Error: {{ extrasError.message }}</div>
-        <div v-else-if="!extras.length">No hay extras disponibles.</div>
-        <div class="grid w-full gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div v-for="(extra, i) in extras" :key="i" class="relative group">
-            <div
-              class="absolute inset-0 z-0 translate-x-2 translate-y-2 pointer-events-none rounded-xl"
-              :style="`background: ${cardGradients[i % cardGradients.length]}`"
-            ></div>
-            <div class="relative z-10 flex flex-col items-center h-full p-6 transition-shadow transition-transform duration-300 bg-white border border-gray-200 rounded-xl group-hover:-translate-y-2 group-hover:shadow-2xl">
-              <div class="flex items-center justify-center mb-4 rounded-lg w-14 h-14 bg-primary-100">
-                <Icon :icon="extra.icon" class="w-10 h-10 text-primary-600" />
-              </div>
-              <h3 class="mb-1 text-xl font-semibold text-gray-900">{{ extra.title }}</h3>
-              <div class="mb-2 text-lg font-bold text-primary-600">${{ extra.price }}</div>
-              <div class="mb-2 text-sm text-gray-600">{{ extra.description }}</div>
+      <div class="px-4 mx-auto max-w-7xl sm:px-8">
+        <h2 class="mb-4 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Extras</h2>
+        <p v-if="extrasLoading" class="text-gray-600">Cargando extras...</p>
+        <p v-else-if="extrasError" class="text-red-700" role="alert">No pudimos cargar los extras. Recarga la página o escríbenos por WhatsApp.</p>
+        <p v-else-if="!extras.length" class="text-gray-600">No hay extras disponibles.</p>
+        <ul v-else class="max-w-2xl divide-y divide-gray-200">
+          <li v-for="extra in extras" :key="extra.id" class="flex gap-4 items-center py-4">
+            <Icon :icon="extra.icon" class="w-6 h-6 shrink-0 text-accent-600" aria-hidden="true" />
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold text-gray-900">{{ extra.title }}</h3>
+              <p v-if="extra.description" class="text-gray-600">{{ extra.description }}</p>
             </div>
-          </div>
-        </div>
+            <div class="text-xl font-bold text-accent-600">{{ formatMoney(extra.price) }}</div>
+          </li>
+        </ul>
       </div>
     </section>
   </div>
@@ -139,69 +91,38 @@
 
 <script setup>
 import { Icon } from '@iconify/vue'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '@/services/api'
+import HeroBackground from '@/components/HeroBackground.vue'
+import PhotoCarousel from '@/components/PhotoCarousel.vue'
+import { terrazaPhotos } from '@/assets/terraza/photos'
+import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
+import { formatMoney } from '@/utils/money'
 
-// Use Vite's import.meta.glob to import all images in the terraza folder
-const images = import.meta.glob('@/assets/terraza/*', { eager: true, import: 'default' })
+const { atardecer, mesas, mesasadornos, albercaflores } = terrazaPhotos
+const photos = [atardecer, mesas, mesasadornos, albercaflores]
 
-const slideFiles = [
-  'albercaflores.jpg',
-  'mesas.jpg',
-  'mesasadornos.jpg',
-]
-const slides = slideFiles.map(file => images[`/src/assets/terraza/${file}`])
-
-const currentSlide = ref(0)
-let interval = null
-const AUTOPLAY_DELAY = 3500
-const isHovered = ref(false)
-
-function nextSlide() {
-  currentSlide.value = (currentSlide.value + 1) % slides.length
-}
-function prevSlide() {
-  currentSlide.value = (currentSlide.value - 1 + slides.length) % slides.length
-}
-function goToSlide(i) {
-  currentSlide.value = i
-}
-function startAutoplay() {
-  stopAutoplay()
-  interval = setInterval(() => {
-    if (!isHovered.value) nextSlide()
-  }, AUTOPLAY_DELAY)
-}
-function stopAutoplay() {
-  if (interval) clearInterval(interval)
-}
-onMounted(() => {
-  startAutoplay()
-})
-onBeforeUnmount(() => {
-  stopAutoplay()
-})
-// Pause on hover
-function handleMouseEnter() { isHovered.value = true }
-function handleMouseLeave() { isHovered.value = false }
+const venueConfigStore = useVenueConfigStore()
+venueConfigStore.fetchConfig()
+const horario = computed(() => `${formatTimeAmPm(venueConfigStore.openTime)} a ${formatTimeAmPm(venueConfigStore.closeTime)}`)
 
 const paquetes = ref([])
 const paquetesLoading = ref(true)
 const paquetesError = ref(null)
 
 const normalizePackage = (pkg) => ({
+  id: pkg.id,
   title: pkg.name || pkg.title,
   price: pkg.price,
   n_people: pkg.minPeople || pkg.n_people,
-  hours: pkg.hours || '10am-10pm',
-  icon: pkg.icon || 'mdi:party-popper',
 })
 
 const normalizeExtra = (extra) => ({
+  id: extra.id,
   title: extra.name || extra.title,
   price: extra.price,
   description: extra.description || '',
-  icon: extra.icon || 'mdi:music',
+  icon: extra.icon || 'mdi:plus-circle-outline',
 })
 
 async function fetchPackagesAndExtras() {
@@ -236,16 +157,7 @@ onMounted(() => {
   fetchPackagesAndExtras()
 })
 
-const catGradients = [
-  'linear-gradient(90deg,#7c3aed,#a78bfa)',
-  'linear-gradient(90deg,#0ea5e9,#22d3ee)',
-  'linear-gradient(90deg,#06b6d4,#34d399)',
-  'linear-gradient(90deg,#f472b6,#fb923c)',
-]
-const catColor = ['#7c3aed', '#0ea5e9', '#06b6d4', '#f472b6']
-const catBg   = ['#f3f0ff', '#e0f2fe', '#ecfeff', '#fdf2f8']
-
-const included = [
+const included = computed(() => [
   {
     title: 'Mobiliario',
     icon: 'mdi:table-furniture',
@@ -259,7 +171,7 @@ const included = [
     title: 'Horario',
     icon: 'mdi:clock-time-four-outline',
     items: [
-      { label: '10am a 10pm', icon: 'mdi:clock-outline' },
+      { label: horario.value, icon: 'mdi:clock-outline' },
       { label: 'Sin límite dentro del horario', icon: 'mdi:clock-check-outline' },
       { label: 'Horas extras disponibles', icon: 'mdi:clock-plus-outline' },
     ]
@@ -274,7 +186,7 @@ const included = [
     ]
   },
   {
-    title: 'Otras Amenidades',
+    title: 'Otras amenidades',
     icon: 'mdi:star-circle-outline',
     items: [
       { label: 'Futbolito', icon: 'mdi:soccer' },
@@ -282,18 +194,12 @@ const included = [
       { label: 'Piñatero', icon: 'mdi:party-popper' },
       { label: 'Asador', icon: 'mdi:grill' },
       { label: 'Hielera', icon: 'mdi:fridge-outline' },
-      { label: 'WCs', icon: 'mdi:toilet' },
+      { label: 'Baños', icon: 'mdi:toilet' },
     ]
   },
-]
+])
 
 const extras = ref([])
 const extrasLoading = ref(true)
 const extrasError = ref(null)
-
-const cardGradients = [
-  'linear-gradient(90deg, #7c3aed, #22d3ee)', // purple-cyan
-  'linear-gradient(90deg, #f472b6, #fbbf24)', // pink-orange
-  'linear-gradient(90deg, #34d399, #a3e635)', // green-lime
-]
 </script> 

@@ -8,10 +8,10 @@
         <!-- Loading State -->
         <div v-if="loading" class="text-center">
           <div class="mb-4">
-            <i class="fas fa-spinner fa-spin text-4xl text-[#7c3aed]"></i>
+            <i class="fas fa-spinner fa-spin text-4xl text-primary-600"></i>
           </div>
           <h1 class="mb-2 text-2xl font-extrabold text-center">
-            <span class="login-gradient-text">Activando cuenta...</span>
+            <span class="text-brand">Activando cuenta...</span>
           </h1>
           <p class="text-gray-600">Por favor espera mientras activamos tu cuenta.</p>
         </div>
@@ -29,7 +29,7 @@
           </p>
           <router-link 
             to="/login" 
-            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition"
+            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition"
           >
             Iniciar Sesión
           </router-link>
@@ -47,13 +47,13 @@
           <div class="flex flex-col gap-4 w-full">
             <router-link 
               to="/registrar" 
-              class="w-full py-3 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition"
+              class="w-full py-3 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition"
             >
               Registrarse Nuevamente
             </router-link>
             <router-link 
               to="/login" 
-              class="w-full py-3 rounded-xl font-bold text-lg text-center text-[#7c3aed] border-2 border-[#7c3aed] hover:bg-[#7c3aed] hover:text-white transition"
+              class="w-full py-3 rounded-xl font-bold text-lg text-center text-primary-600 border-2 border-primary-600 hover:bg-primary-600 hover:text-white transition"
             >
               Ir a Iniciar Sesión
             </router-link>
@@ -61,7 +61,7 @@
         </div>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -115,13 +115,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

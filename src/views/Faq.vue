@@ -7,7 +7,7 @@
       </div>
       <!-- Title -->
       <h1 class="mb-2 text-4xl font-extrabold text-center md:text-5xl">
-        Preguntas <span class="faq-gradient-text">frecuentes</span>
+        Preguntas <span class="text-brand">frecuentes</span>
       </h1>
       <p class="mb-8 text-lg text-center text-gray-600">
         ¿Necesitas ayuda con algo o tienes dudas sobre nuestros servicios? Aquí respondemos las preguntas más comunes.
@@ -15,12 +15,12 @@
       <!-- Accordion -->
       <div class="space-y-2">
         <div v-for="(faq, i) in faqs" :key="faq.q" class="overflow-hidden rounded-xl border border-gray-200 bg-white/90">
-          <button @click="toggle(i)" class="flex justify-between items-center px-6 py-4 w-full font-semibold text-left text-gray-900 focus:outline-none">
+          <button @click="toggle(i)" :aria-expanded="openIndex === i" class="flex justify-between items-center px-6 py-4 w-full font-semibold text-left text-gray-900">
             <span>{{ faq.q }}</span>
-            <svg :class="[openIndex === i ? 'rotate-45 text-[#7c3aed]' : 'text-gray-400', 'transition-transform duration-200 w-6 h-6']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <svg :class="[openIndex === i ? 'rotate-45 text-primary-600' : 'text-gray-400', 'transition-transform duration-200 w-6 h-6 shrink-0']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           </button>
           <transition name="fade">
-            <div v-if="openIndex === i" class="px-6 pb-4 text-gray-700 border-t border-gray-100">
+            <div v-if="openIndex === i" class="px-6 py-4 text-gray-700 whitespace-pre-line border-t border-gray-100">
               {{ faq.a }}
             </div>
           </transition>
@@ -32,12 +32,12 @@
         <p class="mb-4 text-gray-600">No dudes en enviarnos un correo con tu consulta a:</p>
         <div class="flex flex-col gap-2 justify-center items-center px-4 py-2 mx-auto bg-white rounded-lg shadow sm:flex-row">
           <span class="font-mono text-gray-800 select-all">terrazapineda7@gmail.com</span>
-          <button @click="copyEmail" class="px-2 py-1 rounded bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] text-white text-sm font-semibold focus:outline-none">Copiar</button>
+          <button @click="copyEmail" class="px-2 py-1 rounded bg-primary-600 text-white text-sm font-semibold focus:outline-none">Copiar</button>
         </div>
         <div v-if="copied" class="mt-2 text-sm text-green-600">¡Correo copiado!</div>
       </div>
       <!-- Decorative Gradient -->
-      <div class="absolute -z-10 left-1/2 top-0 w-[600px] h-[600px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+      <div class="absolute -z-10 left-1/2 top-0 w-[600px] h-[600px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
     </div>
 
   </div>
@@ -66,7 +66,7 @@ const faqs = computed(() => [
     a: `El apartado protege a ambos, ustedes como arrendatarios y nosotros como arrendadores, ustedes aseguran su fecha la cual no se vuelve a ofrecer y nosotros para asegurar la renta.\n\nEn caso de cambio de fechas, pedimos que sean con al menos ${dateChangeNoticeDays.value} días de anticipación.\n\nEn caso de cancelaciones se pierde el apartado, sin excepción.\n\nSe toman estas medidas, debido a que estando apartada se pierden potenciales clientes, y una vez cambio de fecha o cancelación, corremos con un gran riesgo de que se pierda el día.`
   },
   {
-    q: '¿Se generá algún contrato?',
+    q: '¿Se genera algún contrato?',
     a: 'Por simplicidad del proceso sólo pedimos una identificación vigente y con dirección, se debe de entregar al inicio del evento y se les entrega al final del mismo una vez que se asegure que la terraza esté todo en orden.\n\nSe puede retener la identificación, en los siguientes casos:\n- No se entregó lugar como se acordó\n- Daños al lugar, tanto como el mobiliario, etc.\n- Falta de pago\n- Actos de violencia\n- Sobrecupo del lugar'
   },
   {
@@ -98,13 +98,6 @@ function copyEmail() {
 </script>
 
 <style scoped>
-.faq-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.2s;
 }

@@ -12,22 +12,22 @@
           </div>
           <div class="flex-1">
             <div class="text-base font-bold text-gray-900">Cambiar paquete</div>
-            <div class="text-xs text-gray-400">Selecciona el nuevo paquete</div>
+            <div class="text-xs text-gray-500">Selecciona el nuevo paquete</div>
           </div>
-          <button @click="showPackageModal = false"
-            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition">
+          <button @click="showPackageModal = false" aria-label="Cerrar"
+            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
         <!-- Body -->
         <div class="px-5 py-4 max-h-[55vh] overflow-y-auto">
-          <div v-if="packagesLoading" class="py-10 text-center text-sm text-gray-400">
+          <div v-if="packagesLoading" class="py-10 text-center text-sm text-gray-500">
             <i class="fa-solid fa-spinner fa-spin mr-2"></i>Cargando paquetes...
           </div>
           <div v-else-if="packagesError" class="py-8 text-center text-sm text-red-500">
             Error cargando paquetes: {{ packagesError.message }}
           </div>
-          <div v-else-if="availablePackages.length === 0" class="py-8 text-center text-sm text-gray-400">
+          <div v-else-if="availablePackages.length === 0" class="py-8 text-center text-sm text-gray-500">
             No hay paquetes disponibles
           </div>
           <div v-else class="flex flex-col gap-2">
@@ -40,16 +40,16 @@
               <div class="flex justify-center items-center w-10 h-10 rounded-xl flex-shrink-0"
                 :class="selectedPackageId === pkg?.id ? 'bg-blue-100' : 'bg-white'">
                 <Icon v-if="pkg?.icon" :icon="pkg.icon"
-                  :class="selectedPackageId === pkg?.id ? 'text-blue-500' : 'text-gray-400'"
+                  :class="selectedPackageId === pkg?.id ? 'text-blue-500' : 'text-gray-500'"
                   class="text-xl" />
                 <i v-else class="fa-solid fa-box text-gray-300 text-lg"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="font-bold text-gray-900 text-sm">{{ pkg?.title || 'Sin título' }}</div>
-                <div class="text-xs text-gray-400 mt-0.5">{{ pkg?.n_people || 0 }} personas · ${{ (pkg?.price || 0).toLocaleString() }}</div>
+                <div class="text-xs text-gray-500 mt-0.5">{{ pkg?.n_people || 0 }} personas · ${{ (pkg?.price || 0).toLocaleString() }}</div>
               </div>
               <div class="flex justify-center items-center w-6 h-6 rounded-full flex-shrink-0 transition-all"
-                :class="selectedPackageId === pkg?.id ? 'bg-blue-500' : 'bg-gray-200'">
+                :class="selectedPackageId === pkg?.id ? 'bg-primary-600' : 'bg-gray-200'">
                 <i class="fa-solid fa-check text-white text-[10px]"></i>
               </div>
             </div>
@@ -59,11 +59,11 @@
         <div class="px-5 pb-6 pt-3 border-t border-gray-100">
           <button @click="savePackageChange()"
             :disabled="selectedPackageId === (event.package && event.package.id)"
-            class="w-full py-3 text-sm font-bold text-white bg-blue-500 rounded-2xl hover:bg-blue-600 disabled:opacity-40 transition-colors shadow-sm">
+            class="w-full py-3 text-sm font-bold text-white bg-primary-600 rounded-2xl hover:bg-primary-700 disabled:opacity-40 transition-colors shadow-sm">
             Guardar paquete
           </button>
           <button @click="showPackageModal = false"
-            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 transition-colors">
+            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors">
             Cancelar
           </button>
         </div>
@@ -82,16 +82,16 @@
           </div>
           <div class="flex-1">
             <div class="text-base font-bold text-gray-900">Gestionar extras</div>
-            <div class="text-xs text-gray-400">Toca un extra para agregarlo o quitarlo</div>
+            <div class="text-xs text-gray-500">Toca un extra para agregarlo o quitarlo</div>
           </div>
-          <button @click="showExtrasModal = false"
-            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition">
+          <button @click="showExtrasModal = false" aria-label="Cerrar"
+            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
         <!-- Body — single unified list, tap toggles -->
         <div class="px-5 py-4 max-h-[55vh] overflow-y-auto">
-          <div v-if="availableExtras.length === 0" class="py-8 text-center text-sm text-gray-400">
+          <div v-if="availableExtras.length === 0" class="py-8 text-center text-sm text-gray-500">
             No hay extras disponibles
           </div>
           <div v-else class="flex flex-col gap-2">
@@ -108,7 +108,7 @@
               </div>
               <div class="flex-1 min-w-0">
                 <div class="font-bold text-gray-900 text-sm">{{ extra.name }}</div>
-                <div class="text-xs text-gray-400 mt-0.5">${{ extra.price.toLocaleString() }}</div>
+                <div class="text-xs text-gray-500 mt-0.5">${{ extra.price.toLocaleString() }}</div>
               </div>
               <div class="flex justify-center items-center w-6 h-6 rounded-full flex-shrink-0 transition-all"
                 :class="isExtraSelected(extra) ? 'bg-cyan-500' : 'bg-gray-200'">
@@ -125,11 +125,11 @@
         <!-- Footer -->
         <div class="px-5 pb-6 pt-3 border-t border-gray-100">
           <button @click="saveExtrasChange()"
-            class="w-full py-3 text-sm font-bold text-white bg-cyan-500 rounded-2xl hover:bg-cyan-600 transition-colors shadow-sm">
+            class="w-full py-3 text-sm font-bold text-white bg-primary-600 rounded-2xl hover:bg-primary-700 transition-colors shadow-sm">
             Guardar extras
           </button>
           <button @click="showExtrasModal = false"
-            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 transition-colors">
+            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors">
             Cancelar
           </button>
         </div>
@@ -148,17 +148,17 @@
           </div>
           <div class="flex-1">
             <div class="text-base font-bold text-gray-900">Cargo adicional</div>
-            <div class="text-xs text-gray-400">Solo visible para staff</div>
+            <div class="text-xs text-gray-500">Solo visible para staff</div>
           </div>
-          <button @click="showCustomChargeModal = false; customChargeDescription = ''; customChargePrice = ''"
-            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition">
+          <button @click="showCustomChargeModal = false; customChargeDescription = ''; customChargePrice = ''" aria-label="Cerrar"
+            class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
         <!-- Body -->
         <div class="flex flex-col gap-4 px-5 py-5">
           <div>
-            <label class="mb-1.5 block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Descripción</label>
+            <label class="mb-1.5 block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Descripción</label>
             <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-orange-300 focus-within:ring-2 focus-within:ring-orange-100 transition-all">
               <i class="fa-solid fa-tag text-gray-300 text-sm flex-shrink-0"></i>
               <input v-model="customChargeDescription" type="text" placeholder="Ej. Hora extra, decoración..."
@@ -166,7 +166,7 @@
             </div>
           </div>
           <div>
-            <label class="mb-1.5 block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Monto</label>
+            <label class="mb-1.5 block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Monto</label>
             <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-orange-300 focus-within:ring-2 focus-within:ring-orange-100 transition-all">
               <span class="text-sm font-bold text-gray-300">$</span>
               <input v-model="customChargePrice" type="number" inputmode="decimal" placeholder="0"
@@ -192,7 +192,7 @@
             {{ isAddingCustomCharge ? 'Agregando...' : 'Agregar cargo' }}
           </button>
           <button @click="showCustomChargeModal = false; customChargeDescription = ''; customChargePrice = ''"
-            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 transition-colors">
+            class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors">
             Cancelar
           </button>
         </div>
@@ -210,27 +210,27 @@
           </div>
           <div class="flex-1">
             <div class="text-base font-bold text-gray-900">{{ isStaff ? 'Aplicar descuento' : 'Aplicar cupón' }}</div>
-            <div class="text-xs text-gray-400">{{ isStaff ? 'Cupón o descuento manual' : 'Ingresa tu código de cupón' }}</div>
+            <div class="text-xs text-gray-500">{{ isStaff ? 'Cupón o descuento manual' : 'Ingresa tu código de cupón' }}</div>
           </div>
-          <button @click="closeDiscountModal" class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition">
+          <button @click="closeDiscountModal" aria-label="Cerrar" class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
         <!-- Tabs -->
         <div class="flex border-b border-gray-100">
           <button @click="discountTab = 'coupon'"
-            :class="['flex-1 py-2.5 text-xs font-bold transition', discountTab === 'coupon' ? 'text-green-700 border-b-2 border-green-500' : 'text-gray-400']">
+            :class="['flex-1 py-2.5 text-xs font-bold transition', discountTab === 'coupon' ? 'text-green-700 border-b-2 border-green-500' : 'text-gray-500']">
             <i class="fa-solid fa-ticket mr-1"></i>Código de cupón
           </button>
           <button v-if="isStaff" @click="discountTab = 'manual'"
-            :class="['flex-1 py-2.5 text-xs font-bold transition', discountTab === 'manual' ? 'text-green-700 border-b-2 border-green-500' : 'text-gray-400']">
+            :class="['flex-1 py-2.5 text-xs font-bold transition', discountTab === 'manual' ? 'text-green-700 border-b-2 border-green-500' : 'text-gray-500']">
             <i class="fa-solid fa-pen mr-1"></i>Descuento manual
           </button>
         </div>
         <!-- Coupon tab -->
         <div v-if="discountTab === 'coupon'" class="flex flex-col gap-4 px-5 py-5">
           <div>
-            <label class="mb-1.5 block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Código</label>
+            <label class="mb-1.5 block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Código</label>
             <div class="flex gap-2">
               <div class="flex flex-1 items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-green-300 focus-within:ring-2 focus-within:ring-green-100 transition-all">
                 <i class="fa-solid fa-ticket text-gray-300 text-sm flex-shrink-0"></i>
@@ -251,7 +251,7 @@
             <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
             <div class="flex-1">
               <div class="text-sm font-bold text-green-800">{{ couponPreview.label }}</div>
-              <div class="text-xs text-green-600">Ahorro: -${{ parseFloat(couponPreview.computed_discount).toLocaleString() }}</div>
+              <div class="text-xs text-green-700">Ahorro: -${{ parseFloat(couponPreview.computed_discount).toLocaleString() }}</div>
             </div>
           </div>
           <button @click="applyCoupon" :disabled="!couponPreview || applyingDiscount"
@@ -262,7 +262,7 @@
         <!-- Manual tab -->
         <div v-if="discountTab === 'manual'" class="flex flex-col gap-4 px-5 py-5">
           <div>
-            <label class="mb-1.5 block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Descripción</label>
+            <label class="mb-1.5 block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Descripción</label>
             <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-green-300 focus-within:ring-2 focus-within:ring-green-100 transition-all">
               <i class="fa-solid fa-tag text-gray-300 text-sm flex-shrink-0"></i>
               <input v-model="discountDescription" type="text" placeholder="Ej. Descuento familiar, promoción..."
@@ -270,7 +270,7 @@
             </div>
           </div>
           <div>
-            <label class="mb-1.5 block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Monto a descontar</label>
+            <label class="mb-1.5 block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Monto a descontar</label>
             <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-green-300 focus-within:ring-2 focus-within:ring-green-100 transition-all">
               <span class="text-sm font-bold text-gray-300">$</span>
               <input v-model="discountAmount" type="number" inputmode="decimal" placeholder="0"
@@ -283,7 +283,7 @@
               class="flex items-center gap-3 px-3 py-2.5 bg-green-50 border border-green-100 rounded-xl">
               <i class="fa-solid fa-tag text-green-500 text-sm flex-shrink-0"></i>
               <div class="flex-1 text-sm font-semibold text-gray-800 truncate">{{ discountDescription || 'Descripción...' }}</div>
-              <div class="text-sm font-bold text-green-600">-${{ discountAmount ? parseFloat(discountAmount).toLocaleString() : '0' }}</div>
+              <div class="text-sm font-bold text-green-700">-${{ discountAmount ? parseFloat(discountAmount).toLocaleString() : '0' }}</div>
             </div>
           </transition>
           <button @click="applyManualDiscount" :disabled="applyingDiscount || !discountDescription.trim() || !discountAmount"
@@ -292,7 +292,7 @@
           </button>
         </div>
         <div class="px-5 pb-5">
-          <button @click="closeDiscountModal" class="w-full py-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 transition-colors">Cancelar</button>
+          <button @click="closeDiscountModal" class="w-full py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors">Cancelar</button>
         </div>
       </div>
     </div>
@@ -300,7 +300,7 @@
     <!-- Modal de Pago -->
     <div v-if="showPaymentModal" class="flex fixed inset-0 z-50 justify-center items-center bg-black/40">
       <div class="relative p-6 w-full max-w-md bg-white rounded-2xl shadow-xl">
-        <button @click="showPaymentModal = false" class="absolute top-3 right-3 text-2xl text-gray-400 hover:text-gray-700">&times;</button>
+        <button @click="showPaymentModal = false" aria-label="Cerrar" class="absolute top-3 right-3 text-2xl text-gray-500 hover:text-gray-700">&times;</button>
         <h3 class="mb-4 text-lg font-bold text-gray-900">Realizar Pago</h3>
         
         <!-- Información del monto -->
@@ -311,7 +311,7 @@
           </div>
           <div class="flex justify-between items-center mb-2">
             <span class="text-sm text-gray-600">Ya pagado:</span>
-            <span class="font-bold text-green-600">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
+            <span class="font-bold text-green-700">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
           </div>
           <div class="flex justify-between items-center pt-2 border-t">
             <span class="text-sm font-semibold text-gray-700">Pendiente por pagar:</span>
@@ -332,14 +332,14 @@
               :min="(parseFloat(event?.advance_paid) || 0) === 0 ? minimumDeposit : 0.01"
               :max="remainingAmount"
               :disabled="remainingAmount <= 0 || parseFloat(paymentAmount) >= remainingAmount"
-              class="py-3 pr-4 pl-8 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="py-3 pr-4 pl-8 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder="0.00"
             />
           </div>
           <div class="mt-2 text-xs text-gray-500">
             Mínimo: ${{ (parseFloat(event?.advance_paid) || 0) === 0 ? minimumDeposit.toLocaleString() : '0.01' }} | Máximo: ${{ remainingAmount.toLocaleString() }}
           </div>
-          <div v-if="remainingAmount <= 0" class="mt-2 text-xs font-bold text-green-600">
+          <div v-if="remainingAmount <= 0" class="mt-2 text-xs font-bold text-green-700">
             ¡Reserva pagada por completo!
           </div>
           <div v-else-if="parseFloat(paymentAmount) >= remainingAmount" class="mt-2 text-xs font-bold text-blue-600">
@@ -379,7 +379,7 @@
           <button 
             @click="confirmarPago()" 
             :disabled="!paymentAmount || paymentAmount <= 0 || isPaying"
-            class="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="px-4 py-2 font-semibold text-white bg-primary-600 rounded hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span v-if="isPaying" class="flex gap-2 items-center">
               <div class="w-4 h-4 rounded-full border-2 border-white animate-spin border-t-transparent"></div>
@@ -394,7 +394,7 @@
     <!-- Photo Modal -->
     <div v-if="showPhotoModal" class="flex fixed inset-0 z-50 justify-center items-center bg-black/80">
       <div class="relative p-4 w-full max-w-4xl bg-white rounded-2xl shadow-xl">
-        <button @click="closePhotoModal" class="absolute top-3 right-3 z-10 text-2xl text-gray-400 hover:text-gray-700">&times;</button>
+        <button @click="closePhotoModal" aria-label="Cerrar" class="absolute top-3 right-3 z-10 text-2xl text-gray-500 hover:text-gray-700">&times;</button>
         <div class="flex justify-center">
           <img 
             :src="selectedPhoto" 
@@ -408,7 +408,7 @@
     <!-- Modal de Transferencias y Depósitos -->
     <div v-if="showTransferModal" class="flex fixed inset-0 z-50 justify-center items-center bg-black/40">
       <div class="relative p-6 w-full max-w-lg bg-white rounded-2xl shadow-xl">
-        <button @click="showTransferModal = false" class="absolute top-3 right-3 text-2xl text-gray-400 hover:text-gray-700">&times;</button>
+        <button @click="showTransferModal = false" aria-label="Cerrar" class="absolute top-3 right-3 text-2xl text-gray-500 hover:text-gray-700">&times;</button>
         <h3 class="mb-4 text-lg font-bold text-gray-900">Transferencias y Depósitos</h3>
         
         <!-- Información del monto -->
@@ -419,7 +419,7 @@
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600">Máximo disponible:</span>
-            <span class="font-bold text-green-600">${{ remainingAmount.toLocaleString() }}</span>
+            <span class="font-bold text-green-700">${{ remainingAmount.toLocaleString() }}</span>
           </div>
         </div>
 
@@ -532,7 +532,7 @@
               <div v-if="!uploadedFile" @click="$refs.fileInput.click()" class="cursor-pointer">
                 <i class="mb-2 text-4xl text-gray-400 fa-solid fa-cloud-upload-alt"></i>
                 <div class="text-sm text-gray-600">
-                  <span class="font-semibold text-green-600">Haz clic para subir</span> o arrastra aquí
+                  <span class="font-semibold text-green-700">Haz clic para subir</span> o arrastra aquí
                 </div>
                 <div class="mt-1 text-xs text-gray-500">PNG, JPG, JPEG, GIF, WebP hasta 10MB</div>
               </div>
@@ -569,7 +569,7 @@
     <!-- Cancel Reservation Modal -->
     <div v-if="showCancelModal" class="flex fixed inset-0 z-50 justify-center items-center bg-black/40">
       <div class="relative p-6 w-full max-w-md bg-white rounded-2xl shadow-xl">
-        <button @click="showCancelModal = false" class="absolute top-3 right-3 text-2xl text-gray-400 hover:text-gray-700">&times;</button>
+        <button @click="showCancelModal = false" aria-label="Cerrar" class="absolute top-3 right-3 text-2xl text-gray-500 hover:text-gray-700">&times;</button>
         <div class="flex gap-3 items-center mb-4">
           <div class="flex justify-center items-center w-10 h-10 bg-red-100 rounded-full">
             <i class="text-red-600 fa-solid fa-triangle-exclamation"></i>
@@ -634,7 +634,7 @@
             </div>
             <h3 class="text-lg font-bold text-gray-900">Cambiar Fecha</h3>
           </div>
-          <button @click="showDateChangeModal = false" class="flex items-center justify-center w-8 h-8 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
+          <button @click="showDateChangeModal = false" class="flex items-center justify-center w-8 h-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -671,7 +671,7 @@
             Cancelar
           </button>
           <button @click="submitDateChange" :disabled="isRescheduling || !newEventDate || (!isStaff && daysUntilEvent <= dateChangeNoticeDays)"
-            class="flex-1 px-4 py-2.5 font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            class="flex-1 px-4 py-2.5 font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             <span v-if="isRescheduling" class="flex gap-2 items-center justify-center">
               <div class="w-4 h-4 rounded-full border-2 border-white animate-spin border-t-transparent"></div>
               Guardando...
@@ -684,7 +684,7 @@
 
     <div v-if="showRejectModal" class="flex fixed inset-0 z-50 justify-center items-center bg-black/40">
       <div class="relative p-6 w-full max-w-md bg-white rounded-2xl shadow-xl">
-        <button @click="showRejectModal = false" class="absolute top-3 right-3 text-2xl text-gray-400 hover:text-gray-700">&times;</button>
+        <button @click="showRejectModal = false" aria-label="Cerrar" class="absolute top-3 right-3 text-2xl text-gray-500 hover:text-gray-700">&times;</button>
         <h3 class="mb-4 text-lg font-bold text-gray-900">Rechazar Reserva</h3>
         
         <div class="mb-4">
@@ -759,7 +759,7 @@
                 <div class="flex gap-2 items-center min-w-0">
                   <i class="text-base text-blue-500 fa-regular fa-calendar flex-shrink-0"></i>
                   <div class="min-w-0">
-                    <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Fecha del Evento</div>
+                    <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Fecha del Evento</div>
                     <div class="text-sm font-bold text-gray-900">
                       <span v-if="event.start_datetime">{{ formatDate(event.start_datetime) }}</span>
                       <span v-else class="text-gray-500">Fecha no especificada</span>
@@ -780,7 +780,7 @@
                 <div class="flex gap-2 items-center min-w-0 flex-1">
                   <i class="text-base text-blue-500 fa-regular fa-clock flex-shrink-0"></i>
                   <div class="min-w-0 flex-1">
-                    <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Horario</div>
+                    <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Horario</div>
                     <div v-if="!editingTimes">
                       <div class="text-sm font-bold text-gray-900">
                         <span v-if="event.start_datetime && event.end_datetime">
@@ -797,16 +797,16 @@
                     <div>
                       <label class="block mb-0.5 text-xs text-gray-500">Inicio</label>
                       <input v-model="editStartTime" type="time"
-                        class="p-1.5 text-sm rounded border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                        class="p-1.5 text-sm rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500" />
                     </div>
                     <div>
                       <label class="block mb-0.5 text-xs text-gray-500">Fin</label>
                       <input v-model="editEndTime" type="time"
-                        class="p-1.5 text-sm rounded border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                        class="p-1.5 text-sm rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500" />
                     </div>
                     <div class="flex gap-1 mt-4">
                       <button @click="saveTimeEdit" :disabled="savingTimes"
-                        class="px-2.5 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-50">
+                        class="px-2.5 py-1.5 text-xs font-semibold text-white bg-primary-600 rounded hover:bg-primary-700 disabled:opacity-50">
                         <span v-if="savingTimes"><i class="fa-solid fa-spinner fa-spin"></i></span>
                         <span v-else>Guardar</span>
                       </button>
@@ -830,7 +830,7 @@
                 <i class="text-base text-blue-500 fa-regular fa-file-lines flex-shrink-0 mt-0.5"></i>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between">
-                    <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Descripción</div>
+                    <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Descripción</div>
                     <button v-if="isStaff && !editingDescription"
                       @click="editingDescription = true; editDescriptionValue = cleanDescription(event.description) || ''"
                       class="flex gap-1 items-center px-2 py-0.5 text-xs font-semibold text-blue-700 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition">
@@ -841,11 +841,11 @@
                   <!-- Edit mode -->
                   <div v-if="editingDescription" class="mt-1">
                     <textarea v-model="editDescriptionValue" rows="4"
-                      class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none resize-none transition"
+                      class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none resize-none transition"
                       placeholder="Descripción del evento..."></textarea>
                     <div class="flex gap-1.5 mt-1.5">
                       <button @click="saveDescription" :disabled="savingDescription"
-                        class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                        class="px-3 py-1.5 text-xs font-semibold text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50">
                         <i v-if="savingDescription" class="fa-solid fa-spinner fa-spin"></i>
                         <span v-else>Guardar</span>
                       </button>
@@ -866,7 +866,7 @@
                       {{ showFullDescription ? 'Leer menos' : 'Leer más' }}
                     </button>
                   </div>
-                  <div v-else-if="isStaff" class="text-xs text-gray-400 italic mt-0.5">Sin descripción</div>
+                  <div v-else-if="isStaff" class="text-xs text-gray-500 italic mt-0.5">Sin descripción</div>
                 </div>
               </div>
             </div>
@@ -924,7 +924,7 @@
                 <div class="flex absolute inset-0 justify-end items-center pr-6 bg-red-500 rounded-xl transition-all duration-300"
                   :class="{ 'opacity-100': extra.showDelete, 'opacity-80': !extra.showDelete }"
                 >
-                  <button @click="removeExtra(i)" class="focus:outline-none">
+                  <button @click="removeExtra(i)" :aria-label="`Eliminar ${extra.data?.name || 'extra'}`">
                     <TrashIcon class="w-5 h-5 text-white" />
                   </button>
                 </div>
@@ -944,13 +944,13 @@
                     ${{ parseFloat(extra.bookedPrice ?? (typeof extra.data === 'object' ? extra.data.price : 0) ?? 0).toLocaleString() }}
                   </div>
                   <!-- Small X button -->
-                  <button v-if="!extra.showDelete" @click.prevent="triggerShowDelete(i)" class="flex absolute top-0.5 right-1 z-20 justify-center items-center p-0 m-0 w-4 h-4 text-xs leading-none text-red-500 bg-transparent hover:text-red-600 focus:outline-none">
+                  <button v-if="!extra.showDelete" @click.prevent="triggerShowDelete(i)" :aria-label="`Quitar ${extra.data?.name || 'extra'}`" class="flex absolute top-0.5 right-1 z-20 justify-center items-center p-0 m-0 w-4 h-4 text-xs leading-none text-red-500 bg-transparent hover:text-red-600 focus:outline-none">
                     <i class="text-xs fa-solid fa-xmark"></i>
                   </button>
                 </div>
               </div>
             </div>
-            <div v-else class="px-2 py-2 text-sm text-gray-400">Sin extras</div>
+            <div v-else class="px-2 py-2 text-sm text-gray-500">Sin extras</div>
             <!-- Custom charges (item_type === 'other') -->
             <div v-if="event.line_items && event.line_items.filter(li => li.item_type === 'other').length > 0"
               class="border-t border-gray-100">
@@ -973,7 +973,7 @@
                 class="flex items-center px-4 h-14 border-b border-gray-100 last:border-b-0">
                 <i class="mr-2 text-green-500 fa-solid fa-tag"></i>
                 <div class="flex-1 text-sm font-semibold text-gray-700">{{ disc.description }}</div>
-                <div class="mr-3 text-sm font-semibold text-green-600">-${{ Math.abs(parseFloat(disc.unit_price)).toLocaleString() }}</div>
+                <div class="mr-3 text-sm font-semibold text-green-700">-${{ Math.abs(parseFloat(disc.unit_price)).toLocaleString() }}</div>
                 <button v-if="isStaff" @click="removeDiscount(disc.id)"
                   :disabled="removingDiscountId === disc.id"
                   class="flex justify-center items-center w-5 h-5 text-xs text-red-400 rounded-full transition hover:text-red-600 disabled:opacity-40">
@@ -991,11 +991,11 @@
           </div>
           <div class="flex justify-between mb-1">
             <span class="text-xs text-gray-500">Anticipo</span>
-              <span class="text-sm font-semibold text-green-600">${{ (parseFloat(event.advance_paid) || 0).toLocaleString() }}</span>
+              <span class="text-sm font-semibold text-green-700">${{ (parseFloat(event.advance_paid) || 0).toLocaleString() }}</span>
           </div>
           <div class="flex justify-between pt-2 mt-1 border-t">
             <span class="text-sm font-bold text-gray-900">Restante</span>
-              <span class="text-sm font-bold text-indigo-600">${{ ((parseFloat(event.total_price) || 0) - (parseFloat(event.advance_paid) || 0)).toLocaleString() }}</span>
+              <span class="text-sm font-bold text-primary-700">${{ ((parseFloat(event.total_price) || 0) - (parseFloat(event.advance_paid) || 0)).toLocaleString() }}</span>
           </div>
         </div>
         
@@ -1082,34 +1082,34 @@
                 style="left: calc(25% + 18px); right: calc(25% + 18px);"></div>
               <!-- Step 1: Entregado -->
               <div class="flex flex-col items-center flex-1 z-10">
-                <div :class="event.is_entregado ? 'bg-cyan-500 border-cyan-500 text-white shadow-md shadow-cyan-200' : 'bg-white border-gray-300 text-gray-400'"
+                <div :class="event.is_entregado ? 'bg-cyan-500 border-cyan-500 text-white shadow-md shadow-cyan-200' : 'bg-white border-gray-300 text-gray-500'"
                   class="w-9 h-9 rounded-full border-2 flex items-center justify-center text-sm mb-1.5 transition-all">
                   <i class="fa-solid fa-door-open"></i>
                 </div>
                 <div :class="event.is_entregado ? 'text-cyan-600 font-bold' : 'text-gray-500'" class="text-xs text-center leading-tight">Entrega del lugar</div>
-                <div class="text-[10px] text-gray-400 text-center mt-0.5 leading-tight">{{ isStaff ? 'Confirma que el lugar fue entregado al cliente' : 'El staff confirmará la entrega del lugar' }}</div>
+                <div class="text-[10px] text-gray-500 text-center mt-0.5 leading-tight">{{ isStaff ? 'Confirma que el lugar fue entregado al cliente' : 'El staff confirmará la entrega del lugar' }}</div>
               </div>
               <!-- Step 2: Finalizado -->
               <div class="flex flex-col items-center flex-1 z-10">
-                <div :class="event.status === 'finalizado' ? 'bg-purple-500 border-purple-500 text-white shadow-md shadow-purple-200' : 'bg-white border-gray-300 text-gray-400'"
+                <div :class="event.status === 'finalizado' ? 'bg-purple-500 border-purple-500 text-white shadow-md shadow-purple-200' : 'bg-white border-gray-300 text-gray-500'"
                   class="w-9 h-9 rounded-full border-2 flex items-center justify-center text-sm mb-1.5 transition-all">
                   <i :class="event.status === 'finalizado' ? 'fa-solid fa-check' : 'fa-regular fa-star'"></i>
                 </div>
                 <div :class="event.status === 'finalizado' ? 'text-purple-600 font-bold' : 'text-gray-500'" class="text-xs text-center leading-tight">Finalizado</div>
-                <div class="text-[10px] text-gray-400 text-center mt-0.5 leading-tight">{{ isStaff ? 'Cierra el evento y completa la reserva' : 'El staff cerrará el evento al finalizar' }}</div>
+                <div class="text-[10px] text-gray-500 text-center mt-0.5 leading-tight">{{ isStaff ? 'Cierra el evento y completa la reserva' : 'El staff cerrará el evento al finalizar' }}</div>
               </div>
             </div>
             <!-- Buttons aligned under their steps -->
             <div v-if="isStaff && event.status !== 'finalizado'" class="flex gap-2">
               <button @click="toggleEntregado" :disabled="entregadoLoading"
-                :class="event.is_entregado ? 'bg-red-500 hover:bg-red-600' : 'bg-cyan-500 hover:bg-cyan-600'"
+                :class="event.is_entregado ? 'bg-red-600 hover:bg-red-700' : 'bg-cyan-700 hover:bg-cyan-800'"
                 class="flex-1 py-2 text-xs font-semibold text-white rounded-xl disabled:opacity-50 transition-colors">
                 <i v-if="entregadoLoading" class="fa-solid fa-spinner fa-spin mr-1"></i>
                 <i v-else :class="event.is_entregado ? 'fa-solid fa-door-closed' : 'fa-solid fa-door-open'" class="mr-1"></i>
                 {{ event.is_entregado ? 'Quitar entregado' : 'Marcar entregado' }}
               </button>
               <button @click="finalizarReserva" :disabled="finalizarLoading"
-                class="flex-1 py-2 text-xs font-semibold text-white bg-purple-500 rounded-xl hover:bg-purple-600 disabled:opacity-50 transition-colors">
+                class="flex-1 py-2 text-xs font-semibold text-white bg-purple-600 rounded-xl hover:bg-purple-700 disabled:opacity-50 transition-colors">
                 <i v-if="finalizarLoading" class="fa-solid fa-spinner fa-spin mr-1"></i>
                 <i v-else class="fa-regular fa-star mr-1"></i>
                 Finalizar reserva
@@ -1148,12 +1148,12 @@
           v-if="event && !authStore.user?.is_staff && ['aceptacion','apartado','liquidado','liquidado_entregado','entregado','finalizado'].includes(event.status)"
           class="mt-6"
         >
-          <div class="p-5 bg-gradient-to-br from-[#1a0533] to-[#0a021e] rounded-2xl shadow-lg border border-purple-900/40">
+          <div class="p-5 bg-gradient-to-br from-accent-900 to-black rounded-2xl shadow-lg border border-accent-700/40">
             <div class="flex items-center gap-2 mb-1">
               <span class="text-lg">🎉</span>
               <h2 class="text-base font-bold text-white">¡Comparte tu reservación!</h2>
             </div>
-            <p class="text-xs text-purple-300 mb-4">Genera tu tarjeta personalizada y compártela.</p>
+            <p class="text-xs text-accent-200 mb-4">Genera tu tarjeta personalizada y compártela.</p>
 
             <!-- Card preview -->
             <div v-if="confirmCardUrl" class="mb-4">
@@ -1162,7 +1162,7 @@
                 <button
                   @click="loadConfirmCard"
                   :disabled="loadingConfirmCard"
-                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-purple-300 text-xs font-medium transition disabled:opacity-50"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-accent-200 text-xs font-medium transition disabled:opacity-50"
                 >
                   <svg :class="['h-3.5 w-3.5', loadingConfirmCard && 'animate-spin']" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -1172,7 +1172,7 @@
               </div>
             </div>
             <div v-else-if="loadingConfirmCard" class="flex justify-center py-6">
-              <svg class="animate-spin h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24">
+              <svg class="animate-spin h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
@@ -1182,7 +1182,7 @@
             <button
               v-if="!confirmCardUrl && !loadingConfirmCard"
               @click="loadConfirmCard"
-              class="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition mb-2"
+              class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition mb-2"
             >
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Generar tarjeta
@@ -1195,7 +1195,7 @@
               <button
                 v-if="canNativeShare"
                 @click="nativeShareCard(confirmCardApiUrl, '¡Reservé Terraza Pineda para el ' + formatEventDate(event.start_datetime) + '! 🎉')"
-                class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] text-white text-sm font-bold shadow transition hover:opacity-90"
+                class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary-600 text-white text-sm font-bold shadow transition hover:bg-primary-700"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                 Compartir imagen
@@ -1232,7 +1232,7 @@
               </div>
 
               <!-- Tips by platform -->
-              <div class="text-xs text-purple-400 text-center pt-1 space-y-0.5">
+              <div class="text-xs text-accent-300 text-center pt-1 space-y-0.5">
                 <p v-if="canNativeShare">📲 "Compartir imagen" abre Instagram, Facebook y más desde tu cel.</p>
                 <p v-else>📲 En tu cel: usa "Compartir imagen" para subir directo a Instagram o Facebook.</p>
                 <p>📋 "Copiar" → pega el enlace en Facebook, WhatsApp o donde quieras.</p>
@@ -1255,7 +1255,7 @@
           <div class="flex items-center gap-2">
             <i class="text-blue-400 text-sm fa-solid fa-user flex-shrink-0"></i>
             <div class="min-w-0">
-              <div class="text-[10px] text-gray-400">Nombre</div>
+              <div class="text-[10px] text-gray-500">Nombre</div>
               <div class="text-xs font-semibold text-gray-900 truncate">
                 {{ event.user?.first_name || event.user_name || 'N/A' }} {{ event.user?.last_name || '' }}
               </div>
@@ -1264,14 +1264,14 @@
           <div class="flex items-center gap-2">
             <i class="text-blue-400 text-sm fa-solid fa-envelope flex-shrink-0"></i>
             <div class="min-w-0">
-              <div class="text-[10px] text-gray-400">Email</div>
+              <div class="text-[10px] text-gray-500">Email</div>
               <div class="text-xs font-semibold text-gray-900 truncate">{{ event.user?.email || 'N/A' }}</div>
             </div>
           </div>
           <div v-if="event.user?.phone" class="flex items-center gap-2 col-span-2">
             <i class="text-blue-400 text-sm fa-solid fa-phone flex-shrink-0"></i>
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] text-gray-400">Teléfono</div>
+              <div class="text-[10px] text-gray-500">Teléfono</div>
               <div class="text-xs font-semibold text-gray-900">{{ event.user.phone }}</div>
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
@@ -1281,7 +1281,7 @@
                 Llamar
               </a>
               <a :href="'https://wa.me/' + event.user.phone.replace(/\D/g, '')" target="_blank" rel="noopener"
-                class="flex items-center justify-center gap-1 w-20 py-1 text-[10px] font-semibold text-green-600 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition">
+                class="flex items-center justify-center gap-1 w-20 py-1 text-[10px] font-semibold text-green-700 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition">
                 <i class="fa-brands fa-whatsapp text-[10px]"></i>
                 WhatsApp
               </a>
@@ -1302,16 +1302,16 @@
             </div>
             <div class="flex-1">
               <div class="text-base font-bold text-gray-900">Asignar cliente</div>
-              <div class="text-xs text-gray-400">Busca y selecciona un usuario</div>
+              <div class="text-xs text-gray-500">Busca y selecciona un usuario</div>
             </div>
-            <button @click="showUserPickerModal = false"
-              class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition">
+            <button @click="showUserPickerModal = false" aria-label="Cerrar"
+              class="flex justify-center items-center w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition">
               <i class="fa-solid fa-xmark text-sm"></i>
             </button>
           </div>
           <!-- Search -->
           <div class="px-5 pt-4 pb-2">
-            <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+            <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
               <i class="fa-solid fa-magnifying-glass text-gray-300 text-sm flex-shrink-0"></i>
               <input v-model="userPickerQuery" type="text" placeholder="Nombre o email..."
                 class="flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400"
@@ -1326,10 +1326,10 @@
           </div>
           <!-- Results -->
           <div class="px-5 py-2 max-h-72 overflow-y-auto">
-            <div v-if="userPickerLoading" class="py-8 text-center text-sm text-gray-400">
+            <div v-if="userPickerLoading" class="py-8 text-center text-sm text-gray-500">
               <i class="fa-solid fa-spinner fa-spin mr-2"></i>Buscando...
             </div>
-            <div v-else-if="userPickerResults.length === 0" class="py-8 text-center text-sm text-gray-400">
+            <div v-else-if="userPickerResults.length === 0" class="py-8 text-center text-sm text-gray-500">
               Sin resultados
             </div>
             <div v-else class="flex flex-col gap-1.5">
@@ -1345,13 +1345,13 @@
                 <div class="flex-1 min-w-0">
                   <div class="text-sm font-bold text-gray-900 truncate">
                     {{ u.first_name }} {{ u.last_name }}
-                    <span v-if="!u.first_name && !u.last_name" class="text-gray-400">Sin nombre</span>
+                    <span v-if="!u.first_name && !u.last_name" class="text-gray-500">Sin nombre</span>
                   </div>
-                  <div class="text-xs text-gray-400 truncate">{{ u.email }}</div>
-                  <div v-if="u.phone" class="text-xs text-gray-400">{{ u.phone }}</div>
+                  <div class="text-xs text-gray-500 truncate">{{ u.email }}</div>
+                  <div v-if="u.phone" class="text-xs text-gray-500">{{ u.phone }}</div>
                 </div>
                 <div v-if="pickedUser?.id === u.id"
-                  class="flex justify-center items-center w-5 h-5 rounded-full bg-indigo-500 flex-shrink-0">
+                  class="flex justify-center items-center w-5 h-5 rounded-full bg-primary-600 flex-shrink-0">
                   <i class="fa-solid fa-check text-white text-[9px]"></i>
                 </div>
               </button>
@@ -1361,12 +1361,12 @@
           <div class="px-5 pb-6 pt-3 border-t border-gray-100">
             <button @click="saveUserChange"
               :disabled="!pickedUser || savingUser"
-              class="w-full py-3 text-sm font-bold text-white bg-indigo-500 rounded-2xl hover:bg-indigo-600 disabled:opacity-40 transition-colors shadow-sm">
+              class="w-full py-3 text-sm font-bold text-white bg-primary-600 rounded-2xl hover:bg-primary-700 disabled:opacity-40 transition-colors shadow-sm">
               <span v-if="savingUser"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Guardando...</span>
               <span v-else>Asignar cliente</span>
             </button>
             <button @click="showUserPickerModal = false"
-              class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 transition-colors">
+              class="mt-2.5 w-full py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors">
               Cancelar
             </button>
           </div>
@@ -1401,7 +1401,7 @@
                   ]"
                 >
                   <div class="flex gap-3 items-center">
-                    <div class="flex justify-center items-center w-10 h-10 text-gray-400">
+                    <div class="flex justify-center items-center w-10 h-10 text-gray-500">
                       <i class="text-lg fa-brands fa-stripe"></i>
                     </div>
                     <div>
@@ -1423,7 +1423,7 @@
                       </div>
                       <div class="flex justify-between">
                         <span class="font-medium">Ya pagado:</span>
-                        <span class="font-mono text-green-600">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
+                        <span class="font-mono text-green-700">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
                       </div>
                       <div class="flex justify-between pt-2 border-t">
                         <span class="font-medium">Pendiente por pagar:</span>
@@ -1445,7 +1445,7 @@
                         :min="(parseFloat(event?.advance_paid) || 0) === 0 ? minimumDeposit : 0.01"
                         :max="remainingAmount"
                         :disabled="remainingAmount <= 0 || parseFloat(paymentAmount) >= remainingAmount"
-                        class="py-3 pr-4 pl-8 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="py-3 pr-4 pl-8 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
                         placeholder="0.00"
                       />
                     </div>
@@ -1502,7 +1502,7 @@
                     <button
                       @click="pagar()"
                       :disabled="!paymentAmount || paymentAmount <= 0 || isPaying || ((parseFloat(event?.advance_paid) || 0) === 0 && paymentAmount < minimumDeposit)"
-                      class="flex-1 px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="flex-1 px-6 py-3 text-sm font-semibold text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <i class="mr-2 fa-solid fa-credit-card"></i>
                       <span v-if="isPaying">Procesando...</span>
@@ -1522,7 +1522,7 @@
                   ]"
                 >
                   <div class="flex gap-3 items-center">
-                    <div class="flex justify-center items-center w-10 h-10 text-gray-400">
+                    <div class="flex justify-center items-center w-10 h-10 text-gray-500">
                       <i class="text-lg fa-brands fa-cc-mastercard"></i>
                     </div>
                     <div>
@@ -1544,7 +1544,7 @@
                       </div>
                       <div class="flex justify-between">
                         <span class="font-medium">Ya pagado:</span>
-                        <span class="font-mono text-green-600">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
+                        <span class="font-mono text-green-700">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
                       </div>
                       <div class="flex justify-between pt-2 border-t">
                         <span class="font-medium">Pendiente por pagar:</span>
@@ -1655,7 +1655,7 @@
                     <div id="walletBrick_container" style="min-height: 52px; width: 100%;"></div>
                     <button
                       @click="resetMpBrick"
-                      class="mt-3 text-xs text-gray-400 underline hover:text-gray-600"
+                      class="mt-3 text-xs text-gray-500 underline hover:text-gray-700"
                     >
                       ← Cambiar monto
                     </button>
@@ -1673,7 +1673,7 @@
                   ]"
                 >
                   <div class="flex gap-3 items-center">
-                    <div class="flex justify-center items-center w-10 h-10 text-gray-400">
+                    <div class="flex justify-center items-center w-10 h-10 text-gray-500">
                       <i class="text-lg fa-solid fa-money-bill-transfer"></i>
                     </div>
                     <div>
@@ -1695,7 +1695,7 @@
                       </div>
                       <div class="flex justify-between">
                         <span class="font-medium">Ya pagado:</span>
-                        <span class="font-mono text-green-600">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
+                        <span class="font-mono text-green-700">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
                       </div>
                       <div class="flex justify-between pt-2 border-t">
                         <span class="font-medium">Pendiente por pagar:</span>
@@ -1846,7 +1846,7 @@
                       <div v-if="!uploadedFile" @click="$refs.fileInput.click()" class="cursor-pointer">
                         <i class="mb-2 text-4xl text-gray-400 fa-solid fa-cloud-upload-alt"></i>
                         <div class="text-sm text-gray-600">
-                          <span class="font-semibold text-green-600">Haz clic para subir</span> o arrastra aquí
+                          <span class="font-semibold text-green-700">Haz clic para subir</span> o arrastra aquí
                         </div>
                         <div class="mt-1 text-xs text-gray-500">PNG, JPG, JPEG, GIF, WebP hasta 10MB</div>
                       </div>
@@ -1886,7 +1886,7 @@
                   ]"
                 >
                   <div class="flex gap-3 items-center">
-                    <div class="flex justify-center items-center w-10 h-10 text-gray-400">
+                    <div class="flex justify-center items-center w-10 h-10 text-gray-500">
                       <i class="text-lg fa-solid fa-money-bill-wave"></i>
                     </div>
                     <div>
@@ -1908,7 +1908,7 @@
                       </div>
                       <div class="flex justify-between">
                         <span class="font-medium">Ya pagado:</span>
-                        <span class="font-mono text-green-600">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
+                        <span class="font-mono text-green-700">${{ (parseFloat(event?.advance_paid) || 0).toLocaleString() }}</span>
                       </div>
                       <div class="flex justify-between pt-2 border-t">
                         <span class="font-medium">Pendiente por pagar:</span>
@@ -2000,7 +2000,7 @@
         </div>
 
         <!-- Payment History -->
-        <div v-if="ordersLoading" class="mt-6 p-4 text-sm text-center text-gray-400 bg-white rounded-2xl border border-gray-200 shadow-sm">
+        <div v-if="ordersLoading" class="mt-6 p-4 text-sm text-center text-gray-500 bg-white rounded-2xl border border-gray-200 shadow-sm">
           <div class="inline-block mr-2 w-4 h-4 rounded-full border-2 border-gray-400 animate-spin border-t-transparent"></div>
           Cargando historial de pagos...
         </div>
@@ -2011,7 +2011,7 @@
               <div v-for="payment in allPayments" :key="payment.id" class="py-2.5 first:pt-0 last:pb-0">
                 <!-- Clickable row -->
                 <div class="flex gap-2.5 items-center cursor-pointer select-none" @click="togglePaymentDetail(payment.id)">
-                  <div class="flex flex-shrink-0 justify-center items-center w-8 h-8 bg-gray-50 rounded-lg text-gray-400">
+                  <div class="flex flex-shrink-0 justify-center items-center w-8 h-8 bg-gray-50 rounded-lg text-gray-500">
                     <i :class="['text-sm', getPaymentIcon(payment.gateway)]"></i>
                   </div>
                   <div class="flex-1 min-w-0">
@@ -2033,7 +2033,7 @@
                         <i class="fa-regular fa-calendar mr-0.5"></i>
                         {{ formatDate(payment.paid_at || payment.created_at) }}
                       </span>
-                      <span v-if="payment.card_last4" class="text-[10px] text-gray-400">· •••• {{ payment.card_last4 }}</span>
+                      <span v-if="payment.card_last4" class="text-[10px] text-gray-500">· •••• {{ payment.card_last4 }}</span>
                     </div>
                   </div>
                 </div>
@@ -2042,45 +2042,45 @@
                 <div v-if="expandedPaymentId === payment.id" class="mt-2 p-3 bg-gray-50 rounded-xl border border-gray-100 text-[11px] text-gray-600 space-y-2">
                   <div class="grid grid-cols-2 gap-x-4 gap-y-1.5">
                     <div>
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Plataforma</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Plataforma</div>
                       <div class="font-semibold text-gray-700">{{ getGatewayText(payment.gateway) || '—' }}</div>
                     </div>
                     <div>
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Método</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Método</div>
                       <div class="font-semibold text-gray-700">{{ getPaymentMethodText(payment.method) || '—' }}</div>
                     </div>
                     <div>
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Monto</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Monto</div>
                       <div class="font-semibold text-gray-700">${{ parseFloat(payment.amount || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 }) }}</div>
                     </div>
                     <div>
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Estado</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Estado</div>
                       <div class="font-semibold text-gray-700">{{ getPaymentStatusText(payment.status) }}</div>
                     </div>
                     <div v-if="parseFloat(payment.commission || 0) > 0" class="col-span-2">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Comisión de {{ getGatewayText(payment.gateway) }}</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Comisión de {{ getGatewayText(payment.gateway) }}</div>
                       <div class="font-semibold text-gray-700">${{ parseFloat(payment.commission).toLocaleString('es-MX', { minimumFractionDigits: 2 }) }}</div>
                     </div>
                     <div v-if="payment.created_at" class="col-span-2">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Creado</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Creado</div>
                       <div class="font-semibold text-gray-700">{{ formatDate(payment.created_at) }} · {{ formatTime(payment.created_at) }}</div>
                     </div>
                     <div v-if="payment.paid_at" class="col-span-2">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Pagado el</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Pagado el</div>
                       <div class="font-semibold text-gray-700">{{ formatDate(payment.paid_at) }} · {{ formatTime(payment.paid_at) }}</div>
                     </div>
                     <div v-if="payment.card_last4" class="col-span-2">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Tarjeta</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">Tarjeta</div>
                       <div class="font-semibold text-gray-700">•••• •••• •••• {{ payment.card_last4 }}</div>
                     </div>
                     <div v-if="payment.id" class="col-span-2">
-                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">ID de Pago</div>
+                      <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">ID de Pago</div>
                       <div class="font-mono text-gray-500 text-[10px] break-all">{{ payment.id }}</div>
                     </div>
                   </div>
                   <!-- Comprobante -->
                   <div v-if="getPaymentPhotoUrl(payment)" class="pt-1 border-t border-gray-200">
-                    <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Comprobante</div>
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Comprobante</div>
                     <img
                       :src="getPaymentPhotoUrl(payment)"
                       alt="Comprobante"
@@ -2095,7 +2095,7 @@
                     <button
                       @click.stop="approvePayment(payment.id)"
                       :disabled="approvingPaymentId === payment.id"
-                      class="w-full py-2 text-xs font-bold text-white bg-green-500 rounded-xl hover:bg-green-600 disabled:opacity-50 transition-colors"
+                      class="w-full py-2 text-xs font-bold text-white bg-green-700 rounded-xl hover:bg-green-800 disabled:opacity-50 transition-colors"
                     >
                       <i v-if="approvingPaymentId === payment.id" class="fa-solid fa-spinner fa-spin mr-1"></i>
                       <i v-else class="fa-solid fa-circle-check mr-1"></i>
@@ -2107,7 +2107,7 @@
                     <button
                       @click.stop="deletePayment(payment.id)"
                       :disabled="deletingPaymentId === payment.id"
-                      class="w-full py-2 text-xs font-bold text-white bg-red-500 rounded-xl hover:bg-red-600 disabled:opacity-50 transition-colors"
+                      class="w-full py-2 text-xs font-bold text-white bg-red-600 rounded-xl hover:bg-red-700 disabled:opacity-50 transition-colors"
                     >
                       <i v-if="deletingPaymentId === payment.id" class="fa-solid fa-spinner fa-spin mr-1"></i>
                       <i v-else class="fa-solid fa-trash mr-1"></i>
@@ -2138,7 +2138,7 @@
                 </div>
                 <p class="text-sm text-gray-700 whitespace-pre-line">{{ myReview.review }}</p>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">El cliente aún no ha dejado una reseña.</p>
+              <p v-else class="text-sm text-gray-500 italic">El cliente aún no ha dejado una reseña.</p>
             </template>
 
             <!-- User: review section -->
@@ -2159,19 +2159,19 @@
                   </button>
 
                   <!-- Share — same style as confirmation card -->
-                  <div class="mt-4 p-4 bg-gradient-to-br from-[#1a0533] to-[#0a021e] rounded-2xl border border-purple-900/40">
+                  <div class="mt-4 p-4 bg-gradient-to-br from-accent-900 to-black rounded-2xl border border-accent-700/40">
                     <div class="flex items-center gap-2 mb-1">
                       <span class="text-base">⭐</span>
                       <h3 class="text-sm font-bold text-white">¡Comparte tu experiencia!</h3>
                     </div>
-                    <p class="text-xs text-purple-300 mb-3">Genera tu tarjeta y compártela con todos.</p>
+                    <p class="text-xs text-accent-200 mb-3">Genera tu tarjeta y compártela con todos.</p>
 
                     <!-- Card preview -->
                     <div v-if="reviewCardUrl" class="mb-3">
                       <img :src="reviewCardUrl" alt="Tarjeta de reseña" class="w-full max-w-xs mx-auto rounded-xl shadow-md" />
                       <div class="flex justify-center mt-2">
                         <button @click="loadReviewCard" :disabled="loadingReviewCard"
-                          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-purple-300 text-xs font-medium transition disabled:opacity-50">
+                          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-accent-200 text-xs font-medium transition disabled:opacity-50">
                           <svg :class="['h-3.5 w-3.5', loadingReviewCard && 'animate-spin']" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                           </svg>
@@ -2180,7 +2180,7 @@
                       </div>
                     </div>
                     <div v-else-if="loadingReviewCard" class="flex justify-center py-4">
-                      <svg class="animate-spin h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24">
+                      <svg class="animate-spin h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                       </svg>
@@ -2188,7 +2188,7 @@
 
                     <!-- Generate button -->
                     <button v-if="!reviewCardUrl && !loadingReviewCard" @click="loadReviewCard"
-                      class="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition mb-2">
+                      class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition mb-2">
                       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                       Generar tarjeta
                     </button>
@@ -2197,7 +2197,7 @@
                     <div v-if="reviewCardUrl" class="flex flex-col gap-2">
                       <button v-if="canNativeShare"
                         @click="nativeShareCard(reviewCardApiUrl, '¡Tuve mi evento en Terraza Pineda! ' + '★'.repeat(myReview.rating || 5) + ' ¡Totalmente recomendado!')"
-                        class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] text-white text-sm font-bold shadow transition hover:opacity-90">
+                        class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary-600 text-white text-sm font-bold shadow transition hover:bg-primary-700">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                         Compartir imagen
                       </button>
@@ -2219,7 +2219,7 @@
                           Guardar
                         </button>
                       </div>
-                      <div class="text-xs text-purple-400 text-center pt-1 space-y-0.5">
+                      <div class="text-xs text-accent-300 text-center pt-1 space-y-0.5">
                         <p v-if="canNativeShare">📲 "Compartir imagen" abre Instagram, Facebook y más desde tu cel.</p>
                         <p v-else>📲 En tu cel: usa "Compartir imagen" para subir directo a redes.</p>
                       </div>
@@ -2239,12 +2239,12 @@
                   </div>
                   <textarea v-model="reviewText" rows="4"
                     placeholder="Cuéntanos cómo fue tu experiencia"
-                    class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
                   <div class="flex gap-2 justify-end items-center mt-3">
                     <button @click="editingReview = false; resetReviewForm()" type="button"
                       class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded hover:bg-gray-200">Cancelar</button>
                     <button @click="saveReview" :disabled="savingReview || (rating || 0) === 0"
-                      class="px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg shadow hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                      class="px-4 py-2 text-sm font-bold text-white bg-primary-600 rounded-lg shadow hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed">
                       <span v-if="savingReview" class="flex gap-2 items-center">
                         <div class="w-4 h-4 rounded-full border-2 border-white animate-spin border-t-transparent"></div>
                         Guardando…
@@ -2267,12 +2267,12 @@
                 </div>
                 <textarea v-model="reviewText" rows="4"
                   placeholder="Cuéntanos cómo fue tu experiencia"
-                  class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                  class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
                 <div class="flex gap-2 justify-end items-center mt-3">
                   <button @click="resetReviewForm" type="button"
                     class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded hover:bg-gray-200">Limpiar</button>
                   <button @click="saveReview" :disabled="savingReview || (rating || 0) === 0"
-                    class="px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg shadow hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="px-4 py-2 text-sm font-bold text-white bg-primary-600 rounded-lg shadow hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span v-if="savingReview" class="flex gap-2 items-center">
                       <div class="w-4 h-4 rounded-full border-2 border-white animate-spin border-t-transparent"></div>
                       Guardando…
@@ -2373,10 +2373,10 @@
                   </div>
                   <div class="relative flex justify-center items-center w-6 h-6 text-xs font-bold rounded-full"
                     :class="[
-                      i < getCurrentStepIndex(event.status, event.is_entregado) ? 'bg-green-500 text-white shadow-sm' :
-                      i === getCurrentStepIndex(event.status, event.is_entregado) ? 'bg-green-500 text-white shadow-md' :
-                      i === getCurrentStepIndex(event.status, event.is_entregado) + 1 && getCurrentStepIndex(event.status, event.is_entregado) >= 0 ? 'bg-blue-500 text-white shadow-sm' :
-                      'bg-white border-2 border-gray-300 text-gray-400'
+                      i < getCurrentStepIndex(event.status, event.is_entregado) ? 'bg-green-700 text-white shadow-sm' :
+                      i === getCurrentStepIndex(event.status, event.is_entregado) ? 'bg-green-700 text-white shadow-md' :
+                      i === getCurrentStepIndex(event.status, event.is_entregado) + 1 && getCurrentStepIndex(event.status, event.is_entregado) >= 0 ? 'bg-primary-600 text-white shadow-sm' :
+                      'bg-white border-2 border-gray-300 text-gray-500'
                     ]"
                   >
                     <i v-if="i < getCurrentStepIndex(event.status, event.is_entregado)" class="text-xs fa-solid fa-check"></i>
@@ -2405,11 +2405,11 @@
                     <span v-if="i < getCurrentStepIndex(event.status, event.is_entregado)"
                       class="flex-shrink-0 px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Listo</span>
                     <span v-else-if="i === getCurrentStepIndex(event.status, event.is_entregado)"
-                      class="flex-shrink-0 px-2 py-0.5 text-xs font-bold text-white bg-green-500 rounded-full">Actual</span>
+                      class="flex-shrink-0 px-2 py-0.5 text-xs font-bold text-white bg-green-700 rounded-full">Actual</span>
                     <span v-else-if="i === getCurrentStepIndex(event.status, event.is_entregado) + 1 && getCurrentStepIndex(event.status, event.is_entregado) >= 0"
-                      class="flex-shrink-0 px-2 py-0.5 text-xs font-bold text-white bg-blue-500 rounded-full">Próximo</span>
+                      class="flex-shrink-0 px-2 py-0.5 text-xs font-bold text-white bg-primary-600 rounded-full">Próximo</span>
                   </div>
-                  <p class="mt-0.5 text-xs leading-relaxed text-gray-500">{{ step.description }}</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-gray-600">{{ step.description }}</p>
                 </div>
               </div>
             </div>
@@ -2449,7 +2449,7 @@
               </div>
             </div>
             <router-link to="/reglamento"
-              class="inline-flex gap-1.5 items-center mt-3 text-xs font-semibold text-purple-600 hover:text-purple-800 hover:underline">
+              class="inline-flex gap-1.5 items-center mt-3 text-xs font-semibold text-primary-600 hover:text-primary-800 hover:underline">
               <i class="fa-solid fa-book-open"></i>
               Ver reglamento completo
             </router-link>
@@ -2457,7 +2457,7 @@
               <!-- Reschedule button — staff bypass the 1-change limit -->
               <button v-if="isStaff || event.date_changes_count === 0"
                 @click="showDateChangeModal = true; dateChangeError = ''"
-                class="flex-1 py-2 text-xs font-semibold text-white bg-cyan-500 rounded-xl hover:bg-cyan-600 transition-colors">
+                class="flex-1 py-2 text-xs font-semibold text-white bg-cyan-700 rounded-xl hover:bg-cyan-800 transition-colors">
                 <i class="mr-1 fa-solid fa-calendar-days"></i>
                 Cambiar Fecha
               </button>
@@ -2467,7 +2467,7 @@
               </div>
 
               <button @click="showCancelModal = true"
-                class="flex-1 py-2 text-xs font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 transition-colors">
+                class="flex-1 py-2 text-xs font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition-colors">
                 <i class="mr-1 fa-solid fa-ban"></i>
                 Cancelar Reserva
               </button>
@@ -2480,7 +2480,7 @@
         <div v-if="event.staff" class="flex gap-3 items-center p-3 mt-2 mb-6 bg-white rounded-2xl border border-blue-100 shadow sm:p-4 md:flex-row">
           <img :src="event.staff.profile?.image || 'https://ui-avatars.com/api/?name=' + (event.staff.first_name || '') + '+' + (event.staff.last_name || '') + '&background=0D8ABC&color=fff'" alt="Staff profile" class="object-cover flex-shrink-0 w-12 h-12 rounded-full border-2 border-blue-200 sm:w-16 sm:h-16" />
           <div class="flex-1 min-w-0">
-            <div class="mb-0.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">¿Quién te atendió?</div>
+            <div class="mb-0.5 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">¿Quién te atendió?</div>
             <div class="text-sm font-bold text-gray-900 sm:text-base">{{ event.staff.first_name }} {{ event.staff.last_name }}</div>
             <div class="text-xs text-gray-600 truncate">{{ event.staff.email }}</div>
             <div v-if="event.staff.phone" class="mt-1">
@@ -2500,7 +2500,7 @@
             <div class="flex justify-between items-center">
               <div>
                 <h2 class="text-sm font-bold text-gray-700">Registro de Actividad</h2>
-                <p class="text-xs text-gray-400">{{ logsData?.length || 0 }} eventos</p>
+                <p class="text-xs text-gray-500">{{ logsData?.length || 0 }} eventos</p>
               </div>
               <button
                 @click="refetchLogs()"
@@ -2518,7 +2518,7 @@
             <!-- Loading state -->
             <div v-if="logsLoading" class="flex justify-center items-center gap-2 py-8">
               <div class="w-4 h-4 rounded-full border-2 border-indigo-500 animate-spin border-t-transparent"></div>
-              <span class="text-sm text-gray-400">Cargando historial...</span>
+              <span class="text-sm text-gray-500">Cargando historial...</span>
             </div>
 
             <!-- Error state -->
@@ -2547,10 +2547,10 @@
 
                     <!-- Meta: user + timestamp -->
                     <div class="flex flex-wrap gap-x-2 items-center mt-1">
-                      <span v-if="log.user_name" class="text-[10px] sm:text-xs text-gray-400 truncate max-w-[160px]">
+                      <span v-if="log.user_name" class="text-[10px] sm:text-xs text-gray-500 truncate max-w-[160px]">
                         <i class="fa-solid fa-user text-[9px] mr-0.5"></i>{{ log.user_name }}
                       </span>
-                      <span class="text-[10px] sm:text-xs text-gray-400 tabular-nums">
+                      <span class="text-[10px] sm:text-xs text-gray-500 tabular-nums">
                         <i class="fa-regular fa-calendar text-[9px] mr-0.5"></i>{{ formatLogDate(log.timestamp) }}
                       </span>
                     </div>
@@ -2581,7 +2581,7 @@
             <!-- Empty state -->
             <div v-else class="flex flex-col items-center gap-2 py-8 text-center">
               <i class="text-gray-300 text-xl fa-solid fa-clock-rotate-left"></i>
-              <p class="text-xs text-gray-400">Sin registros de actividad</p>
+              <p class="text-xs text-gray-500">Sin registros de actividad</p>
             </div>
           </div>
         </div>
@@ -2597,7 +2597,7 @@
       <p class="mb-4 text-gray-600">No se pudo cargar la información de la reserva.</p>
       <router-link 
         to="/mis-reservas" 
-        class="inline-block px-4 py-2 font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-500 rounded transition-all duration-200 hover:from-cyan-600 hover:to-blue-600"
+        class="inline-block px-4 py-2 font-bold text-white bg-primary-600 rounded transition-all duration-200 hover:bg-primary-700"
       >
         Volver a Mis Reservas
       </router-link>
@@ -2621,6 +2621,7 @@ import { Icon } from '@iconify/vue'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '@/stores/auth'
 import { useVenueConfigStore } from '@/stores/venueConfig'
+import { toDateString, moveBookingToDate } from '@/utils/dates'
 
 const route = useRoute()
 const toast = useToast()
@@ -2874,12 +2875,9 @@ const isLocked = computed(() => {
 })
 
 const openTimeEdit = () => {
-  editStartTime.value = event.value?.start_datetime
-    ? new Date(event.value.start_datetime).toTimeString().slice(0, 5)
-    : ''
-  editEndTime.value = event.value?.end_datetime
-    ? new Date(event.value.end_datetime).toTimeString().slice(0, 5)
-    : ''
+  // The backend returns venue time ("2027-01-16T10:00:00-06:00") and saveTimeEdit sends it back as such
+  editStartTime.value = event.value?.start_datetime?.slice(11, 16) || ''
+  editEndTime.value = event.value?.end_datetime?.slice(11, 16) || ''
   editingTimes.value = true
 }
 
@@ -2913,28 +2911,18 @@ const submitDateChange = async () => {
   dateChangeError.value = ''
   isRescheduling.value = true
   try {
-    const dateStr = newEventDate.value instanceof Date
-      ? newEventDate.value.toISOString().split('T')[0]
-      : newEventDate.value
-    const origStart = new Date(event.value.start_datetime)
-    const origEnd = new Date(event.value.end_datetime)
-    const durationMs = origEnd - origStart
-    const originalStartTime = origStart.toTimeString().slice(0, 5)
-    const newStart = new Date(`${dateStr}T${originalStartTime}:00`)
-    const newEnd = new Date(newStart.getTime() + durationMs)
-    // If end crosses midnight, the date part will be the next day — keep the time
-    const newEndDateStr = newEnd.toISOString().split('T')[0]
-    const newEndTime = newEnd.toTimeString().slice(0, 5)
-    await api.patch(`/api/bookings/bookings/${event.value.id}/`, {
-      start_datetime: `${dateStr}T${originalStartTime}:00`,
-      end_datetime: `${newEndDateStr}T${newEndTime}:00`
-    })
+    await api.patch(
+      `/api/bookings/bookings/${event.value.id}/`,
+      moveBookingToDate(event.value.start_datetime, event.value.end_datetime, toDateString(newEventDate.value))
+    )
     showDateChangeModal.value = false
     newEventDate.value = null
     await refetch()
   } catch (e) {
     const msg = e?.response?.data?.start_datetime
-    dateChangeError.value = Array.isArray(msg) ? msg[0] : (msg || 'Error al cambiar la fecha. Intenta de nuevo.')
+    dateChangeError.value = String(msg).includes('not available')
+      ? 'Esta fecha ya está ocupada. Elige otra fecha.'
+      : Array.isArray(msg) ? msg[0] : (msg || 'Error al cambiar la fecha. Intenta de nuevo.')
   } finally {
     isRescheduling.value = false
   }

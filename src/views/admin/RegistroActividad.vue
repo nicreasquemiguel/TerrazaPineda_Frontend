@@ -152,7 +152,7 @@ const LogTable = defineComponent({
         TABS.map(tab =>
           h('button', {
             key: tab.key,
-            class: `flex items-center px-3 py-2 text-xs font-semibold rounded-md transition-all whitespace-nowrap ${activeTab.value === tab.key ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'}`,
+            class: `flex items-center px-3 py-2 text-xs font-semibold rounded-md transition-all whitespace-nowrap ${activeTab.value === tab.key ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'}`,
             onClick: () => { activeTab.value = tab.key }
           }, [
             h('i', { class: tab.icon + ' mr-1.5' }),
@@ -166,14 +166,14 @@ const LogTable = defineComponent({
         h('div', { class: 'relative flex-1 min-w-[180px]' }, [
           h('i', { class: 'fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs' }),
           h('input', {
-            class: 'w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500',
+            class: 'w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500',
             placeholder: 'Buscar...',
             value: search.value,
             onInput: (e) => { search.value = e.target.value }
           })
         ]),
         activeTab.value === 'activity' && h('select', {
-          class: 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500',
+          class: 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500',
           value: filterCategory.value,
           onChange: (e) => { filterCategory.value = e.target.value }
         }, [
@@ -181,7 +181,7 @@ const LogTable = defineComponent({
           ...CATEGORIES.map(c => h('option', { value: c }, c.charAt(0).toUpperCase() + c.slice(1)))
         ]),
         (activeTab.value === 'activity' || activeTab.value === 'system') && h('select', {
-          class: 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500',
+          class: 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500',
           value: filterLevel.value,
           onChange: (e) => { filterLevel.value = e.target.value }
         }, [
@@ -192,7 +192,7 @@ const LogTable = defineComponent({
 
       // Loading
       logsStore.loading && h('div', { class: 'py-12 text-center' }, [
-        h('div', { class: 'inline-block w-6 h-6 border-b-2 border-blue-500 rounded-full animate-spin' }),
+        h('div', { class: 'inline-block w-6 h-6 border-b-2 border-primary-500 rounded-full animate-spin' }),
         h('p', { class: 'mt-2 text-sm text-gray-500' }, 'Cargando...')
       ]),
 

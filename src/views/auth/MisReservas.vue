@@ -31,14 +31,13 @@
           class="flex relative flex-shrink-0 items-center px-5 py-1 text-xs font-semibold whitespace-nowrap rounded-full border transition-all duration-150 focus:outline-none"
           :class="[
             selectedStatus === status.value
-              ? 'text-blue-600 bg-white border-blue-500 z-10 ring-2 ring-offset-2 ring-transparent'
+              ? 'text-white bg-primary-600 border-primary-600'
               : 'text-gray-600 bg-gray-100 border border-gray-200',
-            'hover:bg-blue-50 hover:shadow-md hover:z-10'
+            selectedStatus !== status.value && 'hover:bg-primary-50'
           ]"
-          :style="selectedStatus === status.value ? 'box-shadow: 0 4px 0 0 #7c3aed, 0 8px 0 0 #22d3ee;' : ''"
         >
           <span class="whitespace-nowrap">{{ status.label }}</span>
-          <span v-if="getStatusCount(status.value) > 0" :class="selectedStatus === status.value ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'bg-gray-50 text-gray-600 border border-gray-200'" class="inline-block px-1.5 py-0.5 ml-2 text-xs font-semibold align-middle whitespace-nowrap rounded-full">{{ getStatusCount(status.value) }}</span>
+          <span v-if="getStatusCount(status.value) > 0" :class="selectedStatus === status.value ? 'bg-primary-50 text-primary-600 border border-primary-200' : 'bg-gray-50 text-gray-600 border border-gray-200'" class="inline-block px-1.5 py-0.5 ml-2 text-xs font-semibold align-middle whitespace-nowrap rounded-full">{{ getStatusCount(status.value) }}</span>
         </button>
       </div>
       
@@ -63,7 +62,7 @@
           <router-link 
             v-if="!isStaffView"
             to="/reservar" 
-            class="inline-block px-4 py-2 font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-500 rounded transition-all duration-200 hover:from-cyan-600 hover:to-blue-600"
+            class="inline-block px-4 py-2 font-bold text-white bg-primary-600 rounded-xl transition-colors duration-200 hover:bg-primary-700"
           >
             Hacer mi primera reserva
           </router-link>
@@ -72,15 +71,11 @@
         <div v-else class="flex flex-col gap-6">
           <!-- Removed featured reservation card -->
           <div
-            v-for="(reservation, i) in reservations"
+            v-for="reservation in reservations"
             :key="reservation.id"
             class="relative group"
           >
-            <div
-              class="absolute inset-0 z-0 rounded-2xl translate-x-2 translate-y-2 pointer-events-none"
-              :style="`background: ${cardGradients[i % cardGradients.length]}`"
-            ></div>
-            <div class="flex relative z-10 flex-col p-4 bg-white rounded-2xl border border-cyan-100 shadow-lg transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl sm:p-5">
+            <div class="flex relative z-10 flex-col p-4 bg-white rounded-2xl border border-gray-200 shadow-lg transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl sm:p-5">
               <!-- Staff: Show user info -->
               <div v-if="isStaff && reservation.user_name" class="p-2 mb-3 bg-gray-50 rounded-lg">
                 <div class="text-sm text-gray-600">
@@ -117,19 +112,18 @@
                 </div>
                 <div>
                   <span class="block text-xs text-gray-500">Total</span>
-                  <span class="font-semibold text-green-700">${{ reservation.total }}</span>
+                  <span class="font-semibold text-green-700">{{ formatMoney(reservation.total) }}</span>
                 </div>
                 <div>
                   <span class="block text-xs text-gray-500">Anticipo</span>
-                  <span class="font-semibold text-emerald-600">${{ reservation.advancedPayment }}</span>
+                  <span class="font-semibold text-emerald-700">{{ formatMoney(reservation.advancedPayment) }}</span>
                 </div>
               </div>
 
               <!-- Button: full width on mobile -->
               <router-link
                 :to="`/detalle-reserva/${reservation.id}`"
-                class="block w-full py-2.5 text-sm font-bold text-center text-white rounded-xl shadow transition-all duration-200 sm:w-auto sm:px-5 sm:py-2 sm:self-end"
-                :style="`background: ${cardGradients[i % cardGradients.length]}`"
+                class="w-full text-sm btn-primary sm:w-auto sm:self-end"
               >
                 Ver detalles
               </router-link>
@@ -153,6 +147,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useRoute } from 'vue-router'
 
 import api from '@/services/api'
+import { formatMoney } from '@/utils/money'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -270,12 +265,6 @@ const getStatusClasses = (status) => {
   if (normalized.includes('rechazado')) return 'bg-pink-100 text-pink-700';
   return 'bg-gray-100 text-gray-700';
 }
-
-const cardGradients = [
-  'linear-gradient(90deg, #7c3aed, #22d3ee)',
-  'linear-gradient(90deg, #f472b6, #fbbf24)',
-  'linear-gradient(90deg, #34d399, #a3e635)',
-]
 
 // Determine if the user is a staff member
 const isStaff = computed(() => {

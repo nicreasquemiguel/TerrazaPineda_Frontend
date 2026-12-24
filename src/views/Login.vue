@@ -7,7 +7,7 @@
         <img src="/tp.svg" alt="Terraza Pineda Logo" class="mb-4 w-16 h-16" />
         <!-- Title -->
         <h1 class="mb-2 text-3xl font-extrabold text-center md:text-4xl">
-          <span class="login-gradient-text">Iniciar sesión</span>
+          <span class="text-brand">Iniciar sesión</span>
         </h1>
         <p class="mb-6 text-center text-gray-500 text-sm">Bienvenido de nuevo</p>
 
@@ -18,7 +18,7 @@
               id="email"
               v-model="email"
               type="email"
-              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+              class="rounded-xl border border-gray-200 bg-white/60 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
               placeholder="Ingresa tu correo..."
               required
               autocomplete="email"
@@ -32,7 +32,7 @@
                 id="password"
                 v-model="password"
                 :type="showPassword ? 'text' : 'password'"
-                class="w-full rounded-xl border border-gray-200 bg-white/60 px-4 py-3 pr-12 text-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] placeholder-gray-400 transition"
+                class="w-full rounded-xl border border-gray-200 bg-white/60 px-4 py-3 pr-12 text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-gray-400 transition"
                 placeholder="Ingresa tu contraseña..."
                 required
                 autocomplete="current-password"
@@ -40,9 +40,8 @@
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7c3aed] transition"
-                tabindex="-1"
-                aria-label="Mostrar/ocultar contraseña"
+                class="flex absolute right-0.5 top-1/2 justify-center items-center w-11 h-11 text-gray-500 rounded-xl transition -translate-y-1/2 hover:text-primary-600"
+                :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
               >
                 <!-- Eye open -->
                 <svg v-if="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -68,7 +67,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] shadow-md hover:opacity-90 transition disabled:opacity-60"
+            class="w-full py-3 rounded-xl font-bold text-lg text-white bg-primary-600 shadow-md hover:bg-primary-700 transition disabled:opacity-60"
           >
             {{ loading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
           </button>
@@ -78,7 +77,7 @@
         <div class="flex flex-col items-center gap-3 mt-6 w-full">
           <div class="flex items-center w-full gap-2">
             <div class="flex-1 h-px bg-gray-200"></div>
-            <span class="text-xs text-gray-400 whitespace-nowrap">o continuar con</span>
+            <span class="text-xs text-gray-600 whitespace-nowrap">o continuar con</span>
             <div class="flex-1 h-px bg-gray-200"></div>
           </div>
           <div class="flex gap-3 w-full">
@@ -100,7 +99,7 @@
               type="button"
               @click="handleFacebookLogin"
               :disabled="socialLoading"
-              class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1877F2] bg-[#1877F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1565d8] transition disabled:opacity-60"
+              class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1565d8] bg-[#1565d8] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1254b5] transition disabled:opacity-60"
             >
               <svg class="h-5 w-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -112,24 +111,23 @@
         </div>
 
         <!-- Links -->
-        <div class="flex flex-col items-center gap-2 mt-4 w-full text-sm">
+        <div class="flex flex-col items-center mt-2 w-full text-sm">
           <router-link
             to="/auth/forgot-password"
-            class="text-[#7c3aed] hover:text-[#22d3ee] underline transition"
+            class="inline-flex items-center min-h-[44px] text-primary-600 hover:text-primary-800 underline transition"
           >
             ¿Olvidaste tu contraseña?
           </router-link>
-          <span class="text-gray-400">·</span>
           <router-link
-            to="/register"
-            class="text-[#7c3aed] hover:text-[#22d3ee] underline transition"
+            :to="{ path: '/registrar', query: route.query }"
+            class="inline-flex items-center min-h-[44px] text-primary-600 hover:text-primary-800 underline transition"
           >
             ¿No tienes cuenta? Regístrate
           </router-link>
         </div>
 
         <!-- Decorative Gradient -->
-        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-[#f472b6]/30 via-[#7c3aed]/20 to-[#22d3ee]/10 rounded-full blur-3xl opacity-60"></div>
+        <div class="absolute -z-10 left-1/2 top-0 w-[400px] h-[400px] -translate-x-1/2 bg-gradient-to-br from-accent-400/30 via-accent-600/20 to-primary-400/10 rounded-full blur-3xl opacity-60"></div>
       </div>
     </div>
   </div>
@@ -271,13 +269,3 @@ async function handleFacebookLogin() {
   }
 }
 </script>
-
-<style scoped>
-.login-gradient-text {
-  background: linear-gradient(90deg, #7c3aed, #f472b6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-</style>

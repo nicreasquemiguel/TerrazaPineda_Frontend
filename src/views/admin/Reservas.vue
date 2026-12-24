@@ -7,30 +7,30 @@
     <!-- Header -->
     <div class="sticky top-0 z-20 bg-white border-b border-gray-200 shadow-sm">
       <div class="flex items-center gap-3 px-4 py-3">
-        <div class="flex justify-center items-center w-9 h-9 bg-indigo-100 rounded-xl flex-shrink-0">
-          <i class="fa-solid fa-calendar-days text-indigo-500 text-sm"></i>
+        <div class="flex justify-center items-center w-9 h-9 bg-primary-100 rounded-xl flex-shrink-0">
+          <i class="fa-solid fa-calendar-days text-primary-500 text-sm"></i>
         </div>
         <div class="flex-1 min-w-0">
           <div class="text-base font-bold text-gray-900">Reservas</div>
-          <div class="text-xs text-gray-400">
+          <div class="text-xs text-gray-500">
             {{ loading ? 'Cargando...' : `${filteredBookings.length} evento${filteredBookings.length !== 1 ? 's' : ''}` }}
           </div>
         </div>
         <!-- New booking -->
         <button @click="$router.push('/reservas/nueva')"
-          class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 active:scale-95 transition-all flex-shrink-0">
+          class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 active:scale-95 transition-all flex-shrink-0">
           <i class="fa-solid fa-plus text-[10px]"></i> Nueva
         </button>
         <!-- View toggle -->
         <div class="flex bg-gray-100 rounded-xl p-1 gap-1">
           <button @click="view = 'calendar'"
             :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-              view === 'calendar' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400 hover:text-gray-600']">
+              view === 'calendar' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800']">
             <i class="fa-solid fa-calendar-week mr-1"></i>Calendario
           </button>
           <button @click="view = 'list'"
             :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-              view === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400 hover:text-gray-600']">
+              view === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800']">
             <i class="fa-solid fa-list mr-1"></i>Lista
           </button>
         </div>
@@ -38,11 +38,11 @@
 
       <!-- Search + filters -->
       <div class="px-4 pb-3 flex flex-col gap-2">
-        <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+        <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
           <i class="fa-solid fa-magnifying-glass text-gray-300 text-sm flex-shrink-0"></i>
           <input v-model="searchQuery" type="text" placeholder="Buscar por nombre, descripción..."
             class="flex-1 text-sm bg-transparent outline-none text-gray-900 placeholder-gray-400" />
-          <button v-if="searchQuery" @click="searchQuery = ''" class="text-gray-300 hover:text-gray-500">
+          <button v-if="searchQuery" @click="searchQuery = ''" aria-label="Borrar búsqueda" class="text-gray-300 hover:text-gray-500">
             <i class="fa-solid fa-xmark text-xs"></i>
           </button>
         </div>
@@ -50,12 +50,12 @@
         <div class="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
           <button @click="toggleStatus('all')"
             :class="['px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all flex-shrink-0',
-              selectedStatuses.length === 0 ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200']">
+              selectedStatuses.length === 0 ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
             Todos
           </button>
           <button v-for="s in statusOptions" :key="s.value" @click="toggleStatus(s.value)"
             :class="['px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all flex-shrink-0',
-              selectedStatuses.includes(s.value) ? `${s.activeBg} ${s.activeText}` : 'bg-gray-100 text-gray-500 hover:bg-gray-200']">
+              selectedStatuses.includes(s.value) ? `${s.activeBg} ${s.activeText}` : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
             {{ s.label }}
           </button>
         </div>
@@ -66,11 +66,11 @@
     <div v-if="view === 'calendar'" class="px-3 py-4">
       <!-- Month navigation -->
       <div class="flex items-center justify-between mb-4 px-1">
-        <button @click="prevMonth" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
+        <button @click="prevMonth" aria-label="Mes anterior" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
         <div class="text-sm font-bold text-gray-900 capitalize">{{ monthLabel }}</div>
-        <button @click="nextMonth" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
+        <button @click="nextMonth" aria-label="Mes siguiente" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
@@ -78,7 +78,7 @@
       <!-- Day headers -->
       <div class="grid grid-cols-7 mb-1">
         <div v-for="d in ['Lu','Ma','Mi','Ju','Vi','Sa','Do']" :key="d"
-          class="text-center text-[10px] font-bold text-gray-400 py-1">{{ d }}</div>
+          class="text-center text-[10px] font-bold text-gray-500 py-1">{{ d }}</div>
       </div>
 
       <!-- Calendar grid -->
@@ -86,10 +86,10 @@
         <div v-for="(cell, i) in calendarCells" :key="i"
           :class="['bg-white p-1 min-h-[72px] flex flex-col',
             !cell.inMonth ? 'opacity-30' : '',
-            isToday(cell.date) ? 'ring-2 ring-inset ring-indigo-400' : '']">
+            isToday(cell.date) ? 'ring-2 ring-inset ring-primary-400' : '']">
           <!-- Date number -->
           <div :class="['text-[11px] font-bold mb-1 w-5 h-5 flex items-center justify-center rounded-full flex-shrink-0',
-            isToday(cell.date) ? 'bg-indigo-500 text-white' : 'text-gray-500']">
+            isToday(cell.date) ? 'bg-primary-600 text-white' : 'text-gray-500']">
             {{ cell.date.getDate() }}
           </div>
           <!-- Events on this day -->
@@ -100,7 +100,7 @@
               :title="bookingLabel(b)">
               {{ bookingLabel(b) }}
             </router-link>
-            <div v-if="bookingsOnDay(cell.date).length > 2" class="text-[9px] text-gray-400 pl-1">
+            <div v-if="bookingsOnDay(cell.date).length > 2" class="text-[9px] text-gray-500 pl-1">
               +{{ bookingsOnDay(cell.date).length - 2 }} más
             </div>
           </div>
@@ -122,7 +122,7 @@
         <div v-for="i in 6" :key="i" class="h-20 bg-white rounded-2xl border border-gray-100 animate-pulse"></div>
       </div>
 
-      <div v-else-if="filteredBookings.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-400">
+      <div v-else-if="filteredBookings.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-500">
         <i class="fa-solid fa-calendar-xmark text-3xl mb-3"></i>
         <div class="text-sm font-semibold">Sin resultados</div>
         <div class="text-xs mt-1">Intenta con otro filtro o búsqueda</div>
@@ -131,7 +131,7 @@
       <div v-else class="flex flex-col gap-2">
         <!-- Sort bar -->
         <div class="flex items-center justify-between px-1 mb-1">
-          <span class="text-xs text-gray-400">{{ filteredBookings.length }} resultado{{ filteredBookings.length !== 1 ? 's' : '' }}</span>
+          <span class="text-xs text-gray-500">{{ filteredBookings.length }} resultado{{ filteredBookings.length !== 1 ? 's' : '' }}</span>
           <button @click="toggleSort" class="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 transition">
             <i :class="['fa-solid text-[10px]', sortAsc ? 'fa-arrow-up' : 'fa-arrow-down']"></i>
             {{ sortAsc ? 'Más antiguo' : 'Más reciente' }}
@@ -139,7 +139,7 @@
         </div>
 
         <router-link v-for="b in sortedBookings" :key="b.id" :to="`/detalle-reserva/${b.id}`"
-          class="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-indigo-200 hover:shadow-md transition-all">
+          class="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-primary-200 hover:shadow-md transition-all">
           <!-- Status dot + date -->
           <div class="flex flex-col items-center flex-shrink-0 w-10">
             <div :class="['w-2.5 h-2.5 rounded-full mb-1', statusColor(b.status).dot]"></div>
@@ -150,7 +150,7 @@
           <!-- Info -->
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-gray-900 truncate">{{ bookingLabel(b) }}</div>
-            <div class="text-xs text-gray-400 mt-0.5 truncate">
+            <div class="text-xs text-gray-500 mt-0.5 truncate">
               {{ formatTime(b.start_datetime) }} – {{ formatTime(b.end_datetime) }}
               <span v-if="b.package" class="ml-1">· {{ b.package.title }}</span>
             </div>

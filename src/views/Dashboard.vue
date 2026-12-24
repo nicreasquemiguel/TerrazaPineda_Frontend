@@ -11,7 +11,7 @@
             <div class="flex items-center gap-4">
               <h1 class="text-3xl font-bold text-gray-800">Panel de Administración de Reservas</h1>
               <button @click="$router.push('/reservas/nueva')"
-                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 active:scale-95 transition-all flex-shrink-0">
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700 active:scale-95 transition-all flex-shrink-0">
                 <i class="fa-solid fa-plus text-xs"></i> Nueva Reserva
               </button>
             </div>
@@ -19,7 +19,7 @@
               <input 
                 type="text" 
                 placeholder="Buscar" 
-                class="py-2 pr-4 pl-10 w-64 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                class="py-2 pr-4 pl-10 w-64 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               />
               <i class="absolute left-3 top-1/2 text-gray-400 transform -translate-y-1/2 fa-solid fa-search"></i>
             </div>
@@ -27,7 +27,7 @@
 
           <!-- Loading state -->
           <div v-if="loading" class="py-8 text-center">
-            <div class="inline-block w-6 h-6 rounded-full border-b-2 border-blue-500 animate-spin"></div>
+            <div class="inline-block w-6 h-6 rounded-full border-b-2 border-primary-500 animate-spin"></div>
             <p class="mt-2 text-sm text-gray-500">Cargando panel...</p>
           </div>
 
@@ -265,10 +265,10 @@
                       :data-date="date.toISOString()"
                     >
                       <div class="mb-2 text-center">
-                        <div class="text-sm font-medium text-gray-500" :class="isToday(date) ? 'text-blue-600' : ''">
+                        <div class="text-sm font-medium text-gray-500" :class="isToday(date) ? 'text-primary-600' : ''">
                           {{ formatDayInitial(date) }}
                         </div>
-                        <div class="text-[10px] text-gray-400 leading-none" :class="isToday(date) ? 'text-blue-400' : ''">
+                        <div class="text-[10px] text-gray-400 leading-none" :class="isToday(date) ? 'text-primary-400' : ''">
                           {{ date.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '') }}
                         </div>
                       </div>
@@ -303,17 +303,17 @@
                   <button
                     @click="activeTab = 'bookings'"
                     class="px-4 py-2 text-sm font-semibold rounded-md transition-all duration-200"
-                    :class="activeTab === 'bookings' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
+                    :class="activeTab === 'bookings' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                   >
                     Solicitudes de Reserva
-                    <span v-if="eventsData?.total_requests" class="ml-1.5 px-1.5 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">
+                    <span v-if="eventsData?.total_requests" class="ml-1.5 px-1.5 py-0.5 text-xs bg-primary-100 text-primary-700 rounded-full">
                       {{ eventsData.total_requests }}
                     </span>
                   </button>
                   <button
                     @click="activeTab = 'payments'"
                     class="px-4 py-2 text-sm font-semibold rounded-md transition-all duration-200"
-                    :class="activeTab === 'payments' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
+                    :class="activeTab === 'payments' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                   >
                     Pagos Pendientes
                     <span v-if="paymentsData?.payments?.length" class="ml-1.5 px-1.5 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full">
@@ -326,7 +326,7 @@
               <!-- Bookings Tab -->
               <div v-if="activeTab === 'bookings'">
                 <div v-if="eventsLoading" class="py-12 text-center">
-                  <div class="inline-block w-6 h-6 rounded-full border-b-2 border-blue-500 animate-spin"></div>
+                  <div class="inline-block w-6 h-6 rounded-full border-b-2 border-primary-500 animate-spin"></div>
                   <p class="mt-2 text-sm text-gray-500">Cargando reservas...</p>
                 </div>
                 <div v-else-if="!eventsData?.events?.length" class="py-12 text-center">
@@ -354,7 +354,7 @@
                       >
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center space-x-3">
-                            <div class="flex flex-shrink-0 justify-center items-center w-9 h-9 text-sm font-bold text-white bg-gradient-to-br from-blue-500 to-purple-600 rounded-full">
+                            <div class="flex flex-shrink-0 justify-center items-center w-9 h-9 text-sm font-bold text-white bg-accent-600 rounded-full">
                               {{ (event.client_name || '?').charAt(0).toUpperCase() }}
                             </div>
                             <div>
@@ -397,7 +397,7 @@
                             </button>
                             <button
                               @click="navigateToBookingDetail(event.booking_id)"
-                              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-blue-500 rounded-lg transition-colors hover:bg-blue-600"
+                              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700"
                               title="Ver detalles"
                             >
                               <i class="fa-solid fa-eye"></i>
@@ -413,7 +413,7 @@
               <!-- Payments Tab -->
               <div v-else-if="activeTab === 'payments'">
                 <div v-if="paymentsLoading" class="py-12 text-center">
-                  <div class="inline-block w-6 h-6 rounded-full border-b-2 border-blue-500 animate-spin"></div>
+                  <div class="inline-block w-6 h-6 rounded-full border-b-2 border-primary-500 animate-spin"></div>
                   <p class="mt-2 text-sm text-gray-500">Cargando pagos...</p>
                 </div>
                 <div v-else-if="!paymentsData?.payments?.length" class="py-12 text-center">
@@ -476,7 +476,7 @@
                             <button
                               v-if="payment.payment_photo_base64"
                               @click="openPaymentPhotoModal(payment.payment_photo_base64)"
-                              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-blue-500 rounded-lg transition-colors hover:bg-blue-600"
+                              class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700"
                               title="Ver comprobante"
                             >
                               <i class="fa-solid fa-image"></i>
@@ -510,10 +510,10 @@
           <div class="grid grid-cols-7 gap-1 px-2 mb-2">
             <div v-for="date in getWeekDates" :key="date.toISOString()" class="text-center calendar-day" :data-date="date.toISOString()">
               <div class="mb-1 text-center">
-                <div class="text-xs font-medium text-gray-500" :class="isToday(date) ? 'text-blue-600' : ''">
+                <div class="text-xs font-medium text-gray-500" :class="isToday(date) ? 'text-primary-600' : ''">
                   {{ formatDayInitial(date) }}
                 </div>
-                <div class="text-[9px] text-gray-400 leading-none" :class="isToday(date) ? 'text-blue-400' : ''">
+                <div class="text-[9px] text-gray-400 leading-none" :class="isToday(date) ? 'text-primary-400' : ''">
                   {{ date.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '') }}
                 </div>
               </div>
@@ -626,7 +626,7 @@
               class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm"
             >
               <div class="flex items-center gap-3">
-                <div class="flex flex-shrink-0 justify-center items-center w-11 h-11 text-sm font-bold text-white bg-gradient-to-br from-blue-500 to-purple-600 rounded-full">
+                <div class="flex flex-shrink-0 justify-center items-center w-11 h-11 text-sm font-bold text-white bg-accent-600 rounded-full">
                   {{ event?.people_count || 0 }}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -644,7 +644,7 @@
                 <button @click.stop="openRejectModal(event)" class="flex-1 py-2.5 text-sm font-semibold text-white bg-red-500 rounded-lg active:bg-red-600">
                   <i class="fa-solid fa-times mr-1"></i>Rechazar
                 </button>
-                <button @click.stop="navigateToBookingDetail(event?.booking_id)" class="px-4 py-2.5 text-sm font-semibold text-white bg-blue-500 rounded-lg active:bg-blue-600">
+                <button @click.stop="navigateToBookingDetail(event?.booking_id)" class="px-4 py-2.5 text-sm font-semibold text-white bg-primary-600 rounded-lg active:bg-primary-700">
                   <i class="fa-solid fa-eye"></i>
                 </button>
               </div>
@@ -682,7 +682,7 @@
                 <button @click.stop="openPaymentRejectModal(payment)" class="flex-1 py-2.5 text-sm font-semibold text-white bg-red-500 rounded-lg active:bg-red-600">
                   <i class="fa-solid fa-times mr-1"></i>Rechazar
                 </button>
-                <button v-if="payment?.payment_photo_base64" @click.stop="openPaymentPhotoModal(payment.payment_photo_base64)" class="px-4 py-2.5 text-sm font-semibold text-white bg-blue-500 rounded-lg active:bg-blue-600">
+                <button v-if="payment?.payment_photo_base64" @click.stop="openPaymentPhotoModal(payment.payment_photo_base64)" class="px-4 py-2.5 text-sm font-semibold text-white bg-primary-600 rounded-lg active:bg-primary-700">
                   <i class="fa-solid fa-image"></i>
                 </button>
               </div>
@@ -701,7 +701,7 @@
           <!-- Solicitudes / Pagos toggle -->
           <div class="relative flex-1 p-1 bg-gray-200 rounded-2xl">
             <div
-              class="absolute top-1 left-1 w-1/2 h-[calc(100%-8px)] bg-blue-600 rounded-xl transition-transform duration-300 ease-in-out"
+              class="absolute top-1 left-1 w-1/2 h-[calc(100%-8px)] bg-primary-600 rounded-xl transition-transform duration-300 ease-in-out"
               :class="activeTab === 'bookings' ? 'translate-x-0' : 'translate-x-full'"
             ></div>
             <div class="flex relative">
@@ -723,7 +723,7 @@
           </div>
           <!-- Nueva Reserva -->
           <button @click="$router.push('/reservas/nueva')"
-            class="flex-shrink-0 flex items-center justify-center w-14 self-stretch rounded-2xl bg-indigo-600 text-white active:scale-95 transition-transform">
+            class="flex-shrink-0 flex items-center justify-center w-14 self-stretch rounded-2xl bg-primary-600 text-white active:scale-95 transition-transform">
             <i class="fa-solid fa-plus text-lg"></i>
           </button>
         </div>
@@ -814,7 +814,7 @@
           <textarea
             v-model="rejectReason"
             rows="3"
-            class="px-3 py-2 w-full rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="px-3 py-2 w-full rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             placeholder="Ingresa la razón del rechazo..."
             required
           ></textarea>
@@ -870,7 +870,7 @@
           <textarea
             v-model="paymentRejectReason"
             rows="3"
-            class="px-3 py-2 w-full rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="px-3 py-2 w-full rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             placeholder="Ingresa la razón del rechazo..."
             required
           ></textarea>
@@ -2128,10 +2128,10 @@ const getDayStatusClasses = (date) => {
   const isTodayDate = isToday(date)
 
   if (isTodayDate && !status) {
-    return 'bg-blue-600 text-white'
+    return 'bg-primary-600 text-white'
   }
   if (!status) {
-    return isTodayDate ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'
+    return isTodayDate ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'
   }
   return (STATUS_COLOR_MAP[status] || DEFAULT_STATUS_COLOR).dot
 }

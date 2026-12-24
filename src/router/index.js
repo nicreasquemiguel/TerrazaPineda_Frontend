@@ -33,7 +33,7 @@ const routes = [
     path: '/dashboard',
     name: 'Dashboard',
     component: Dashboard,
-    meta: { title: 'Dashboard', requiresAuth: true }
+    meta: { title: 'Dashboard', requiresStaff: true }
   },
   {
     path: '/reservar',
@@ -175,42 +175,35 @@ const router = createRouter({
   }
 })
 
-router.beforeEach((to, from, next) => {
+const isStaffUser = (user) => !!user && (user.is_staff || user.role === 'admin')
+
+router.beforeEach(async (to) => {
   document.title = to.meta.title ? `${to.meta.title} - Terraza Pineda` : 'Terraza Pineda'
 
   const authStore = useAuthStore()
-  const isAuthenticated = !!localStorage.getItem('accessToken') && authStore.user
+  const toLogin = { path: '/login', query: { next: to.fullPath } }
 
   // Redirect authenticated users away from login/register
-  if ((to.path === '/login' || to.path === '/registrar') && isAuthenticated) {
-    next('/dashboard') // or '/' if you prefer
-    return
+  if ((to.path === '/login' || to.path === '/registrar') && authStore.isAuthenticated && authStore.user) {
+    return '/dashboard'
   }
 
-  if (to.meta.requiresAuth) {
-    const token = localStorage.getItem('accessToken')
-    if (!token) {
-      next({ path: '/login', query: { next: to.fullPath } })
-      return
+  if ((to.meta.requiresAuth || to.meta.requiresStaff) && !authStore.isAuthenticated) {
+    return toLogin
+  }
+
+  if (to.meta.requiresStaff) {
+    // Never show an admin page before knowing who the user is
+    if (!authStore.user) await authStore.fetchUser()
+    if (!authStore.user) return toLogin
+    if (!isStaffUser(authStore.user)) {
+      return to.path === '/dashboard' ? '/mis-reservas' : '/'
     }
   }
 
-  // Role-based redirects
-  const user = authStore.user
-  if (to.path === '/dashboard' && user && !(user.is_staff || user.role === 'admin')) {
-    next('/mis-reservas')
-    return
+  if (to.path === '/mis-reservas' && isStaffUser(authStore.user)) {
+    return '/dashboard'
   }
-  if (to.path === '/mis-reservas' && user && (user.is_staff || user.role === 'admin')) {
-    next('/dashboard')
-    return
-  }
-  if (to.meta.requiresStaff && user && !(user.is_staff || user.role === 'admin')) {
-    next('/')
-    return
-  }
-
-  next()
 })
 
 export default router 

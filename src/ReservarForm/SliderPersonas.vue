@@ -1,116 +1,83 @@
 <template>
-  <div class="grid grid-cols-1 justify-center place-items-center w-3/4 text-center rounded-2xl md:w-full shadow-d">
-    <!-- Amenities Section -->
-    <div class="flex flex-col items-center mb-4 w-full">
-      <div class="mb-2 text-base font-bold text-gray-700 text-center w-full md:w-[28rem]">¿Qué está incluido?</div>
-      <div class="flex justify-center items-end w-full md:w-[28rem] md:flex-nowrap" style="scrollbar-width: thin;">
-        <div
-          v-for="(amenity, i) in amenities"
-          :key="i"
-          class="flex flex-col flex-1 items-center mx-1"
-        >
-          <div
-            :key="paqueteSeleccionado && paqueteSeleccionado.icon === amenity.icon ? 'selected-' + paqueteSeleccionado.icon + '-' + paqueteSeleccionado.n_people : 'unselected-' + amenity.icon"
-            class="flex justify-center items-center transition-transform duration-200"
-          >
-            <Icon :icon="amenity.icon" class="text-xl text-sky-400 md:text-3xl" />
+  <div class="w-full">
+    <!-- Amenities -->
+    <h3 class="mb-3 text-base font-bold text-center text-gray-700">Todos los paquetes incluyen</h3>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 justify-center mb-6 text-sm text-gray-700">
+      <li v-for="amenity in amenities" :key="amenity.icon" class="flex gap-1.5 items-center">
+        <Icon :icon="amenity.icon" class="w-5 h-5 text-primary-600" aria-hidden="true" />
+        {{ amenity.label }}
+      </li>
+    </ul>
+
+    <p v-if="loading" class="py-8 text-center text-gray-600">Cargando paquetes...</p>
+    <div v-else-if="error" class="py-8 text-center" role="alert">
+      <p class="mb-3 text-gray-700">No pudimos cargar los paquetes.</p>
+      <button type="button" class="btn-secondary" @click="fetchPaquetes">Reintentar</button>
+    </div>
+    <fieldset v-else>
+      <legend class="sr-only">Paquete</legend>
+      <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <label v-for="paquete in paquetes" :key="paquete.id" class="relative cursor-pointer">
+          <input
+            type="radio"
+            name="radio-paquete"
+            class="sr-only peer"
+            :value="paquete.id"
+            :checked="paquete.id === modelValue?.id"
+            @change="emit('update:modelValue', paquete)"
+          />
+          <div class="p-4 h-full bg-white rounded-xl border-2 border-gray-200 transition-colors hover:border-primary-400 peer-checked:border-primary-600 peer-checked:bg-primary-50 peer-focus-visible:ring-4 peer-focus-visible:ring-primary-300">
+            <div class="pr-7 font-semibold text-gray-900">{{ paquete.title }}</div>
+            <div class="text-sm text-gray-600">{{ paquete.n_people }} personas</div>
+            <div class="mt-2 text-xl font-extrabold text-primary-600">{{ formatMoney(paquete.price) }}</div>
           </div>
-          <div class="w-full text-xs leading-tight text-center text-gray-600" style="height: 3em; display: flex; align-items: flex-start; justify-content: center;">
-            {{ amenity.label }}
-          </div>
-        </div>
+          <Icon icon="mdi:check-circle" class="hidden absolute top-3 right-3 w-6 h-6 peer-checked:block text-primary-600" aria-hidden="true" />
+        </label>
       </div>
-    </div>
-    <div class="grid gap-1 justify-around md:gap-2 grid-rows-auto">
-      <fieldset>
-        <div v-for="(paquete, index) in paquetes" :key="index" class="flex place-items-center h-32">
-          <div class="flex flex-wrap gap-3">
-            <label :for="'inline-radio-' + paquete.title" class="cursor-pointer">
-              <input
-                :id="'inline-radio-' + paquete.title"
-                type="radio"
-                name="radio-paquete"
-                class="sr-only peer"
-                :value="paquete.n_people"
-                :checked="paquete.n_people === paqueteSeleccionado?.n_people"
-                @change="() => onPaqueteChange(paquete)"
-              />
-              <div
-                class="relative p-5 text-gray-600 transition-all w-72 md:w-[28rem] rounded-xl bg-slate-200 ring-2 ring-transparent peer-checked:shadow-xl peer-checked:text-sky-600 hover:ring-blue-400 peer-checked:ring-offset-2"
-              >
-                <div v-if="paquete.icon" class="absolute top-4 left-4 text-[50px] text-sky-400">
-                  <div 
-                    :key="paqueteSeleccionado && paqueteSeleccionado.n_people === paquete.n_people ? 'selected-' + paquete.n_people + '-' + Date.now() : 'unselected-' + paquete.n_people"
-                    :class="{'animate-shake': paqueteSeleccionado && paqueteSeleccionado.n_people === paquete.n_people}"
-                  >
-                    <Icon :icon="paquete.icon" />
-                  </div>
-                </div>
-                <div class="flex flex-col gap-1 pl-14 md:pl-20">
-                  <div class="flex justify-between items-center">
-                    <p><span class="text-lg font-bold">{{ paquete.title }}</span></p>
-                    <div>
-                      <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="m10.6 13.8l-2.175-2.175q-.275-.275-.675-.275t-.7.3q-.275.275-.275.7q0 .425.275.7L9.9 15.9q.275.275.7.275q.425 0 .7-.275l5.675-5.675q.275-.275.275-.675t-.3-.7q-.275-.275-.7-.275q-.425 0-.7.275ZM12 22q-2.075 0-3.9-.788q-1.825-.787-3.175-2.137q-1.35-1.35-2.137-3.175Q2 14.075 2 12t.788-3.9q.787-1.825 2.137-3.175q1.35-1.35 3.175-2.138Q9.925 2 12 2t3.9.787q1.825.788 3.175 2.138q1.35 1.35 2.137 3.175Q22 9.925 22 12t-.788 3.9q-.787 1.825-2.137 3.175q-1.35 1.35-3.175 2.137Q14.075 22 12 22Z" /></svg>
-                    </div>
-                  </div>
-                  <div class="flex justify-between items-end">
-                    <p class="text-sm font-semibold text-gray-500 uppercase">personas</p>
-                    <p class="text-sm font-bold">${{ paquete.price }}</p>
-                  </div>
-                </div>
-              </div>
-            </label>
-          </div>
-        </div>
-      </fieldset>
-    </div>
+    </fieldset>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, defineEmits } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '@/services/api'
 import { Icon } from '@iconify/vue'
+import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
+import { formatMoney } from '@/utils/money'
 
-const amenities = [
-  { icon: 'mdi:table-chair', label: 'Mobiliario' },
-  { icon: 'mdi:clock-outline', label: '10am- 12am' },
-  { icon: 'mdi:waves', label: 'Alberca Climatizada' },
-  { icon: 'mdi:wifi', label: 'Wifi' },
-  { icon: 'mdi:grill', label: 'Asador' },
-]
-
-const paquetes = ref([])
-const paqueteSeleccionado = ref(null)
+const props = defineProps({
+  modelValue: { type: Object, default: null },
+})
 const emit = defineEmits(['update:modelValue'])
 
+const venueConfigStore = useVenueConfigStore()
+const amenities = computed(() => [
+  { icon: 'mdi:table-chair', label: 'Mobiliario' },
+  { icon: 'mdi:clock-outline', label: `${formatTimeAmPm(venueConfigStore.openTime)} a ${formatTimeAmPm(venueConfigStore.closeTime)}` },
+  { icon: 'mdi:waves', label: 'Alberca climatizada' },
+  { icon: 'mdi:wifi', label: 'Wifi' },
+  { icon: 'mdi:grill', label: 'Asador' },
+])
+
+const paquetes = ref([])
+const loading = ref(true)
+const error = ref(false)
+
 const fetchPaquetes = async () => {
-  const res = await api.get('/api/bookings/packages/?limit=10')
-  paquetes.value = Array.isArray(res.data) ? res.data : (res.data.results || [])
-  if (!paqueteSeleccionado.value && paquetes.value.length) {
-    paqueteSeleccionado.value = paquetes.value[0]
-    emit('update:modelValue', paqueteSeleccionado.value)
+  loading.value = true
+  error.value = false
+  try {
+    const res = await api.get('/api/bookings/packages/?limit=10')
+    paquetes.value = Array.isArray(res.data) ? res.data : (res.data.results || [])
+    // Keep the package already chosen (with its current price); start on the first one otherwise
+    const chosen = paquetes.value.find(p => p.id === props.modelValue?.id) || paquetes.value[0]
+    if (chosen) emit('update:modelValue', chosen)
+  } catch {
+    error.value = true
+  } finally {
+    loading.value = false
   }
 }
 
 onMounted(fetchPaquetes)
-
-function onPaqueteChange(paquete) {
-  paqueteSeleccionado.value = paquete
-  emit('update:modelValue', paquete)
-}
 </script>
-
-<style scoped>
-@keyframes shake {
-  0% { transform: translateX(0); }
-  20% { transform: translateX(-4px); }
-  40% { transform: translateX(4px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(3px); }
-  100% { transform: translateX(0); }
-}
-.animate-shake {
-  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-}
-</style> 

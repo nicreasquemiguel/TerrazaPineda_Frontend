@@ -18,27 +18,11 @@ import { useAuthStore } from '@/stores/auth'
 const route = useRoute()
 const authStore = useAuthStore()
 
-const ADMIN_ROUTES = ['/dashboard', '/reservas', '/actividad', '/configuracion']
-const isAdminPage = computed(() => ADMIN_ROUTES.some(r => route.path === r || route.path.startsWith(r + '/')))
+// Admin pages bring their own sidebar, so they hide the public navbar and footer
+const isAdminPage = computed(() => !!route.meta.requiresStaff)
 
-// Check token validity on app mount
-onMounted(async () => {
-  if (authStore.accessToken) {
-    console.log('[App] Checking token validity on mount...')
-    
-    try {
-      const isValid = await authStore.checkTokenValidity()
-      if (!isValid) {
-        console.log('[App] Token is invalid, user will be logged out')
-      } else {
-        console.log('[App] Token is valid')
-      }
-    } catch (error) {
-      console.log('[App] Error checking token validity:', error)
-      authStore.clearInvalidAuth()
-    }
-  }
-})
+// Confirm the stored session is still good
+onMounted(() => authStore.fetchUser())
 </script>
 
 <style>

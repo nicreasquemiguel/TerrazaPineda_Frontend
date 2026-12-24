@@ -15,8 +15,8 @@
             >
               <defs>
                 <linearGradient id="navbar-gradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7c3aed" />
-                  <stop offset="100%" stop-color="#22d3ee" />
+                  <stop offset="0%" stop-color="#dd7a4d" />
+                  <stop offset="100%" stop-color="#f2b35d" />
                 </linearGradient>
               </defs>
               <g>
@@ -90,8 +90,8 @@
               class="px-3 py-2 text-sm font-medium rounded-md border-b-2 transition-colors duration-200"
               :class="[
                 $route.path === item.path
-                  ? 'text-transparent bg-clip-text border-transparent bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] border-b-2 border-[#7c3aed]'
-                  : 'text-white border-transparent hover:text-cyan-400 hover:border-cyan-400'
+                  ? 'text-primary-300 border-primary-400'
+                  : 'text-white border-transparent hover:text-primary-300 hover:border-primary-300'
               ]"
             >
               {{ item.name }}
@@ -118,7 +118,7 @@
             </router-link>
             <!-- User avatar and popover for desktop -->
             <div class="relative" @mouseenter="cancelCloseDesktop; openUserMenuDesktop" @mouseleave="closeUserMenuDesktop">
-              <button @click="openUserMenuDesktop" data-user-menu class="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#22d3ee] border-2 border-white shadow overflow-hidden">
+              <button @click="openUserMenuDesktop" data-user-menu aria-label="Menú de usuario" :aria-expanded="showUserMenuDesktop" class="flex items-center justify-center w-9 h-9 rounded-full bg-accent-600 border-2 border-white shadow overflow-hidden">
                 <img
                   v-if="authStore.user?.profile?.image && !String(authStore.user.profile.image).includes('default_user')"
                   :src="authStore.user.profile.image"
@@ -146,7 +146,7 @@
                   <!-- Header -->
                   <div class="flex items-center gap-3 px-5 py-4 bg-gradient-to-br from-gray-900 to-black">
                     <div class="relative flex-shrink-0">
-                      <div class="flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#22d3ee] overflow-hidden">
+                      <div class="flex items-center justify-center w-11 h-11 rounded-full bg-accent-600 overflow-hidden">
                         <img
                           v-if="authStore.user?.profile?.image && !String(authStore.user.profile.image).includes('default_user')"
                           :src="authStore.user.profile.image"
@@ -236,18 +236,8 @@
             </div>
           </template>
           <template v-else>
-            <router-link
-              to="/login"
-              class="bg-gradient-to-r from-[#7c3aed] to-[#22d3ee] text-white rounded px-4 py-2 font-semibold shadow-md hover:opacity-90 transition"
-            >
-              Iniciar Sesión
-            </router-link>
-            <router-link
-              to="/registrar"
-              class="bg-gradient-to-r from-[#f472b6] to-[#fbbf24] text-white rounded px-4 py-2 font-semibold shadow-md hover:opacity-90 transition"
-            >
-              Registrar
-            </router-link>
+            <router-link to="/login" class="px-4 text-white btn hover:text-primary-300">Iniciar sesión</router-link>
+            <router-link to="/registrar" class="px-4 btn-primary">Crear cuenta</router-link>
           </template>
         </div>
 
@@ -258,7 +248,9 @@
               <button
                 @click="openUserMenuMobile"
                 data-user-menu-mobile
-                class="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#22d3ee] border-2 border-white shadow overflow-hidden"
+                aria-label="Menú de usuario"
+                :aria-expanded="showUserMenuMobile"
+                class="flex items-center justify-center w-9 h-9 rounded-full bg-accent-600 border-2 border-white shadow overflow-hidden"
               >
                 <img
                   v-if="authStore.user?.profile?.image && !String(authStore.user.profile.image).includes('default_user')"
@@ -287,7 +279,7 @@
                   <!-- Header -->
                   <div class="flex items-center gap-3 px-5 py-4 bg-gradient-to-br from-gray-900 to-black">
                     <div class="relative flex-shrink-0">
-                      <div class="flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#22d3ee] overflow-hidden">
+                      <div class="flex items-center justify-center w-11 h-11 rounded-full bg-accent-600 overflow-hidden">
                         <img
                           v-if="authStore.user?.profile?.image && !String(authStore.user.profile.image).includes('default_user')"
                           :src="authStore.user.profile.image"
@@ -364,7 +356,7 @@
                   <!-- Logout -->
                   <div class="border-t border-gray-100 p-3">
                     <button
-                      @click="handleLogout; closeUserMenuMobile()"
+                      @click="handleLogout(); closeUserMenuMobile()"
                       class="flex items-center gap-3 px-3 py-2.5 w-full text-sm font-medium text-red-600 rounded-xl transition-colors hover:bg-red-50"
                     >
                       <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 flex-shrink-0">
@@ -379,11 +371,11 @@
           </template>
           <button
             @click="openMobileSidebar"
-            class="inline-flex justify-center items-center p-2 text-white rounded-md hover:text-green-400 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500"
-            aria-expanded="false"
+            class="inline-flex justify-center items-center w-11 h-11 text-white rounded-md hover:text-primary-300 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-400"
+            :aria-expanded="showMobileSidebar"
             ref="hamburgerButtonRef"
           >
-            <span class="sr-only">Open sidebar</span>
+            <span class="sr-only">Abrir menú</span>
             <i class="text-xl fa-solid fa-bars"></i>
           </button>
         </div>
@@ -403,29 +395,29 @@
               class="block px-3 py-2 text-base font-medium rounded-md border-b-2 transition-colors duration-200"
               :class="[
                 $route.path === item.path
-                  ? 'text-purple-400 border-purple-400'
-                  : 'text-white border-transparent hover:text-green-400 hover:border-green-400'
+                  ? 'text-primary-300 border-primary-300'
+                  : 'text-white border-transparent hover:text-primary-300 hover:border-primary-300'
               ]"
               @click="closeMobileMenu"
             >
               {{ item.name }}
             </router-link>
             <template v-if="authStore.isAuthenticated">
-              <router-link v-if="!(authStore.user && (authStore.user.is_staff || authStore.user.role === 'admin'))" to="/mis-reservas" class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-green-400 hover:border-green-400" @click="closeMobileMenu">Reservas</router-link>
-              <router-link v-if="authStore.user && (authStore.user.is_staff || authStore.user.role === 'admin')" to="/dashboard" class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-green-400 hover:border-green-400" @click="closeMobileMenu">Dashboard</router-link>
-              <button @click="handleLogout" class="block px-3 py-2 w-full text-base font-medium text-left text-white rounded-md border-b-2 hover:text-green-400 hover:border-green-400">Logout</button>
+              <router-link v-if="!(authStore.user && (authStore.user.is_staff || authStore.user.role === 'admin'))" to="/mis-reservas" class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-primary-300 hover:border-primary-300" @click="closeMobileMenu">Reservas</router-link>
+              <router-link v-if="authStore.user && (authStore.user.is_staff || authStore.user.role === 'admin')" to="/dashboard" class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-primary-300 hover:border-primary-300" @click="closeMobileMenu">Dashboard</router-link>
+              <button @click="handleLogout" class="block px-3 py-2 w-full text-base font-medium text-left text-white rounded-md border-b-2 hover:text-primary-300 hover:border-primary-300">Cerrar sesión</button>
             </template>
             <template v-else>
               <router-link
                 to="/login"
-                class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-blue-400 hover:border-blue-400"
+                class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-primary-400 hover:border-primary-400"
                 @click="closeMobileMenu"
               >
                 Iniciar Sesión
               </router-link>
               <router-link
                 to="/registrar"
-                class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-pink-400 hover:border-pink-400"
+                class="block px-3 py-2 text-base font-medium text-white rounded-md border-b-2 hover:text-primary-300 hover:border-primary-300"
                 @click="closeMobileMenu"
               >
                 Registrar
@@ -446,8 +438,8 @@
   
   <!-- Mobile Sidebar -->
   <div
-    class="fixed top-0 left-0 z-50 w-80 h-full bg-black transition-transform duration-300 ease-in-out transform md:hidden flex flex-col"
-    :class="showMobileSidebar ? 'translate-x-0' : '-translate-x-full'"
+    class="fixed top-0 left-0 z-50 w-80 h-full bg-black transition-[transform,visibility] duration-300 ease-in-out transform md:hidden flex flex-col max-w-[85vw]"
+    :class="showMobileSidebar ? 'translate-x-0' : '-translate-x-full invisible'"
   >
     <!-- Sidebar Header -->
     <div class="flex justify-between items-center p-6 border-b border-gray-700">
@@ -462,7 +454,8 @@
       </div>
       <button 
         @click="closeMobileSidebar"
-        class="text-gray-400 hover:text-white"
+        aria-label="Cerrar menú"
+        class="w-11 h-11 text-gray-300 hover:text-white"
       >
         <i class="text-xl fa-solid fa-times"></i>
       </button>
@@ -482,7 +475,7 @@
                 class="object-cover w-full h-full"
               />
             </div>
-            <div v-else class="flex justify-center items-center w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full">
+            <div v-else class="flex justify-center items-center w-12 h-12 bg-accent-600 rounded-full">
               <span class="text-lg font-bold text-white">{{ userInitials }}</span>
   </div>
             <!-- Notification indicator -->
@@ -493,7 +486,7 @@
           <div class="flex-1">
             <router-link 
               to="/perfil" 
-              class="block text-lg font-bold text-white transition-colors cursor-pointer hover:text-blue-400"
+              class="block text-lg font-bold text-white transition-colors cursor-pointer hover:text-primary-400"
             >
               {{ userName }}
             </router-link>
@@ -530,28 +523,34 @@
       <div class="overflow-y-auto flex-1">
         <nav class="p-4 space-y-2">
           <!-- Public Navigation Items -->
-          <div 
-            v-for="item in publicNavigationItems" 
+          <router-link
+            v-for="item in publicNavigationItems"
             :key="item.name"
-            @click="goToPage(item.path); closeMobileSidebar()"
-            class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-colors cursor-pointer hover:bg-gray-800 hover:text-white"
+            :to="item.path"
+            @click="closeMobileSidebar"
+            class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-colors hover:bg-gray-800 hover:text-white"
+            active-class=""
+            exact-active-class="text-white bg-gray-800"
           >
             <i :class="getNavigationIcon(item.name) + ' mr-3 text-lg'"></i>
             <span class="text-base">{{ item.name }}</span>
-          </div>
+          </router-link>
           
           <!-- Authenticated Navigation Items -->
           <template v-if="authStore.isAuthenticated">
             <div class="my-2 border-t border-gray-700"></div>
-            <div 
-              v-for="item in filteredAuthenticatedItems" 
+            <router-link
+              v-for="item in filteredAuthenticatedItems"
               :key="item.name"
-              @click="goToPage(item.path); closeMobileSidebar()"
-              class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-colors cursor-pointer hover:bg-gray-800 hover:text-white"
+              :to="item.path"
+              @click="closeMobileSidebar"
+              class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-colors hover:bg-gray-800 hover:text-white"
+              active-class=""
+              exact-active-class="text-white bg-gray-800"
             >
               <i :class="getNavigationIcon(item.name) + ' mr-3 text-lg'"></i>
               <span class="text-base">{{ item.name }}</span>
-        </div>
+            </router-link>
           </template>
         </nav>
       </div>
@@ -563,14 +562,14 @@
           <div class="space-y-2">
             <button 
               @click="goToPage('/login'); closeMobileSidebar()"
-              class="flex justify-center items-center px-4 py-3 w-full text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700"
+              class="flex justify-center items-center px-4 py-3 w-full text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700"
             >
               <i class="mr-3 text-lg fa-solid fa-sign-in-alt"></i>
               <span class="text-base font-medium">Iniciar Sesión</span>
             </button>
             <button 
               @click="goToPage('/registrar'); closeMobileSidebar()"
-              class="flex justify-center items-center px-4 py-3 w-full text-white bg-pink-600 rounded-lg transition-colors hover:bg-pink-700"
+              class="flex justify-center items-center px-4 py-3 w-full text-white rounded-lg border-2 border-white/60 transition-colors hover:bg-white/10"
             >
               <i class="mr-3 text-lg fa-solid fa-user-plus"></i>
               <span class="text-base font-medium">Registrarse</span>
@@ -655,7 +654,7 @@ const formatNotificationDate = (dateString) => {
 
 // Navigation items
 const navigationItems = [
-  { name: 'Home', path: '/' },
+  { name: 'Inicio', path: '/' },
   { name: 'Precios', path: '/precios' },
   { name: 'Reservar', path: '/reservar' },
   { name: 'Fotos', path: '/fotos' },
@@ -665,8 +664,9 @@ const navigationItems = [
 
 // Public navigation items (always visible)
 const publicNavigationItems = [
-  { name: 'Home', path: '/' },
+  { name: 'Inicio', path: '/' },
   { name: 'Precios', path: '/precios' },
+  { name: 'Reservar', path: '/reservar' },
   { name: 'Fotos', path: '/fotos' },
   { name: 'Reglamento', path: '/reglamento' },
   { name: 'Preguntas', path: '/preguntas-frecuentes' },
@@ -674,7 +674,6 @@ const publicNavigationItems = [
 
 // Authenticated navigation items (only for logged in users)
 const authenticatedNavigationItems = [
-  { name: 'Reservar', path: '/reservar' },
   { name: 'Mis Reservas', path: '/mis-reservas', condition: 'non-staff' },
   { name: 'Dashboard', path: '/dashboard', condition: 'staff' },
   { name: 'Reservas', path: '/reservas', condition: 'staff' },
@@ -810,9 +809,7 @@ const closeMobileMenu = () => {
 
 // User menu functions
 const openUserMenuDesktop = () => {
-  console.log('Opening user menu, current state:', showUserMenuDesktop.value)
   showUserMenuDesktop.value = true
-  console.log('New state:', showUserMenuDesktop.value)
 }
 
 const closeUserMenuDesktop = () => {
@@ -829,9 +826,7 @@ const cancelCloseDesktop = () => {
 }
 
 const openUserMenuMobile = () => {
-  console.log('Opening mobile user menu, current state:', showUserMenuMobile.value)
   showUserMenuMobile.value = true
-  console.log('New mobile state:', showUserMenuMobile.value)
 }
 
 const closeUserMenuMobile = () => {
@@ -850,7 +845,7 @@ const cancelCloseMobile = () => {
 // Helper function to get navigation icons
 const getNavigationIcon = (name) => {
   const iconMap = {
-    'Home': 'fa-solid fa-home',
+    'Inicio': 'fa-solid fa-home',
     'Precios': 'fa-solid fa-tags',
     'Reservar': 'fa-solid fa-calendar-plus',
     'Fotos': 'fa-solid fa-images',

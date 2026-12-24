@@ -82,6 +82,3 @@ function handleDelete() {
 watch(() => props.showDelete, val => localShowDelete.value = val)
 watch(() => props.deleting, val => localDeleting.value = val)
 </script>
-
-<style scoped>
-</style> 
