@@ -4,6 +4,8 @@
       <router-link to="/reservas/nueva" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva reserva</router-link>
     </template>
 
+    <PushOptIn prompt />
+
     <section class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Resumen">
       <StatTile label="Por atender" :value="pending ? pending.requests + pending.payments : pendingFailed ? '—' : '…'" :to="{ hash: '#por-atender' }">
         <template v-if="pending">{{ plural(pending.requests, 'solicitud', 'solicitudes') }} · {{ plural(pending.payments, 'pago', 'pagos') }}</template>
@@ -48,6 +50,7 @@
 <script setup>
 import { ref } from 'vue'
 import api from '@/services/api'
+import PushOptIn from '@/components/PushOptIn.vue'
 import AdminPage from '@/components/admin/AdminPage.vue'
 import BookingAgenda from '@/components/admin/BookingAgenda.vue'
 import MoneyDelta from '@/components/admin/MoneyDelta.vue'

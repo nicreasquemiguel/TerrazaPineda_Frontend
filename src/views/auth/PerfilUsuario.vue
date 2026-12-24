@@ -237,6 +237,8 @@
           </button>
         </div>
 
+        <PushOptIn class="mb-4" />
+
         <!-- Filter chips -->
         <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
           <button
@@ -395,6 +397,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import PushOptIn from '@/components/PushOptIn.vue'
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '@/services/api'
 import api from '@/services/api'
 import { useToast } from 'vue-toastification'
@@ -445,11 +448,12 @@ const notificationsPagination = ref({
 const isChangingPassword = ref(false)
 
 // Notification filter
+const BOOKING_NOTIFICATIONS = ['booking_created', 'new_booking_staff', 'booking_confirmed', 'booking_cancelled', 'booking_reminder', 'status_change', 'wishlist']
 const notifFilter = ref('all')
 
 const filteredNotifications = computed(() => {
   if (notifFilter.value === 'reservas') {
-    return notifications.value.filter(n => ['booking_confirmed','booking_cancelled','booking_reminder','status_change'].includes(n.type))
+    return notifications.value.filter(n => BOOKING_NOTIFICATIONS.includes(n.type))
   }
   if (notifFilter.value === 'pagos') {
     return notifications.value.filter(n => ['payment_received','payment_failed'].includes(n.type))
@@ -459,12 +463,12 @@ const filteredNotifications = computed(() => {
 
 const notifCountByFilter = computed(() => ({
   all: notifications.value.length,
-  reservas: notifications.value.filter(n => ['booking_confirmed','booking_cancelled','booking_reminder','status_change'].includes(n.type)).length,
+  reservas: notifications.value.filter(n => BOOKING_NOTIFICATIONS.includes(n.type)).length,
   pagos: notifications.value.filter(n => ['payment_received','payment_failed'].includes(n.type)).length,
 }))
 
 function notifIcon(type) {
-  if (['booking_confirmed','booking_cancelled','booking_reminder','status_change'].includes(type)) return { icon: 'fa-calendar-check', bg: 'bg-blue-100', text: 'text-blue-600' }
+  if (BOOKING_NOTIFICATIONS.includes(type)) return { icon: 'fa-calendar-check', bg: 'bg-blue-100', text: 'text-blue-600' }
   if (['payment_received','payment_failed'].includes(type)) return { icon: 'fa-dollar-sign', bg: 'bg-green-100', text: 'text-green-600' }
   return { icon: 'fa-bell', bg: 'bg-gray-100', text: 'text-gray-500' }
 }
@@ -766,10 +770,13 @@ const getNotificationTitle = (notification) => {
       'booking_reminder': 'Recordatorio de Reserva',
       'payment_received': 'Pago Recibido',
       'payment_failed': 'Error en Pago',
-      'status_change': 'Cambio de Estado',
+      'status_change': 'Tu reserva cambió',
+      'booking_created': 'Recibimos tu solicitud',
+      'new_booking_staff': 'Nueva solicitud',
+      'wishlist': 'Se liberó una fecha',
       'general': 'Notificación General'
     }
-    return typeTitles[notification.type] || `Notificación ${notification.type}`
+    return typeTitles[notification.type] || 'Notificación'
   }
   
   // If no type, try to generate title from message

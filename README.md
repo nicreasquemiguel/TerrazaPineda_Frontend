@@ -91,6 +91,14 @@ Staff change these in the panel, not in the code:
 - **Catálogo:** packages, extras, places, rules and coupons
 - **Configuración:** opening hours, deposit, and cancellation and date-change days
 
+## Alerts on phones
+
+People turn alerts on in **Perfil → Notificaciones**. `src/utils/push.js` signs the device up and `public/sw.js` shows the alert. Every notification the backend creates is also sent to the user's devices.
+
+- The backend needs `WEBPUSH_PUBLIC_KEY` and `WEBPUSH_PRIVATE_KEY` in its `.env`. Without them the site hides the option. Create them once with `python manage.py create_push_keys`: new keys would turn alerts off on every device.
+- On iPhone, alerts only work after adding the site to the home screen (iOS 16.4 or newer).
+- They only work over HTTPS or on `localhost`.
+
 ## Common problems
 
 | Problem | Solution |

@@ -12,6 +12,8 @@
         {{ isStaffView ? 'Reservas' : 'Mis Reservas' }}
       </h1>
       
+      <PushOptIn prompt class="mb-6" />
+
       <!-- Staff Info Banner -->
       <div v-if="isStaffView" class="p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
         <div class="flex items-center">
@@ -145,6 +147,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute } from 'vue-router'
+import PushOptIn from '@/components/PushOptIn.vue'
 
 import api from '@/services/api'
 import { formatMoney } from '@/utils/money'

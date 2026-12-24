@@ -744,6 +744,8 @@
         </div>
       </div>
 
+      <PushOptIn v-if="!['cancelado', 'rechazado', 'finalizado'].includes(event.status)" prompt class="mb-4" />
+
       <!-- Two-column layout: left=steps, right=summary+payment -->
       <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
         <!-- RIGHT TOP: summary + share (mobile: 1st, desktop: col-1 row-1) -->
@@ -2621,6 +2623,7 @@ import { Icon } from '@iconify/vue'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '@/stores/auth'
 import { useVenueConfigStore } from '@/stores/venueConfig'
+import PushOptIn from '@/components/PushOptIn.vue'
 import { toDateString, moveBookingToDate } from '@/utils/dates'
 
 const route = useRoute()

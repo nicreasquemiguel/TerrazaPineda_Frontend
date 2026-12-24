@@ -9,11 +9,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
 import { useAuthStore } from '@/stores/auth'
+import { claimDevice } from '@/utils/push'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -23,6 +24,8 @@ const isAdminPage = computed(() => !!route.meta.requiresStaff)
 
 // Confirm the stored session is still good
 onMounted(() => authStore.fetchUser())
+
+watch(() => authStore.user?.id, id => { if (id) claimDevice() }, { immediate: true })
 </script>
 
 <style>

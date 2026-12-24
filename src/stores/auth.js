@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '@/services/api'
+import { forgetDevice } from '@/utils/push'
 
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref(localStorage.getItem('accessToken') || null)
@@ -28,8 +29,9 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('refreshToken')
     localStorage.removeItem('user')
     
-    // Redirect to home page if router is provided
+    // The user chose to log out, unlike an expired session
     if (router) {
+      forgetDevice()
       router.push('/')
     }
   }
