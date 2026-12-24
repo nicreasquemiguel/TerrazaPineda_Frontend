@@ -299,15 +299,14 @@ const handleRegister = async () => {
     })
 
     if (result.success) {
-      localStorage.setItem('pendingEmail', email.value)
       if (route.query.next) {
         // Registering also signs in, so a booking in progress can go on right away
-        toast.success('¡Cuenta creada! Continúa donde te quedaste. También te enviamos un correo para verificarla.')
+        toast.success('¡Cuenta creada! Continúa donde te quedaste.')
         router.push(route.query.next)
         return
       }
-      toast.success('¡Registro exitoso! Revisa tu email para activar tu cuenta')
-      router.push({ path: '/auth/verify-email', query: { email: email.value } })
+      toast.success('¡Cuenta creada! Ya puedes reservar.')
+      router.push('/reservar')
     } else {
       const errorMessage = result.error || 'Error al registrar. Intenta de nuevo.'
       error.value = errorMessage
