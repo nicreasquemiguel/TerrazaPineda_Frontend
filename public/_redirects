@@ -1,3 +1,7 @@
+# iPhones look for the icon in these places too, and a web page there leaves them without a logo
+/icons/apple-touch-icon.png           /apple-touch-icon.png   200
+/apple-touch-icon-precomposed.png     /apple-touch-icon.png   200
+
 # SPA redirects - all routes go to index.html
 /*    /index.html   200
 

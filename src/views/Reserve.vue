@@ -388,6 +388,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useVenueConfigStore, formatTimeWords } from '@/stores/venueConfig'
 import api from '@/services/api'
+import { createBooking, isDateTaken } from '@/services/bookings'
 import { formatMoney } from '@/utils/money'
 import { toDateString, toVenueDateTime } from '@/utils/dates'
 import { useToast } from 'vue-toastification'
@@ -534,8 +535,7 @@ async function sendRequest() {
     description: description.value,
   };
   try {
-    const response = await api.post('/api/bookings/bookings/', data);
-    const bookingId = response.data?.id;
+    const { id: bookingId } = await createBooking(data, selectedPackage.value.title);
     const notApplied = [];
     if (bookingId && customCharges.value.length > 0) {
       for (const charge of customCharges.value) {
@@ -571,17 +571,14 @@ async function sendRequest() {
   } catch (e) {
     const status = e.response?.status;
     const data = e.response?.data;
-    if (status === 400 && data?.start_datetime) {
-      const msg = Array.isArray(data.start_datetime) ? data.start_datetime[0] : data.start_datetime;
-      if (msg.toLowerCase().includes('not available')) {
-        toast.error('Esta fecha ya está ocupada. Por favor elige otra fecha.');
-      } else {
-        toast.error(msg);
-      }
+    if (isDateTaken(e)) {
+      toast.error('Esta fecha ya está ocupada. Por favor elige otra fecha.');
+    } else if (status === 400 && data?.start_datetime) {
+      toast.error([data.start_datetime].flat()[0]);
     } else if (status === 409 && data?.detail?.includes('already exists')) {
       toast.error('La fecha o el evento ya está ocupado. Por favor elige otra fecha o paquete.');
-    } else if (!e.response || status === 502 || status === 503) {
-      toast.error('El servidor está iniciando, espera unos segundos e intenta de nuevo.');
+    } else if (!e.response || status >= 500) {
+      toast.error('No pudimos confirmar tu solicitud. Revisa tu conexión e intenta de nuevo.');
     } else {
       toast.error('Error al enviar la solicitud. Intenta de nuevo.');
     }

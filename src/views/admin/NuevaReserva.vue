@@ -447,6 +447,7 @@ import { useToast } from 'vue-toastification'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import CalendarPicker from '@/ReservarForm/CalendarPicker.vue'
 import api from '@/services/api'
+import { createBooking, isDateTaken } from '@/services/bookings'
 import { parseDay, toDateString, toVenueDateTime } from '@/utils/dates'
 
 const route = useRoute()
@@ -685,8 +686,7 @@ async function submitBooking() {
       payload.guest_email = guestForm.value.email.trim()
     }
 
-    const res = await api.post('/api/bookings/bookings/', payload)
-    const bookingId = res.data.id
+    const { id: bookingId } = await createBooking(payload, selectedPackage.value.title)
 
     // The booking already exists from here on, so a failure below must not look like
     // the booking failed: retrying would only collide with the one just created.
@@ -734,12 +734,12 @@ async function submitBooking() {
     router.push(`/detalle-reserva/${bookingId}`)
   } catch (err) {
     const data = err.response?.data
-    if (String(data?.start_datetime).includes('not available')) {
+    if (isDateTaken(err)) {
       submitError.value = 'Esta fecha ya está ocupada. Elige otra fecha.'
     } else if (data && typeof data === 'object') {
       submitError.value = Object.values(data).flat().join(' ')
     } else {
-      submitError.value = 'Error al crear la reserva. Intenta de nuevo.'
+      submitError.value = 'No se pudo confirmar la reserva. Revisa tu conexión e intenta de nuevo.'
     }
   } finally {
     submitting.value = false

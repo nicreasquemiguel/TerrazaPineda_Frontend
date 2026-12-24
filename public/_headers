@@ -9,3 +9,6 @@
 # A new version of the alerts script must reach phones right away
 /sw.js
   Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
