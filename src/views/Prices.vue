@@ -22,7 +22,14 @@
     <section class="py-12 bg-white">
       <div class="px-4 mx-auto max-w-7xl sm:px-8">
         <h2 class="mb-2 text-3xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Paquetes</h2>
-        <p class="mb-8 text-gray-700">Todos con horario de {{ horario }}</p>
+        <p class="mb-6 text-gray-700">Todos con horario de {{ horario }}</p>
+        <div class="flex gap-4 items-center p-4 mb-8 text-white rounded-2xl sm:p-6 bg-accent-600">
+          <Icon icon="mdi:sale-outline" class="w-9 h-9 shrink-0" aria-hidden="true" />
+          <div>
+            <p class="text-xl font-extrabold tracking-tight sm:text-2xl">{{ WEEKDAY_PROMO.title }}</p>
+            <p>{{ WEEKDAY_PROMO.note }}</p>
+          </div>
+        </div>
         <p v-if="paquetesLoading" class="text-gray-600">Cargando paquetes...</p>
         <p v-else-if="paquetesError" class="text-red-700" role="alert">No pudimos cargar los paquetes. Recarga la página o escríbenos por WhatsApp.</p>
         <p v-else-if="!paquetes.length" class="text-gray-600">No hay paquetes disponibles.</p>
@@ -98,6 +105,7 @@ import PhotoCarousel from '@/components/PhotoCarousel.vue'
 import { terrazaPhotos } from '@/assets/terraza/photos'
 import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
 import { formatMoney } from '@/utils/money'
+import { WEEKDAY_PROMO } from '@/data/promotions'
 
 const { atardecer, mesas, mesasadornos, albercaflores } = terrazaPhotos
 const photos = [atardecer, mesas, mesasadornos, albercaflores]
@@ -132,7 +140,7 @@ async function fetchPackagesAndExtras() {
   extrasError.value = null
 
   try {
-    const res = await api.get('/api/bookings/packages/?limit=10')
+    const res = await api.get('/api/bookings/packages/?limit=100')
     const pkgs = Array.isArray(res.data) ? res.data : (Array.isArray(res.data.results) ? res.data.results : [])
     paquetes.value = pkgs.map(normalizePackage)
   } catch (err) {
@@ -141,7 +149,7 @@ async function fetchPackagesAndExtras() {
   }
 
   try {
-    const res = await api.get('/api/bookings/extras/?limit=10')
+    const res = await api.get('/api/bookings/extras/?limit=100')
     const exs = Array.isArray(res.data) ? res.data : (Array.isArray(res.data.results) ? res.data.results : [])
     extras.value = exs.map(normalizeExtra)
   } catch (err) {
@@ -193,7 +201,9 @@ const included = computed(() => [
       { label: 'Wifi', icon: 'mdi:wifi' },
       { label: 'Piñatero', icon: 'mdi:party-popper' },
       { label: 'Asador', icon: 'mdi:grill' },
-      { label: 'Hielera', icon: 'mdi:fridge-outline' },
+      { label: 'Hielera', icon: 'mdi:snowflake' },
+      { label: 'Refrigerador', icon: 'mdi:fridge-outline' },
+      { label: 'Plancha de gas para calentar', icon: 'mdi:gas-burner' },
       { label: 'Baños', icon: 'mdi:toilet' },
     ]
   },

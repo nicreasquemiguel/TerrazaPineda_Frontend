@@ -60,7 +60,11 @@
             <p>De {{ minPeople }} a {{ maxPeople }} personas</p>
           </template>
           <p v-else class="mb-3 text-3xl font-extrabold tracking-tight">Paquetes para cada tamaño de fiesta</p>
-          <p class="mb-6">De {{ horario }}</p>
+          <p>De {{ horario }}</p>
+          <div class="pt-4 mt-4 mb-6 border-t border-white/40">
+            <p class="text-lg font-bold text-balance">{{ WEEKDAY_PROMO.title }}</p>
+            <p>{{ WEEKDAY_PROMO.note }}</p>
+          </div>
           <router-link to="/precios" class="w-full bg-white btn text-accent-700 hover:bg-accent-50">Ver todos los precios</router-link>
         </div>
       </div>
@@ -135,6 +139,7 @@ import { terrazaPhotos } from '@/assets/terraza/photos'
 import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
 import { formatMoney } from '@/utils/money'
 import { WHATSAPP_URL } from '@/utils/contact'
+import { WEEKDAY_PROMO } from '@/data/promotions'
 
 const venueConfigStore = useVenueConfigStore()
 venueConfigStore.fetchConfig()
@@ -151,7 +156,7 @@ const maxPeople = computed(() => Math.max(...packages.value.map(p => p.n_people)
 
 onMounted(async () => {
   try {
-    const { data } = await api.get('/api/bookings/packages/?limit=10')
+    const { data } = await api.get('/api/bookings/packages/?limit=100')
     packages.value = Array.isArray(data) ? data : data.results || []
   } catch {
     // The page links to Precios without showing amounts
@@ -164,7 +169,9 @@ const included = [
   { label: 'Mantelería', icon: 'mdi:table' },
   { label: 'Área techada', icon: 'mdi:home-roof' },
   { label: 'Asador', icon: 'mdi:grill' },
-  { label: 'Hielera', icon: 'mdi:fridge-outline' },
+  { label: 'Hielera', icon: 'mdi:snowflake' },
+  { label: 'Refrigerador', icon: 'mdi:fridge-outline' },
+  { label: 'Plancha de gas', icon: 'mdi:gas-burner' },
   { label: 'Futbolito', icon: 'mdi:soccer' },
   { label: 'Piñatero', icon: 'mdi:party-popper' },
   { label: 'WiFi', icon: 'mdi:wifi' },
