@@ -22,6 +22,12 @@ export function addDays(dateStr, days) {
   return toDateString(new Date(y, m - 1, d + days))
 }
 
+// ("2027-02-10") -> Date at local midnight, to show a plain day or read its weekday
+export function parseDay(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
 // Moves a booking to another day, keeping its hours. Takes the datetimes as the
 // backend returns them ("2027-01-16T10:00:00-06:00", already in venue time).
 export function moveBookingToDate(startDatetime, endDatetime, newDateStr) {

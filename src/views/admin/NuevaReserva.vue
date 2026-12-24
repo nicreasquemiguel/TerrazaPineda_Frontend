@@ -442,13 +442,14 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import CalendarPicker from '@/ReservarForm/CalendarPicker.vue'
 import api from '@/services/api'
-import { toDateString, toVenueDateTime } from '@/utils/dates'
+import { parseDay, toDateString, toVenueDateTime } from '@/utils/dates'
 
+const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
@@ -472,7 +473,8 @@ const guestForm = ref({ first_name: '', last_name: '', phone: '', email: '' })
 let searchDebounce = null
 
 // ── Step 1: Date ──
-const selectedDate = ref(null)
+// The schedule links here with the day already chosen: /reservas/nueva?fecha=2027-02-10
+const selectedDate = ref(/^\d{4}-\d{2}-\d{2}$/.test(route.query.fecha) ? parseDay(route.query.fecha) : null)
 
 // ── Step 2: Package ──
 const packages = ref([])
@@ -593,7 +595,7 @@ function selectUser(u) { selectedUser.value = u }
 async function fetchPackages() {
   packagesLoading.value = true
   try {
-    const res = await api.get('/api/bookings/packages/')
+    const res = await api.get('/api/bookings/packages/?limit=100')
     packages.value = res.data?.results ?? res.data ?? []
   } catch { packages.value = [] }
   finally { packagesLoading.value = false }
@@ -603,7 +605,7 @@ async function fetchPackages() {
 async function fetchExtras() {
   extrasLoading.value = true
   try {
-    const res = await api.get('/api/bookings/extras/')
+    const res = await api.get('/api/bookings/extras/?limit=100')
     extras.value = (res.data?.results ?? res.data ?? []).filter(e => e.is_active !== false)
   } catch { extras.value = [] }
   finally { extrasLoading.value = false }

@@ -51,7 +51,7 @@ const fetchExtras = async () => {
   loading.value = true
   error.value = false
   try {
-    const res = await api.get('/api/bookings/extras/')
+    const res = await api.get('/api/bookings/extras/?limit=100')
     extras.value = Array.isArray(res.data) ? res.data : (res.data.results || [])
   } catch {
     error.value = true

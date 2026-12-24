@@ -138,6 +138,16 @@ const routes = [
     meta: { title: 'Métricas', requiresStaff: true }
   },
   {
+    path: '/catalogo/:seccion(paquetes|extras|lugares|reglamento|cupones)',
+    name: 'Catalogo',
+    component: () => import('@/views/admin/Catalogo.vue'),
+    meta: { title: 'Catálogo', requiresStaff: true }
+  },
+  {
+    path: '/catalogo',
+    redirect: '/catalogo/paquetes'
+  },
+  {
     path: '/actividad',
     name: 'RegistroActividad',
     component: () => import('@/views/admin/RegistroActividad.vue'),
@@ -169,6 +179,8 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
+    } else if (to.hash) {
+      return { el: to.hash }
     } else {
       return { top: 0 }
     }

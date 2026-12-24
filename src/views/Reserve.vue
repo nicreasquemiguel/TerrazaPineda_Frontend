@@ -641,7 +641,7 @@ const rulesWithLinks = computed(() => rules.value.map(rule => ({
 
 onMounted(async () => {
   try {
-    const res = await api.get('/api/bookings/extras/');
+    const res = await api.get('/api/bookings/extras/?limit=100');
     allExtras.value = Array.isArray(res.data) ? res.data : (res.data.results || []);
   } catch (e) {
     allExtras.value = [];

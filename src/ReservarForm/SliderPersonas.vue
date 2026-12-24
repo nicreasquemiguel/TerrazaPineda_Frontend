@@ -67,7 +67,7 @@ const fetchPaquetes = async () => {
   loading.value = true
   error.value = false
   try {
-    const res = await api.get('/api/bookings/packages/?limit=10')
+    const res = await api.get('/api/bookings/packages/?limit=100')
     paquetes.value = Array.isArray(res.data) ? res.data : (res.data.results || [])
     // Keep the package already chosen (with its current price); start on the first one otherwise
     const chosen = paquetes.value.find(p => p.id === props.modelValue?.id) || paquetes.value[0]

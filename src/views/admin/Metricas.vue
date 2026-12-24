@@ -1,219 +1,210 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pt-14 md:pt-0">
-    <AdminSidebar />
-    <div class="md:ml-64">
-      <!-- Page header -->
-      <div class="px-6 py-5 border-b border-gray-200 bg-white">
-        <h1 class="text-2xl font-bold text-gray-900">Métricas del Negocio</h1>
-        <p class="mt-1 text-sm text-gray-500">Indicadores de dinero, paquetes y actividad. Solo accesible para staff.</p>
-      </div>
-
-      <div class="px-4 py-6 md:px-6">
-        <div v-if="loading" class="py-16 text-center text-gray-500">
-          <div class="inline-block w-6 h-6 rounded-full border-b-2 border-primary-500 animate-spin"></div>
-          <p class="mt-2 text-sm">Cargando métricas...</p>
-        </div>
-
-        <div v-else-if="error" class="py-16 text-center">
-          <div class="flex justify-center items-center mx-auto mb-2 w-8 h-8 bg-red-100 rounded-full">
-            <i class="text-sm text-red-500 fa-solid fa-exclamation-triangle"></i>
-          </div>
-          <p class="text-sm text-red-500">{{ error }}</p>
-        </div>
-
-        <div v-else class="max-w-6xl space-y-6">
-          <!-- KPI cards -->
-          <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-            <div
-              v-for="kpi in kpiCards"
-              :key="kpi.key"
-              class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm"
-            >
-              <div class="flex items-center justify-center mb-3 w-9 h-9 rounded-lg" :class="kpi.accent">
-                <i :class="kpi.icon"></i>
-              </div>
-              <div class="text-xl font-bold text-gray-900 truncate" :title="String(kpi.value)">{{ kpi.value }}</div>
-              <div class="text-xs font-semibold text-gray-600 mt-0.5">{{ kpi.label }}</div>
-              <div class="text-[11px] text-gray-400 mt-0.5">{{ kpi.sub }}</div>
-            </div>
-          </div>
-
-          <!-- Revenue + Packages -->
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <!-- Revenue trend -->
-            <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
-              <h4 class="mb-1 text-sm font-bold text-gray-700">Ingresos (últimos 6 meses)</h4>
-              <p class="mb-4 text-xs text-gray-400">Pagos recibidos por mes</p>
-              <div class="flex gap-2 items-end h-44 md:gap-3">
-                <div
-                  v-for="row in metrics?.revenue_by_month || []"
-                  :key="row.month"
-                  class="flex flex-col flex-1 justify-end items-center h-full"
-                >
-                  <span class="mb-1 text-[10px] font-semibold text-gray-500">{{ fmtMoneyShort(row.revenue) }}</span>
-                  <div
-                    class="w-full bg-gradient-to-t from-green-500 to-green-400 rounded-t-md transition-all"
-                    :style="{ height: `${Math.max(4, (row.revenue / maxMonthlyRevenue) * 100)}%` }"
-                  ></div>
-                  <span class="mt-1.5 text-[11px] font-medium text-gray-500 capitalize">{{ row.label }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Popular packages -->
-            <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
-              <h4 class="mb-1 text-sm font-bold text-gray-700">Paquetes Más Reservados</h4>
-              <p class="mb-4 text-xs text-gray-400">Reservas activas por paquete</p>
-              <div v-if="popularPackages.length" class="space-y-3">
-                <div v-for="pkg in popularPackages" :key="pkg.title">
-                  <div class="flex justify-between items-center mb-1 text-xs">
-                    <span class="font-semibold text-gray-700 truncate">{{ pkg.title }}</span>
-                    <span class="flex-shrink-0 ml-2 text-gray-500">{{ pkg.count }} · {{ fmtMoney(pkg.revenue) }}</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-gray-100 rounded-full">
-                    <div
-                      class="h-2.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
-                      :style="{ width: `${(pkg.count / maxPackageCount) * 100}%` }"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-              <div v-else class="py-8 text-sm text-center text-gray-400">Sin datos de paquetes.</div>
-            </div>
-          </div>
-
-          <!-- Status breakdown -->
-          <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
-            <h4 class="mb-1 text-sm font-bold text-gray-700">Reservas por Estatus</h4>
-            <p class="mb-4 text-xs text-gray-400">Distribución histórica de todas las reservas</p>
-            <div v-if="statusRows.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              <div
-                v-for="row in statusRows"
-                :key="row.status"
-                class="flex items-center gap-3 p-3 rounded-lg border border-gray-100"
-              >
-                <span class="px-2 py-1 text-xs font-semibold rounded-full" :class="statusBadge(row.status)">
-                  {{ statusText(row.status) }}
-                </span>
-                <span class="ml-auto text-lg font-bold text-gray-900">{{ row.count }}</span>
-              </div>
-            </div>
-            <div v-else class="py-8 text-sm text-center text-gray-400">Sin reservas registradas.</div>
-          </div>
-        </div>
-      </div>
+  <AdminPage title="Métricas" subtitle="Lo que has cobrado, lo que te deben y qué se vende más.">
+    <p v-if="!report && !error" class="py-16 text-center text-gray-600">Cargando métricas…</p>
+    <div v-else-if="error" class="p-6 text-center bg-white rounded-xl border border-gray-200" role="alert">
+      <p class="mb-4 text-gray-800">{{ error }}</p>
+      <button type="button" class="btn-secondary" @click="load">Reintentar</button>
     </div>
-  </div>
+
+    <template v-else>
+      <section class="space-y-4" aria-label="Dinero hoy">
+        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatTile label="Cobrado este mes" :value="formatMoney(now.collected_month)">
+            <MoneyDelta :current="now.collected_month" :previous="now.collected_previous_month" than="a esta fecha del mes pasado" />
+          </StatTile>
+          <StatTile label="Por cobrar" :value="formatMoney(now.owed)">
+            {{ plural(now.owed_bookings, 'reserva', 'reservas') }} con saldo
+          </StatTile>
+          <StatTile label="Por cobrar en 30 días" :value="formatMoney(now.owed_next_30_days)">
+            Eventos de hoy en adelante
+          </StatTile>
+          <StatTile label="Cobrado este año" :value="formatMoney(now.collected_year)" />
+        </div>
+        <p v-if="now.overdue_bookings" class="flex gap-2 items-start p-4 text-red-900 bg-red-50 rounded-xl">
+          <i class="mt-1 fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <span><strong>{{ formatMoney(now.overdue) }} sin liquidar</strong> de {{ plural(now.overdue_bookings, 'evento que ya pasó', 'eventos que ya pasaron') }}. Revisa la lista de saldos.</span>
+        </p>
+      </section>
+
+      <div class="grid gap-6 xl:grid-cols-2">
+        <section class="panel">
+          <h2 class="panel-title">Cobrado por mes</h2>
+          <p class="mb-8 text-sm text-gray-600">Pagos recibidos en los últimos 12 meses</p>
+          <MonthlyChart :months="report.by_month" />
+        </section>
+
+        <section id="saldos" class="panel">
+          <h2 class="panel-title">Saldos por cobrar</h2>
+          <p class="mb-3 text-sm text-gray-600">Reservas con anticipo que todavía no están liquidadas</p>
+          <p v-if="!report.balances.length" class="py-8 text-gray-700">Nadie te debe. Todo está liquidado.</p>
+          <ul v-else class="overflow-y-auto divide-y divide-gray-200 max-h-[26rem]" tabindex="0" aria-label="Saldos por cobrar">
+            <li v-for="b in report.balances" :key="b.booking_id" class="flex gap-4 justify-between items-center py-3">
+              <div class="min-w-0">
+                <router-link :to="`/detalle-reserva/${b.booking_id}`" class="font-semibold underline text-primary-700 hover:text-primary-900">{{ b.client_name }}</router-link>
+                <p class="text-sm text-gray-600">
+                  <span v-if="b.overdue" class="font-semibold text-red-700">Ya pasó · </span>{{ eventDay(b.start_datetime) }} · {{ b.package_name }}
+                </p>
+                <a v-if="b.client_phone" :href="`tel:${b.client_phone}`" class="text-sm text-gray-700 underline">{{ b.client_phone }}</a>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold text-gray-900 tabular-nums">{{ formatMoney(b.due) }}</div>
+                <div class="text-sm text-gray-600 tabular-nums">de {{ formatMoney(b.total_price) }}</div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="space-y-4" aria-labelledby="period-title">
+        <div class="flex flex-wrap gap-3 justify-between items-end pt-2">
+          <div>
+            <h2 id="period-title" class="text-xl font-bold text-gray-900">Detalle por periodo</h2>
+            <p class="text-sm text-gray-600" aria-live="polite">{{ periodLabel }}</p>
+          </div>
+          <div class="flex flex-wrap p-1 bg-gray-200 rounded-lg">
+            <button
+              v-for="option in PERIODS"
+              :key="option.value"
+              type="button"
+              class="px-3 text-sm font-semibold rounded-md min-h-[40px]"
+              :class="selected === option.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-800 hover:text-black'"
+              :aria-pressed="selected === option.value"
+              @click="choosePeriod(option.value)"
+            >{{ option.label }}</button>
+          </div>
+        </div>
+
+        <div class="space-y-4" :class="loadingPeriod ? 'opacity-50' : ''">
+          <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StatTile label="Cobrado" :value="formatMoney(period.collected)">
+              <MoneyDelta :current="period.collected" :previous="period.collected_previous" than="en el periodo anterior" />
+            </StatTile>
+            <StatTile label="Eventos" :value="period.events">
+              {{ period.booked_days }} de {{ period.days }} días ocupados<template v-if="period.cancelled"> · {{ plural(period.cancelled, 'cancelado', 'cancelados') }}</template>
+            </StatTile>
+            <StatTile label="Valor promedio por evento" :value="formatMoney(Math.round(period.average_event))">
+              {{ formatMoney(period.events_value) }} en total
+            </StatTile>
+            <StatTile label="Solicitudes recibidas" :value="period.requests">
+              {{ plural(period.confirmed, 'confirmada', 'confirmadas') }} ({{ period.conversion_rate }}%)
+            </StatTile>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-3">
+            <section class="panel">
+              <h3 class="panel-title">Paquetes</h3>
+              <p class="mb-4 text-sm text-gray-600">Valor de los eventos confirmados</p>
+              <RankedBars :rows="toRows(period.packages, 'evento', 'eventos')" />
+            </section>
+            <section class="panel">
+              <h3 class="panel-title">Extras</h3>
+              <p class="mb-4 text-sm text-gray-600">Vendidos en esos eventos</p>
+              <RankedBars :rows="toRows(period.extras, 'vez', 'veces')" />
+            </section>
+            <section class="panel">
+              <h3 class="panel-title">Forma de pago</h3>
+              <p class="mb-4 text-sm text-gray-600">Pagos recibidos en el periodo</p>
+              <RankedBars :rows="methodRows" />
+            </section>
+          </div>
+          <p v-if="period.values_since" class="text-sm text-gray-600">
+            Los montos de paquetes y extras cuentan eventos desde el {{ longDay(period.values_since) }}. Los anteriores se importaron del calendario sin su precio real.
+          </p>
+        </div>
+      </section>
+
+      <section v-if="history" class="panel">
+        <h2 class="panel-title">Histórico</h2>
+        <p class="mb-4 text-gray-700">
+          Has cobrado <strong>{{ formatMoney(history.money.total_collected_all_time) }}</strong> desde que existe el sistema.
+          Hay {{ plural(history.dates.upcoming_confirmed, 'evento confirmado', 'eventos confirmados') }} a futuro.
+        </p>
+        <ul class="flex flex-wrap gap-x-6 gap-y-3" aria-label="Reservas por estatus">
+          <li v-for="status in statusesWithBookings" :key="status" class="flex gap-2 items-center">
+            <span class="px-2 py-1 text-xs font-semibold rounded-full" :class="statusBadge(status)">{{ statusLabel(status) }}</span>
+            <span class="font-bold text-gray-900">{{ history.status_breakdown[status] }}</span>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </AdminPage>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import api from '@/services/api'
-import AdminSidebar from '@/components/AdminSidebar.vue'
+import AdminPage from '@/components/admin/AdminPage.vue'
+import MoneyDelta from '@/components/admin/MoneyDelta.vue'
+import MonthlyChart from '@/components/admin/MonthlyChart.vue'
+import RankedBars from '@/components/admin/RankedBars.vue'
+import StatTile from '@/components/admin/StatTile.vue'
+import { BOOKING_STATUSES, statusBadge, statusLabel } from '@/utils/bookings'
+import { parseDay } from '@/utils/dates'
+import { formatMoney } from '@/utils/money'
+import { plural } from '@/utils/text'
 
-const loading = ref(true)
-const error = ref(null)
-const metrics = ref(null)
+const PERIODS = [
+  { value: 'month', label: 'Este mes' },
+  { value: 'last_month', label: 'Mes pasado' },
+  { value: 'quarter', label: '3 meses' },
+  { value: 'year', label: 'Este año' },
+]
+const METHODS = { card: 'Tarjeta', cash: 'Efectivo', transfer: 'Transferencia', paypal: 'PayPal' }
 
-const fmtMoney = (n) => `$${Math.round(parseFloat(n || 0)).toLocaleString('es-MX')}`
-const fmtMoneyShort = (n) => {
-  const v = parseFloat(n || 0)
-  if (v >= 1000) return `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k`
-  return `$${Math.round(v)}`
-}
+const report = ref(null)
+const history = ref(null)
+const error = ref('')
+const selected = ref('month')
+const loadingPeriod = ref(false)
 
-const STATUS_BADGE = {
-  solicitud: 'bg-gray-200 text-gray-800',
-  aceptacion: 'bg-blue-100 text-blue-800',
-  apartado: 'bg-orange-100 text-orange-800',
-  liquidado: 'bg-green-100 text-green-800',
-  liquidado_entregado: 'bg-green-100 text-green-800',
-  entregado: 'bg-teal-100 text-teal-800',
-  finalizado: 'bg-purple-100 text-purple-800',
-  rechazado: 'bg-red-100 text-red-800',
-  cancelado: 'bg-gray-100 text-gray-500',
-}
-const STATUS_TEXT = {
-  solicitud: 'Solicitud',
-  aceptacion: 'Aceptado',
-  apartado: 'Apartado',
-  liquidado: 'Liquidado',
-  liquidado_entregado: 'Liquidado y Entregado',
-  entregado: 'Entregado',
-  finalizado: 'Finalizado',
-  rechazado: 'Rechazado',
-  cancelado: 'Cancelado',
-}
-const statusBadge = (s) => STATUS_BADGE[s] || 'bg-gray-100 text-gray-800'
-const statusText = (s) => STATUS_TEXT[s] || s
+const now = computed(() => report.value.now)
+const period = computed(() => report.value.period)
 
-const kpiCards = computed(() => {
-  const m = metrics.value
-  if (!m) return []
-  return [
-    {
-      key: 'pending', label: 'Por Cobrar',
-      value: fmtMoney(m.money?.pending_collections),
-      sub: `${m.dates?.upcoming_confirmed || 0} eventos confirmados`,
-      icon: 'fa-solid fa-hand-holding-dollar', accent: 'text-amber-600 bg-amber-50',
-    },
-    {
-      key: 'avg', label: 'Valor Promedio',
-      value: fmtMoney(m.money?.avg_booking_value),
-      sub: 'por evento confirmado',
-      icon: 'fa-solid fa-tags', accent: 'text-blue-600 bg-blue-50',
-    },
-    {
-      key: 'total', label: 'Cobrado Histórico',
-      value: fmtMoney(m.money?.total_collected_all_time),
-      sub: 'pagos recibidos',
-      icon: 'fa-solid fa-vault', accent: 'text-green-600 bg-green-50',
-    },
-    {
-      key: 'conversion', label: 'Conversión del Mes',
-      value: `${m.month?.conversion_rate ?? 0}%`,
-      sub: `${m.month?.confirmed || 0} de ${m.month?.requests || 0} solicitudes`,
-      icon: 'fa-solid fa-arrow-trend-up', accent: 'text-purple-600 bg-purple-50',
-    },
-    {
-      key: 'events', label: 'Eventos del Mes',
-      value: m.dates?.events_this_month ?? 0,
-      sub: 'programados este mes',
-      icon: 'fa-solid fa-calendar-day', accent: 'text-teal-600 bg-teal-50',
-    },
-    {
-      key: 'upcoming', label: 'Próximos Eventos',
-      value: m.dates?.upcoming_confirmed ?? 0,
-      sub: 'confirmados a futuro',
-      icon: 'fa-solid fa-clock', accent: 'text-indigo-600 bg-indigo-50',
-    },
-  ]
-})
-
-const maxMonthlyRevenue = computed(() =>
-  Math.max(1, ...(metrics.value?.revenue_by_month || []).map(r => r.revenue))
-)
-const popularPackages = computed(() => metrics.value?.popular_packages || [])
-const maxPackageCount = computed(() =>
-  Math.max(1, ...popularPackages.value.map(p => p.count))
-)
-const statusRows = computed(() => {
-  const breakdown = metrics.value?.status_breakdown || {}
-  const order = ['solicitud', 'aceptacion', 'apartado', 'liquidado', 'liquidado_entregado', 'entregado', 'finalizado', 'cancelado', 'rechazado']
-  return order
-    .filter(s => breakdown[s])
-    .map(s => ({ status: s, count: breakdown[s] }))
-})
-
-onMounted(async () => {
+let lastRequest = 0
+async function fetchReport() {
+  const request = ++lastRequest
+  loadingPeriod.value = true
   try {
-    const response = await api.get('/api/dashboard/dashboard/metrics/')
-    metrics.value = response.data
+    const { data } = await api.get('/api/dashboard/dashboard/money/', { params: { period: selected.value } })
+    if (request === lastRequest) report.value = data
   } catch (err) {
-    console.error('Error fetching metrics:', err)
-    error.value = 'No se pudieron cargar las métricas.'
+    if (request !== lastRequest) return
+    error.value = err.response?.status === 404
+      ? 'Las métricas funcionarán cuando se actualice el servidor.'
+      : 'No pudimos cargar las métricas. Revisa tu conexión.'
   } finally {
-    loading.value = false
+    if (request === lastRequest) loadingPeriod.value = false
   }
-})
+}
+
+function load() {
+  error.value = ''
+  fetchReport()
+  // Extra information: the page works without it
+  api.get('/api/dashboard/dashboard/metrics/').then(({ data }) => { history.value = data }).catch(() => {})
+}
+load()
+
+function choosePeriod(value) {
+  selected.value = value
+  fetchReport()
+}
+
+const longDay = (day) => parseDay(day).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+const eventDay = (datetime) => new Date(datetime).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' })
+const periodLabel = computed(() => `Del ${longDay(period.value.start)} al ${longDay(period.value.end)}`)
+
+const toRows = (items, one, many) => items.map(i => ({ label: i.title, note: plural(i.count, one, many), amount: i.amount }))
+const methodRows = computed(() => period.value.by_method.map(m => ({
+  label: METHODS[m.method] || m.method, note: plural(m.count, 'pago', 'pagos'), amount: m.amount,
+})))
+const statusesWithBookings = computed(() => BOOKING_STATUSES.filter(s => history.value.status_breakdown[s]))
 </script>
+
+<style scoped>
+.panel {
+  @apply p-4 min-w-0 bg-white rounded-xl border border-gray-200 sm:p-5;
+}
+.panel-title {
+  @apply text-lg font-bold text-gray-900;
+}
+</style>

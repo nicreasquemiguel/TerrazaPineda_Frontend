@@ -174,6 +174,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import api from '@/services/api'
 import AdminSidebar from '@/components/AdminSidebar.vue'
+import { bookingLabel } from '@/utils/bookings'
 
 // ── state ──────────────────────────────────────────────────────────────────
 const bookings    = ref([])
@@ -320,17 +321,6 @@ function bookingsOnDay(date) {
 }
 
 // ── labels ─────────────────────────────────────────────────────────────────
-function bookingLabel(b) {
-  if (b.description?.startsWith('[GCal]\n')) {
-    return b.description.split('\n')[1]?.trim() || 'Sin nombre'
-  }
-  if (b.user?.first_name || b.user?.last_name) {
-    return `${b.user.first_name} ${b.user.last_name}`.trim()
-  }
-  if (b.description) return b.description.slice(0, 30)
-  return 'Sin nombre'
-}
-
 function formatShortDate(dt) {
   const d = new Date(dt)
   return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })

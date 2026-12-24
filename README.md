@@ -56,7 +56,8 @@ The site is hosted on Netlify. The settings are in `netlify.toml`: Netlify runs 
    npm run preview -- --port 3000
    ```
 
-2. Commit your changes and push them to `main`:
+2. If the change needs a newer backend, deploy the backend first.
+3. Commit your changes and push them to `main`:
 
    ```bash
    git add <files you changed>
@@ -64,8 +65,8 @@ The site is hosted on Netlify. The settings are in `netlify.toml`: Netlify runs 
    git push origin main
    ```
 
-3. In Netlify, open the site's **Deploys** tab and wait for the deploy to show **Published**. If no deploy started, run one with **Trigger deploy**.
-4. Open [terrazapineda.com](https://terrazapineda.com) and check the home page, prices and the booking steps.
+4. In Netlify, open the site's **Deploys** tab and wait for the deploy to show **Published**. If no deploy started, run one with **Trigger deploy**.
+5. Open [terrazapineda.com](https://terrazapineda.com) and check the home page, prices and the booking steps.
 
 **If something breaks:** in **Deploys**, open the last good deploy and choose **Publish deploy**. The previous version goes back online without a new build.
 
@@ -76,7 +77,7 @@ The site is hosted on Netlify. The settings are in `netlify.toml`: Netlify runs 
 ```text
 src/
   views/          Pages (admin/ = staff, auth/ = account and bookings)
-  components/     Shared parts: menu, footer, photo carousel
+  components/     Shared parts: menu, footer, photo carousel (admin/ = staff panel)
   ReservarForm/   Booking steps: calendar, packages, extras, description
   stores/         Shared state: session, venue settings (hours, deposit)
   services/       API connection
@@ -85,7 +86,10 @@ src/
 public/           Files served as they are (logo, main photo, _headers)
 ```
 
-Opening hours, deposit and cancellation days are not in the code. Staff change them in the panel, under **Configuración**.
+Staff change these in the panel, not in the code:
+
+- **Catálogo:** packages, extras, places, rules and coupons
+- **Configuración:** opening hours, deposit, and cancellation and date-change days
 
 ## Common problems
 
