@@ -242,6 +242,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { isAdmin, roleLabel } from '@/utils/roles'
 
 const router = useRouter()
 const route = useRoute()
@@ -265,15 +266,16 @@ function handleClickOutside(e) {
 
 onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutside))
 
-const adminItems = [
+const adminItems = computed(() => [
   { label: 'Dashboard',     path: '/dashboard',     icon: 'fa-solid fa-tachometer-alt' },
   { label: 'Métricas',      path: '/metricas',      icon: 'fa-solid fa-chart-line' },
   { label: 'Reservas',      path: '/reservas',      icon: 'fa-solid fa-calendar-alt' },
   { label: 'Catálogo',      path: '/catalogo',      icon: 'fa-solid fa-tags' },
+  ...(isAdmin(authStore.user) ? [{ label: 'Usuarios', path: '/usuarios', icon: 'fa-solid fa-users' }] : []),
   { label: 'Luces',         path: '/luces',         icon: 'fa-solid fa-lightbulb' },
   { label: 'Actividad',     path: '/actividad',     icon: 'fa-solid fa-list-alt' },
   { label: 'Configuración', path: '/configuracion', icon: 'fa-solid fa-sliders' },
-]
+])
 
 const isActive = (path) => route.path === path || route.path.startsWith(`${path}/`)
 
@@ -285,11 +287,7 @@ const userName = computed(() => {
   return u.first_name && u.last_name ? `${u.first_name} ${u.last_name}` : u.email?.split('@')[0] || 'Admin'
 })
 
-const userRole = computed(() => {
-  const u = user.value
-  if (!u) return 'Staff'
-  return u.role ? u.role.charAt(0).toUpperCase() + u.role.slice(1) : u.is_staff ? 'Staff' : 'User'
-})
+const userRole = computed(() => roleLabel(user.value || { is_staff: true }))
 
 const userInitials = computed(() => {
   const u = user.value

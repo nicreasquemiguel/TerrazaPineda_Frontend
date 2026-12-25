@@ -1,28 +1,35 @@
 <template>
   <div class="min-h-screen bg-white">
-    <!-- Hero -->
-    <section class="flex overflow-hidden relative items-end bg-black min-h-[calc(100svh-4rem)] sm:items-center">
-      <HeroBackground />
-      <div class="relative px-4 py-12 mx-auto w-full max-w-7xl sm:px-8 sm:py-20">
-        <h1 class="mb-5 max-w-3xl text-5xl font-extrabold tracking-tight text-white leading-[1.05] sm:text-7xl lg:text-8xl">
-          Tu fiesta con <span class="text-glow">alberca</span> en Zapopan
-        </h1>
-        <p class="mb-4 max-w-xl text-lg text-white/90 sm:text-xl">
-          Terraza privada con alberca climatizada, mobiliario y asador. Para cumpleaños, albercadas y reuniones.
-        </p>
-        <router-link to="/precios" class="inline-flex gap-2 items-center mb-6 text-lg font-semibold text-white underline min-h-[44px] decoration-glow decoration-2 underline-offset-4 hover:text-glow">
-          {{ fromPrice ? `Desde ${formatMoney(fromPrice)}, hasta ${maxPeople} personas` : 'Ver paquetes y precios' }}
-          <span aria-hidden="true">→</span>
-        </router-link>
-        <div class="flex flex-col gap-3 max-w-xs sm:flex-row sm:max-w-none">
-          <router-link to="/reservar" class="px-8 text-lg btn-primary min-h-[52px]">Reservar ahora</router-link>
-          <a :href="WHATSAPP_URL" target="_blank" rel="noopener" class="px-8 text-lg text-white border-white/70 btn min-h-[52px] hover:bg-white/15">
-            <Icon icon="mdi:whatsapp" class="w-6 h-6" aria-hidden="true" />
-            WhatsApp
-          </a>
+    <!-- Hero: fills the first screen, together with the client's next event -->
+    <div class="flex flex-col min-h-[calc(100svh-4rem)]">
+      <NextEvent />
+      <section class="flex overflow-hidden relative flex-1 items-end bg-black sm:items-center">
+        <HeroBackground />
+        <div class="relative px-4 py-12 mx-auto w-full max-w-7xl sm:px-8 sm:py-20">
+          <h1 class="mb-5 max-w-3xl text-5xl font-extrabold tracking-tight text-white leading-[1.05] sm:text-7xl lg:text-8xl">
+            Tu fiesta con <span class="text-glow">alberca</span> en Zapopan
+          </h1>
+          <p class="mb-4 max-w-xl text-lg text-white/90 sm:text-xl">
+            Terraza privada con alberca climatizada, mobiliario y asador. Para cumpleaños, albercadas y reuniones.
+          </p>
+          <router-link to="/precios" class="inline-flex gap-2 items-center mb-6 text-lg font-semibold text-white underline min-h-[44px] decoration-glow decoration-2 underline-offset-4 hover:text-glow">
+            {{ fromPrice ? `Desde ${formatMoney(fromPrice)}, hasta ${maxPeople} personas` : 'Ver paquetes y precios' }}
+            <span aria-hidden="true">→</span>
+          </router-link>
+          <div class="flex flex-col gap-3 max-w-xs sm:flex-row sm:max-w-none">
+            <router-link v-if="isStaff" to="/dashboard" class="px-8 text-lg btn-primary min-h-[52px]">
+              <Icon icon="mdi:view-dashboard-outline" class="w-6 h-6" aria-hidden="true" />
+              Ir al dashboard
+            </router-link>
+            <router-link to="/reservar" class="px-8 text-lg min-h-[52px]" :class="isStaff ? 'text-white border-white/70 btn hover:bg-white/15' : 'btn-primary'">Reservar ahora</router-link>
+            <a :href="WHATSAPP_URL" target="_blank" rel="noopener" class="px-8 text-lg text-white border-white/70 btn min-h-[52px] hover:bg-white/15">
+              <Icon icon="mdi:whatsapp" class="w-6 h-6" aria-hidden="true" />
+              WhatsApp
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Photos -->
     <section class="py-14 sm:py-20">
@@ -135,11 +142,16 @@ import { ref, computed, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '@/services/api'
 import HeroBackground from '@/components/HeroBackground.vue'
+import NextEvent from '@/components/NextEvent.vue'
 import { terrazaPhotos } from '@/assets/terraza/photos'
+import { useAuthStore } from '@/stores/auth'
 import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'
 import { formatMoney } from '@/utils/money'
 import { WHATSAPP_URL } from '@/utils/contact'
 import { WEEKDAY_PROMO } from '@/data/promotions'
+
+const authStore = useAuthStore()
+const isStaff = computed(() => !!authStore.user?.is_staff)
 
 const venueConfigStore = useVenueConfigStore()
 venueConfigStore.fetchConfig()

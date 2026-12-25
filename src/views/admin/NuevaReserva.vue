@@ -111,7 +111,7 @@
               </div>
               <p class="text-xs text-gray-400 pt-1">
                 <i class="fa-solid fa-info-circle mr-1"></i>
-                Se creará una cuenta invitada automáticamente que el cliente puede reclamar más adelante.
+                No necesita cuenta. Después puedes enviarle un enlace para que vea la reserva en la suya.
               </p>
             </div>
           </template>

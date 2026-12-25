@@ -144,6 +144,11 @@
           </div>
 
           <!-- Error message -->
+          <div v-if="checkEmail" role="status" class="px-4 py-3 text-sm rounded-xl border bg-primary-50 border-primary-200 text-primary-900">
+            <p class="font-bold">Revisa tu correo</p>
+            <p class="mt-1">{{ checkEmail }}</p>
+          </div>
+
           <div v-if="error" class="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -229,6 +234,7 @@ const confirmPassword = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const error = ref('')
+const checkEmail = ref('')
 const loading = ref(false)
 const socialLoading = ref(false)
 const socialError = ref('')
@@ -266,6 +272,7 @@ function formatPhone(event) {
 
 const handleRegister = async () => {
   error.value = ''
+  checkEmail.value = ''
 
   if (!first_name.value.trim()) {
     error.value = 'El nombre es obligatorio.'
@@ -309,6 +316,10 @@ const handleRegister = async () => {
       router.push('/reservar')
     } else {
       const errorMessage = result.error || 'Error al registrar. Intenta de nuevo.'
+      if (result.checkEmail) {
+        checkEmail.value = errorMessage
+        return
+      }
       error.value = errorMessage
       toast.error(errorMessage)
     }

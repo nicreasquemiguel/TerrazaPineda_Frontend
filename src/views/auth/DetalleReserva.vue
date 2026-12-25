@@ -1282,7 +1282,7 @@
                 <i class="fa-solid fa-phone text-[9px]"></i>
                 Llamar
               </a>
-              <a :href="'https://wa.me/' + event.user.phone.replace(/\D/g, '')" target="_blank" rel="noopener"
+              <a :href="whatsappLink(event.user.phone)" target="_blank" rel="noopener"
                 class="flex items-center justify-center gap-1 w-20 py-1 text-[10px] font-semibold text-green-700 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition">
                 <i class="fa-brands fa-whatsapp text-[10px]"></i>
                 WhatsApp
@@ -1290,6 +1290,7 @@
             </div>
           </div>
         </div>
+        <ClientLink v-if="event.needs_account && !['cancelado', 'rechazado'].includes(event.status)" :booking="event" />
       </div>
 
       <!-- User Picker Modal (staff only) -->
@@ -2588,6 +2589,8 @@
           </div>
         </div>
       </div>
+
+      <DeleteEvent v-if="isAdmin(authStore.user)" :booking="event" :payments="allPayments" />
     </div>
     
     <!-- Error state -->
@@ -2624,6 +2627,10 @@ import { useToast } from 'vue-toastification'
 import { useAuthStore } from '@/stores/auth'
 import { useVenueConfigStore } from '@/stores/venueConfig'
 import PushOptIn from '@/components/PushOptIn.vue'
+import ClientLink from '@/components/ClientLink.vue'
+import DeleteEvent from '@/components/admin/DeleteEvent.vue'
+import { whatsappLink } from '@/utils/contact'
+import { isAdmin } from '@/utils/roles'
 import { toDateString, moveBookingToDate } from '@/utils/dates'
 
 const route = useRoute()
@@ -3337,8 +3344,8 @@ async function saveUserChange() {
   if (!pickedUser.value) return
   savingUser.value = true
   try {
-    const res = await api.patch(`/api/bookings/bookings/${event.value.id}/`, { user_id: pickedUser.value.id })
-    event.value.user = pickedUser.value
+    await api.patch(`/api/bookings/bookings/${event.value.id}/`, { user_id: pickedUser.value.id })
+    await refetch()
     showUserPickerModal.value = false
   } catch (e) {
     console.error(e)

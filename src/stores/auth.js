@@ -151,7 +151,8 @@ export const useAuthStore = defineStore('auth', () => {
         }
       }
       
-      return { success: false, error: errorMessage }
+      // Staff already made an account with this email: the client sets its password from there
+      return { success: false, error: errorMessage, checkEmail: error.response?.data?.code === 'set_password' }
     }
   }
 

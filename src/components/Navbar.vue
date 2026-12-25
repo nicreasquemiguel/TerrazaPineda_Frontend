@@ -587,6 +587,7 @@
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { roleLabel } from '@/utils/roles'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -740,17 +741,7 @@ const userName = computed(() => {
   return 'Usuario'
 })
 
-const userRole = computed(() => {
-  if (!user.value) return 'Usuario'
-  
-  if (user.value.role) {
-    return user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1)
-  } else if (user.value.is_staff) {
-    return 'Staff'
-  }
-  
-  return 'Usuario'
-})
+const userRole = computed(() => roleLabel(user.value))
 
 const userInitials = computed(() => {
   if (!user.value) return 'U'

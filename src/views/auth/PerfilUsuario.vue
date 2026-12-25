@@ -397,6 +397,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { roleLabel } from '@/utils/roles'
 import PushOptIn from '@/components/PushOptIn.vue'
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '@/services/api'
 import api from '@/services/api'
@@ -448,7 +449,7 @@ const notificationsPagination = ref({
 const isChangingPassword = ref(false)
 
 // Notification filter
-const BOOKING_NOTIFICATIONS = ['booking_created', 'new_booking_staff', 'booking_confirmed', 'booking_cancelled', 'booking_reminder', 'status_change', 'wishlist']
+const BOOKING_NOTIFICATIONS = ['booking_created', 'new_booking_staff', 'booking_confirmed', 'booking_cancelled', 'booking_reminder', 'status_change', 'wishlist', 'booking_claimed']
 const notifFilter = ref('all')
 
 const filteredNotifications = computed(() => {
@@ -515,17 +516,7 @@ const userName = computed(() => {
   return 'Usuario'
 })
 
-const userRole = computed(() => {
-  if (!user.value) return 'Usuario'
-  
-  if (user.value.role) {
-    return user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1)
-  } else if (user.value.is_staff) {
-    return 'Staff'
-  }
-  
-  return 'Usuario'
-})
+const userRole = computed(() => roleLabel(user.value))
 
 const userInitials = computed(() => {
   if (!user.value) return 'U'

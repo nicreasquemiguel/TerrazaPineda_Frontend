@@ -48,7 +48,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import api from '@/services/api'
 import PushOptIn from '@/components/PushOptIn.vue'
 import AdminPage from '@/components/admin/AdminPage.vue'
@@ -57,14 +57,18 @@ import MoneyDelta from '@/components/admin/MoneyDelta.vue'
 import PendingApprovals from '@/components/admin/PendingApprovals.vue'
 import StatTile from '@/components/admin/StatTile.vue'
 import { CATALOG_SECTIONS } from '@/components/admin/catalogSections'
+import { useAuthStore } from '@/stores/auth'
 import { toDateString } from '@/utils/dates'
 import { formatMoney } from '@/utils/money'
+import { isAdmin } from '@/utils/roles'
 import { plural } from '@/utils/text'
 
-const manageLinks = [
+const authStore = useAuthStore()
+const manageLinks = computed(() => [
   ...CATALOG_SECTIONS.map(s => ({ label: s.label, icon: s.icon, to: `/catalogo/${s.key}` })),
+  ...(isAdmin(authStore.user) ? [{ label: 'Usuarios', icon: 'fa-solid fa-users', to: '/usuarios' }] : []),
   { label: 'Configuración', icon: 'fa-solid fa-sliders', to: '/configuracion' },
-]
+])
 
 const agenda = ref(null)
 const pending = ref(null)

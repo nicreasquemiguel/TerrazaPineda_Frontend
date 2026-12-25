@@ -14,7 +14,9 @@ import VerifyEmail from '@/views/auth/VerifyEmail.vue'
 import ActivateAccount from '@/views/auth/ActivateAccount.vue'
 import ForgotPassword from '@/views/auth/ForgotPassword.vue'
 import ResetPassword from '@/views/auth/ResetPassword.vue'
+import VincularReserva from '@/views/auth/VincularReserva.vue'
 import { useAuthStore } from '@/stores/auth'
+import { isAdmin } from '@/utils/roles'
 
 const routes = [
   {
@@ -114,6 +116,12 @@ const routes = [
     meta: { title: 'Activar Cuenta' }
   },
   {
+    path: '/vincular/:token',
+    name: 'VincularReserva',
+    component: VincularReserva,
+    meta: { title: 'Tu Reserva' }
+  },
+  {
     path: '/auth/forgot-password',
     name: 'ForgotPassword',
     component: ForgotPassword,
@@ -166,6 +174,12 @@ const routes = [
     meta: { title: 'Nueva Reserva', requiresStaff: true }
   },
   {
+    path: '/usuarios',
+    name: 'Usuarios',
+    component: () => import('@/views/admin/Usuarios.vue'),
+    meta: { title: 'Usuarios', requiresStaff: true, requiresAdmin: true }
+  },
+  {
     path: '/luces',
     name: 'SmartHome',
     component: () => import('@/views/admin/SmartHome.vue'),
@@ -213,8 +227,15 @@ router.beforeEach(async (to) => {
     }
   }
 
-  if (to.path === '/mis-reservas' && isStaffUser(authStore.user)) {
-    return '/dashboard'
+  if (to.meta.requiresAdmin && !isAdmin(authStore.user)) {
+    await authStore.fetchUser() // the saved user can be from before the role changed
+    if (!isAdmin(authStore.user)) return '/dashboard'
+  }
+
+  // Staff have their own version of the clients' pages
+  if (isStaffUser(authStore.user)) {
+    if (to.path === '/mis-reservas') return '/dashboard'
+    if (to.path === '/reservar') return '/reservas/nueva'
   }
 })
 
