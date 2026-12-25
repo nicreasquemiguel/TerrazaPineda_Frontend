@@ -2,10 +2,7 @@
   <div>
   <div class="pt-2 pb-16 min-h-screen bg-gray-50">
     <!-- Loading state -->
-    <div v-if="loading" class="py-16 text-center" role="status">
-      <div class="inline-block w-8 h-8 rounded-full border-b-2 animate-spin border-primary-600"></div>
-      <p class="mt-2 text-gray-700">Cargando evento...</p>
-    </div>
+    <TpLoader v-if="loading" text="Cargando evento..." />
 
     <!-- Event content when loaded -->
     <div v-else-if="event" class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
@@ -528,11 +525,13 @@
           class="order-4"
         >
           <div class="p-5 bg-gradient-to-br from-accent-900 to-black rounded-2xl shadow-lg border border-accent-700/40">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-lg">🎉</span>
-              <h2 class="text-lg font-bold text-white">Invita a tu fiesta</h2>
+            <div class="flex gap-4 justify-between items-start mb-4">
+              <div>
+                <h2 class="mb-1 text-lg font-bold text-white">Invita a tu fiesta</h2>
+                <p class="text-sm text-accent-200">Crea una tarjeta con tu fecha y compártela.</p>
+              </div>
+              <TpMark class="h-12 text-white shrink-0" />
             </div>
-            <p class="mb-4 text-sm text-accent-200">Crea una tarjeta con tu fecha y compártela.</p>
 
             <!-- Card preview -->
             <div v-if="confirmCardUrl" class="mb-4">
@@ -829,6 +828,8 @@ import AmountField from '@/components/event/AmountField.vue'
 import BankDetails from '@/components/event/BankDetails.vue'
 import ClientDialog from '@/components/event/ClientDialog.vue'
 import DateDialog from '@/components/event/DateDialog.vue'
+import TpLoader from '@/components/TpLoader.vue'
+import TpMark from '@/components/TpMark.vue'
 import EventHeader from '@/components/event/EventHeader.vue'
 import EventSteps from '@/components/event/EventSteps.vue'
 import FeeLines from '@/components/event/FeeLines.vue'

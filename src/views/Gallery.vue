@@ -3,6 +3,7 @@
     <!-- Header -->
     <div class="bg-white shadow-sm">
       <div class="px-4 py-8 mx-auto max-w-7xl">
+        <TpMark class="mx-auto mb-4 h-16 text-black" />
         <h1 class="mb-4 text-4xl font-bold text-center text-gray-900">Galería de Fotos</h1>
         <p class="mx-auto max-w-2xl text-lg text-center text-gray-600">
           Descubre la belleza y el ambiente único de Terraza Pineda a través de nuestras fotos
@@ -100,6 +101,7 @@
 </template>
 
 <script setup>
+import TpMark from '@/components/TpMark.vue'
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { terrazaPhotos as fotos } from '@/assets/terraza/photos'
 

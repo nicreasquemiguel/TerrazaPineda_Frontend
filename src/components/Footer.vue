@@ -1,7 +1,8 @@
 <template>
   <footer class="py-12 w-full text-white border-t bg-black/90 border-white/10">
-    <div class="px-4 mx-auto mb-8 w-full max-w-7xl sm:px-8">
-      <img src="/tp-white.svg" alt="Terraza Pineda Logo" class="w-10 h-10" />
+    <div class="flex gap-4 items-center px-4 mx-auto mb-10 w-full max-w-7xl sm:gap-6 sm:px-8">
+      <TpMark class="h-20 sm:h-28 shrink-0" />
+      <p class="text-3xl font-extrabold tracking-tight leading-none sm:text-5xl">Terraza<br />Pineda</p>
     </div>
     <div class="grid grid-cols-1 gap-10 items-start px-4 mx-auto w-full max-w-7xl sm:px-8 md:grid-cols-3 lg:gap-20">
       <!-- Info & Compañía as two columns on mobile, stack on md+ -->
@@ -82,6 +83,7 @@
 </template>
 
 <script setup>
+import TpMark from '@/components/TpMark.vue'
 import { Icon } from '@iconify/vue'
 import { WHATSAPP_URL } from '@/utils/contact'
 </script> 

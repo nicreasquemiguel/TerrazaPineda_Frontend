@@ -60,7 +60,8 @@
           </ul>
           <p class="mt-6 max-w-xl text-gray-700">También puedes pedir servicios adicionales como DJ, fotografía y catering.</p>
         </div>
-        <div class="p-6 text-white rounded-2xl sm:p-8 bg-accent-600">
+        <div class="overflow-hidden relative isolate p-6 text-white rounded-2xl sm:p-8 bg-accent-600">
+          <TpMark class="absolute -right-12 top-5 h-80 -z-10 text-accent-700/50" />
           <template v-if="fromPrice">
             <p class="text-lg">Paquetes desde</p>
             <p class="mb-3 text-5xl font-extrabold tracking-tight">{{ formatMoney(fromPrice) }}</p>
@@ -138,6 +139,7 @@
 </template>
 
 <script setup>
+import TpMark from '@/components/TpMark.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '@/services/api'

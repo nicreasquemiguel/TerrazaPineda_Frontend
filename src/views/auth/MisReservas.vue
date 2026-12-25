@@ -8,10 +8,7 @@
 
       <PushOptIn prompt class="mb-6" />
 
-      <div v-if="isLoading" class="py-16 text-center" role="status">
-        <div class="inline-block w-8 h-8 rounded-full border-b-2 animate-spin border-primary-600"></div>
-        <p class="mt-2 text-gray-700">Cargando reservas...</p>
-      </div>
+      <TpLoader v-if="isLoading" text="Cargando reservas..." />
 
       <div v-else-if="!bookings" class="p-6 text-center bg-white rounded-2xl border border-gray-200">
         <p class="mb-4 text-gray-900">No pudimos cargar tus reservas. Revisa tu conexión.</p>
@@ -19,6 +16,7 @@
       </div>
 
       <div v-else-if="!bookings.length" class="p-8 text-center bg-white rounded-2xl border border-gray-200">
+        <TpMark class="mx-auto mb-5 h-16 text-gray-900" />
         <p class="text-xl font-bold text-gray-900">Todavía no tienes reservas</p>
         <p class="mt-1 mb-5 text-gray-700">Elige tu fecha y tu paquete. Te confirmamos lo antes posible.</p>
         <router-link to="/reservar" class="btn-primary">Reservar mi fecha</router-link>
@@ -51,6 +49,8 @@
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import PushOptIn from '@/components/PushOptIn.vue'
+import TpLoader from '@/components/TpLoader.vue'
+import TpMark from '@/components/TpMark.vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { daysUntil, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'

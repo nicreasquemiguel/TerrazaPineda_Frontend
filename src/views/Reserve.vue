@@ -41,7 +41,7 @@
 
           <!-- Header solo desktop -->
           <div class="flex gap-4 items-start mb-5">
-            <img src="/tp.svg" alt="Terraza Pineda Logo" class="flex-shrink-2 w-32 h-16 pt-8" />
+            <TpMark class="h-16 text-black shrink-0" />
             <div>
               <h1 class="mb-1 text-3xl font-extrabold text-brand">Solicitud</h1>
               <p class="max-w-xs text-sm text-gray-600">
@@ -376,6 +376,7 @@
 </template>
 
 <script setup>
+import TpMark from '@/components/TpMark.vue'
 import { ref, computed, onMounted, watch } from 'vue';
 import CalendarPicker from '@/ReservarForm/CalendarPicker.vue'
 import DescriptionInput from '@/ReservarForm/DescriptionInput.vue';
