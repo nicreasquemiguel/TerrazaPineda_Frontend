@@ -2,7 +2,8 @@
   <div class="flex flex-col min-h-screen bg-gray-50">
     <Navbar v-if="!isAdminPage" />
     <main class="flex-1" :class="isAdminPage ? '' : 'pt-16'">
-      <router-view />
+      <!-- Another event is another page: nothing of the previous one stays -->
+      <router-view :key="route.params.id" />
     </main>
     <Footer v-if="!isAdminPage" />
   </div>

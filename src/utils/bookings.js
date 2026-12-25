@@ -1,3 +1,6 @@
+import { parseDay, toDateString } from '@/utils/dates'
+import { formatMoney } from '@/utils/money'
+
 const STATUSES = {
   solicitud:           { label: 'Solicitud',             badge: 'bg-gray-200 text-gray-800' },
   aceptacion:          { label: 'Aceptado',              badge: 'bg-blue-100 text-blue-800' },
@@ -14,17 +17,42 @@ export const BOOKING_STATUSES = Object.keys(STATUSES)
 export const statusLabel = (status) => STATUSES[status]?.label || status
 export const statusBadge = (status) => STATUSES[status]?.badge || 'bg-gray-100 text-gray-800'
 
-// Events imported from Google Calendar carry their name in the description
+// Events imported from Google Calendar belong to staff: the client's name and phone are in the description
+export const isImported = (b) => !!b.description?.startsWith('[GCal]\n')
+
 export function bookingLabel(b) {
-  if (b.description?.startsWith('[GCal]\n')) {
+  if (isImported(b)) {
     return b.description.split('\n')[1]?.trim() || 'Sin nombre'
   }
   const name = `${b.user?.first_name || ''} ${b.user?.last_name || ''}`.trim()
   return name || b.description?.slice(0, 30) || 'Sin nombre'
 }
 
-// A request isn't a sale yet, and nothing is owed on an event that is wrapped up
+export const isClosed = (b) => ['cancelado', 'rechazado'].includes(b.status)
+
+// A request isn't a sale yet, and nothing is owed on an event that is wrapped up or called off
 export function amountDue(b) {
-  if (['solicitud', 'finalizado'].includes(b.status)) return 0
+  if (['solicitud', 'finalizado'].includes(b.status) || isClosed(b)) return 0
   return Math.max(0, b.total_price - b.advance_paid)
+}
+
+// Whole days from today to the event: 0 is today, 1 is tomorrow
+export const daysUntil = (b) =>
+  Math.round((parseDay(b.start_datetime.slice(0, 10)) - parseDay(toDateString(new Date()))) / 86400000)
+
+// "sábado 2 de enero", with the year if asked
+export function eventDay(b, year) {
+  return parseDay(b.start_datetime.slice(0, 10))
+    .toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year }).replace(',', '')
+}
+
+// What the client has to do, or wait for
+export function nextStep(b) {
+  const due = amountDue(b)
+  if (b.status === 'solicitud') return 'La estamos revisando. Te avisamos en cuanto la confirmemos.'
+  if (b.status === 'aceptacion') return 'Falta tu anticipo para apartar la fecha.'
+  if (b.status === 'finalizado') return '¡Gracias por celebrar con nosotros!'
+  if (b.status === 'cancelado') return 'Este evento está cancelado.'
+  if (b.status === 'rechazado') return 'No pudimos aceptar esta solicitud.'
+  return due ? `Te falta pagar ${formatMoney(due)}.` : 'Ya está todo pagado.'
 }

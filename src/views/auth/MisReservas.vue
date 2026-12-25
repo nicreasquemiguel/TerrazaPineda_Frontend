@@ -1,295 +1,76 @@
 <template>
-  <div class="py-10 min-h-screen bg-gray-50">
-    <div class="px-4 mx-auto max-w-5xl sm:px-6 lg:px-8">
-      <!-- Breadcrumb for Staff -->
-      <nav v-if="isStaffView" class="mb-4 text-xs text-gray-500">
-        <router-link to="/dashboard" class="hover:underline">Dashboard</router-link>
-        <span class="mx-2">/</span>
-        <span class="font-semibold text-gray-700">Reservas</span>
-      </nav>
-      
-      <h1 class="mb-6 text-3xl font-bold text-gray-900">
-        {{ isStaffView ? 'Reservas' : 'Mis Reservas' }}
-      </h1>
-      
+  <div class="py-8 min-h-screen bg-gray-50 sm:py-10">
+    <div class="px-4 mx-auto max-w-3xl sm:px-6">
+      <div class="flex gap-4 justify-between items-center mb-6">
+        <h1 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Mis reservas</h1>
+        <router-link v-if="groups.length" to="/reservar" class="btn-secondary">Reservar</router-link>
+      </div>
+
       <PushOptIn prompt class="mb-6" />
 
-      <!-- Staff Info Banner -->
-      <div v-if="isStaffView" class="p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
-        <div class="flex items-center">
-          <i class="mr-2 text-blue-600 fa-solid fa-user-shield"></i>
-          <span class="text-sm text-blue-800">
-            <strong>Modo Staff:</strong> Puedes ver todas las reservas del sistema
-          </span>
-        </div>
+      <div v-if="isLoading" class="py-16 text-center" role="status">
+        <div class="inline-block w-8 h-8 rounded-full border-b-2 animate-spin border-primary-600"></div>
+        <p class="mt-2 text-gray-700">Cargando reservas...</p>
       </div>
-      
-      <!-- Filter Bar -->
-      <div class="flex overflow-x-auto gap-2 pb-2 mb-6">
-        <button
-          v-for="status in statusFilters"
-          :key="status.value"
-          @click="selectedStatus = status.value"
-          class="flex relative flex-shrink-0 items-center px-5 py-1 text-xs font-semibold whitespace-nowrap rounded-full border transition-all duration-150 focus:outline-none"
-          :class="[
-            selectedStatus === status.value
-              ? 'text-white bg-primary-600 border-primary-600'
-              : 'text-gray-600 bg-gray-100 border border-gray-200',
-            selectedStatus !== status.value && 'hover:bg-primary-50'
-          ]"
-        >
-          <span class="whitespace-nowrap">{{ status.label }}</span>
-          <span v-if="getStatusCount(status.value) > 0" :class="selectedStatus === status.value ? 'bg-primary-50 text-primary-600 border border-primary-200' : 'bg-gray-50 text-gray-600 border border-gray-200'" class="inline-block px-1.5 py-0.5 ml-2 text-xs font-semibold align-middle whitespace-nowrap rounded-full">{{ getStatusCount(status.value) }}</span>
-        </button>
+
+      <div v-else-if="!bookings" class="p-6 text-center bg-white rounded-2xl border border-gray-200">
+        <p class="mb-4 text-gray-900">No pudimos cargar tus reservas. Revisa tu conexión.</p>
+        <button type="button" class="btn-primary" @click="refetch()">Intentar de nuevo</button>
       </div>
-      
-      <div class="p-6 bg-white rounded-lg shadow-lg">
-        <div v-if="loading" class="py-8 text-center">
-          <div class="inline-block w-8 h-8 rounded-full border-b-2 border-cyan-500 animate-spin"></div>
-          <p class="mt-2 text-gray-600">Cargando reservas...</p>
-        </div>
-        
-        <div v-else-if="reservations.length === 0" class="py-8 text-center">
-          <div class="flex justify-center items-center mx-auto mb-4 w-16 h-16 bg-gray-100 rounded-full">
-            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </div>
-          <h3 class="mb-2 text-lg font-semibold text-gray-900">
-            {{ isStaffView ? 'No hay reservas' : 'No tienes reservas' }}
-          </h3>
-          <p class="mb-4 text-gray-600">
-            {{ isStaffView ? 'No hay reservas en el sistema.' : 'Aún no has realizado ninguna reserva.' }}
-          </p>
-          <router-link 
-            v-if="!isStaffView"
-            to="/reservar" 
-            class="inline-block px-4 py-2 font-bold text-white bg-primary-600 rounded-xl transition-colors duration-200 hover:bg-primary-700"
-          >
-            Hacer mi primera reserva
-          </router-link>
-        </div>
-        
-        <div v-else class="flex flex-col gap-6">
-          <!-- Removed featured reservation card -->
-          <div
-            v-for="reservation in reservations"
-            :key="reservation.id"
-            class="relative group"
-          >
-            <div class="flex relative z-10 flex-col p-4 bg-white rounded-2xl border border-gray-200 shadow-lg transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl sm:p-5">
-              <!-- Staff: Show user info -->
-              <div v-if="isStaff && reservation.user_name" class="p-2 mb-3 bg-gray-50 rounded-lg">
-                <div class="text-sm text-gray-600">
-                  <i class="mr-1 fa-solid fa-user"></i>
-                  <strong>Cliente:</strong> {{ reservation.user_name }}
-                </div>
-                <div v-if="reservation.user_email" class="text-sm text-gray-600">
-                  <i class="mr-1 fa-solid fa-envelope"></i>
-                  {{ reservation.user_email }}
-                </div>
-              </div>
 
-              <!-- Header: date + status badge -->
-              <div class="flex justify-between items-start mb-3 gap-2">
-                <span class="text-base font-bold leading-tight text-primary-700 sm:text-lg">{{ formatDate(reservation.start_datetime) }}</span>
-                <span :class="getStatusClasses(reservation.status)" class="px-2 py-1 text-xs font-bold rounded shrink-0">
-                  {{ reservation.status }}
-                </span>
-              </div>
-
-              <!-- Info grid: 2 cols mobile, 4 cols desktop -->
-              <div class="grid grid-cols-2 gap-x-4 gap-y-3 mb-4 sm:grid-cols-4">
-                <div>
-                  <span class="block text-xs text-gray-500">Hora inicio</span>
-                  <span class="font-semibold text-gray-800">{{ formatTime(reservation.start_datetime) }}</span>
-                </div>
-                <div>
-                  <span class="block text-xs text-gray-500">Hora fin</span>
-                  <span class="font-semibold text-gray-800">{{ formatTime(reservation.end_datetime) }}</span>
-                </div>
-                <div>
-                  <span class="block text-xs text-gray-500">Paquete</span>
-                  <span class="font-semibold text-primary-700">{{ reservation.package }}</span>
-                </div>
-                <div>
-                  <span class="block text-xs text-gray-500">Total</span>
-                  <span class="font-semibold text-green-700">{{ formatMoney(reservation.total) }}</span>
-                </div>
-                <div>
-                  <span class="block text-xs text-gray-500">Anticipo</span>
-                  <span class="font-semibold text-emerald-700">{{ formatMoney(reservation.advancedPayment) }}</span>
-                </div>
-              </div>
-
-              <!-- Button: full width on mobile -->
-              <router-link
-                :to="`/detalle-reserva/${reservation.id}`"
-                class="w-full text-sm btn-primary sm:w-auto sm:self-end"
-              >
-                Ver detalles
-              </router-link>
-            </div>
-          </div>
-          <div class="flex justify-between mt-6">
-            <button @click="handlePrev" :disabled="!prevPage" class="px-4 py-2 font-semibold text-gray-700 bg-gray-200 rounded disabled:opacity-50">Anterior</button>
-            <span class="text-gray-600">Total: {{ count }}</span>
-            <button @click="handleNext" :disabled="!nextPage" class="px-4 py-2 font-semibold text-gray-700 bg-gray-200 rounded disabled:opacity-50">Siguiente</button>
-          </div>
-        </div>
+      <div v-else-if="!bookings.length" class="p-8 text-center bg-white rounded-2xl border border-gray-200">
+        <p class="text-xl font-bold text-gray-900">Todavía no tienes reservas</p>
+        <p class="mt-1 mb-5 text-gray-700">Elige tu fecha y tu paquete. Te confirmamos lo antes posible.</p>
+        <router-link to="/reservar" class="btn-primary">Reservar mi fecha</router-link>
       </div>
+
+      <section v-for="group in groups" :key="group.title" class="mb-8">
+        <h2 class="mb-3 text-lg font-bold text-gray-900">{{ group.title }}</h2>
+        <ul class="space-y-3">
+          <li v-for="b in group.bookings" :key="b.id">
+            <router-link
+              :to="`/detalle-reserva/${b.id}`"
+              class="flex gap-4 items-center p-5 bg-white rounded-2xl border border-gray-200 transition-colors hover:border-primary-600"
+            >
+              <div class="flex-1 min-w-0">
+                <span :class="statusBadge(b.status)" class="inline-block px-3 py-1 mb-2 text-sm font-bold rounded-full">{{ statusLabel(b.status) }}</span>
+                <h3 class="font-bold leading-snug text-gray-900 first-letter:uppercase" :class="group.ahead ? 'text-xl' : 'text-lg'">{{ eventDay(b, 'numeric') }}</h3>
+                <p class="text-gray-700">{{ b.package_name }}, {{ formatMoney(b.total_price) }}</p>
+                <p v-if="group.ahead" class="mt-2 font-semibold text-gray-900">{{ nextStep(b) }}</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-primary-600" aria-hidden="true"></i>
+            </router-link>
+          </li>
+        </ul>
+      </section>
     </div>
-
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { useRoute } from 'vue-router'
+import { computed } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import PushOptIn from '@/components/PushOptIn.vue'
-
 import api from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
+import { daysUntil, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
 import { formatMoney } from '@/utils/money'
 
 const authStore = useAuthStore()
-const route = useRoute()
 
-const loading = ref(true)
-const reservations = ref([])
-const nextPage = ref(null)
-const prevPage = ref(null)
-const count = ref(0)
-
-const STATUS_CHOICES = [
-  { value: '', label: 'Todos' },
-  { value: 'solicitud', label: 'Solicitud de Reserva' },
-  { value: 'aceptacion', label: 'Aceptación de Reserva' },
-  { value: 'apartado', label: 'Apartado inicial' },
-  { value: 'liquidado', label: 'Monto liquidado' },
-  { value: 'liquidado_entregado', label: 'Monto liquidado y lugar entregado' },
-  { value: 'entregado', label: 'Entregado' },
-  { value: 'finalizado', label: 'Reserva finalizada' },
-  { value: 'cancelado', label: 'Cancelado' },
-  { value: 'rechazado', label: 'Rechazado' },
-]
-
-const statusFilters = STATUS_CHOICES
-const selectedStatus = ref('')
-const statusCounts = ref({})
-
-const fetchReservations = async (url = null) => {
-  loading.value = true
-  try {
-    let endpoint = url || '/api/bookings/bookings/'
-    // Add status filter if selected
-    const status = selectedStatus.value
-    if (!url && status) {
-      endpoint += `?status=${encodeURIComponent(status)}`
-    }
-    const res = await api.get(endpoint)
-    console.log('API bookings response:', res.data)
-    const data = res.data
-    count.value = data.count
-    nextPage.value = data.next
-    prevPage.value = data.previous
-    reservations.value = (data.results || []).map(r => ({
-      id: r.id,
-      start_datetime: r.start_datetime || '',
-      end_datetime: r.end_datetime || '',
-      package: r.package_name || '',
-      status: r.status_display || '',
-      total: r.total_price || '',
-      advancedPayment: r.advance_paid || '',
-      user_name: r.user_name || '', // Added for staff mode
-      user_email: r.user_email || '' // Added for staff mode
-    }))
-  } catch (e) {
-    console.error('Error fetching bookings:', e)
-    reservations.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-const fetchStatusCounts = async () => {
-  try {
-    const res = await api.get('/api/bookings/status-counts/')
-    statusCounts.value = res.data || {}
-  } catch (e) {
-    statusCounts.value = {}
-  }
-}
-
-onMounted(() => {
-  fetchReservations()
-  fetchStatusCounts()
+// They come sorted by date
+const { data: bookings, isLoading, refetch } = useQuery({
+  queryKey: ['my-bookings', computed(() => authStore.user?.id)],
+  queryFn: async () => (await api.get('/api/bookings/bookings/?page_size=500')).data.results,
 })
 
-watch(selectedStatus, () => {
-  fetchReservations()
+const isAhead = (b) => daysUntil(b) >= 0 && !isClosed(b) && b.status !== 'finalizado'
+
+const groups = computed(() => {
+  const all = bookings.value || []
+  return [
+    { title: 'Próximos', ahead: true, bookings: all.filter(isAhead) },
+    { title: 'Anteriores y cancelados', bookings: all.filter(b => !isAhead(b)).reverse() },
+  ].filter(g => g.bookings.length)
 })
-
-const handleNext = () => {
-  if (nextPage.value) fetchReservations(nextPage.value)
-}
-const handlePrev = () => {
-  if (prevPage.value) fetchReservations(prevPage.value)
-}
-
-const formatDate = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  if (isNaN(date)) return '';
-  return date.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-}
-const formatTime = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  if (isNaN(date)) return '';
-  return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-const getDayOfWeek = (dateString) => {
-  return new Date(dateString).toLocaleDateString('es-ES', { weekday: 'long' })
-}
-
-const getStatusClasses = (status) => {
-  // Normalize to lowercase and remove accents for matching
-  const normalized = (status || '').toLowerCase().normalize('NFD').replace(/[  -]/g, '');
-  if (normalized.includes('solicitud')) return 'bg-blue-100 text-blue-700';
-  if (normalized.includes('aceptacion')) return 'bg-cyan-200 text-cyan-700';
-  if (normalized.includes('apartado')) return 'bg-yellow-100 text-yellow-700';
-  if (normalized.includes('liquidado y lugar entregado') || normalized.includes('liquidado_entregado')) return 'bg-emerald-100 text-emerald-700';
-  if (normalized.includes('liquidado')) return 'bg-green-100 text-green-700';
-  if (normalized.includes('entregado')) return 'bg-teal-100 text-teal-700';
-  if (normalized.includes('finalizada') || normalized.includes('finalizado')) return 'bg-gray-200 text-gray-700';
-  if (normalized.includes('cancelado')) return 'bg-red-100 text-red-700';
-  if (normalized.includes('rechazado')) return 'bg-pink-100 text-pink-700';
-  return 'bg-gray-100 text-gray-700';
-}
-
-// Determine if the user is a staff member
-const isStaff = computed(() => {
-  return authStore.user?.is_staff
-})
-
-const isStaffView = computed(() => {
-  return authStore.user?.is_staff
-})
-
-// Filtered reservations
-const filteredReservations = computed(() => {
-  if (!selectedStatus.value) return reservations.value
-  return reservations.value.filter(r => r.statusKey === selectedStatus.value)
-})
-
-// In the filter bar, update the count for 'Todos' to be the sum of all status counts
-const getStatusCount = (statusValue) => {
-  if (statusValue === '') {
-    // Sum all status counts for 'Todos'
-    return Object.values(statusCounts.value).reduce((a, b) => a + b, 0)
-  }
-  return statusCounts.value[statusValue] || 0
-}
-</script> 
+</script>
