@@ -9,6 +9,7 @@
         <i class="text-lg fa-solid fa-lightbulb" :class="deviceState[device.id]?.isOn ? 'text-yellow-400' : 'text-gray-300'"></i>
         <div class="min-w-0">
           <div class="text-sm font-semibold text-gray-800 truncate">{{ device.name }}</div>
+          <div v-if="device.staff_only" class="text-xs text-gray-600">Solo personal</div>
           <div v-if="deviceState[device.id]?.error" class="text-xs text-red-500">No se pudo conectar con las luces</div>
         </div>
       </div>
