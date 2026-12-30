@@ -118,7 +118,7 @@ const title = computed(() => {
   if (props.item) return `Editar ${props.section.singular}`
   return `${props.section.feminine ? 'Nueva' : 'Nuevo'} ${props.section.singular}`
 })
-const visibleFields = computed(() => props.section.fields.filter(f => !f.when || f.when(form.value)))
+const visibleFields = computed(() => props.section.fields.filter(f => !f.when || f.when(form.value, props.item)))
 
 // Keeps an icon chosen somewhere else (the Django admin, for example) as one more option
 const iconOptions = (field) => [...new Set(['', ...field.options, initial[field.key]])]

@@ -6,6 +6,12 @@
       <router-link v-if="expense && !booking" :to="`/detalle-reserva/${expense.booking}`" class="font-semibold underline text-primary-700 hover:text-primary-900">{{ event }}</router-link>
       <strong v-else>{{ event }}</strong>
     </p>
+    <div v-else-if="venues.length > 1">
+      <label for="expense-venue" class="block mb-1.5 font-semibold text-gray-900">Lugar</label>
+      <select id="expense-venue" v-model="form.venue" required :class="FIELD" class="px-3 bg-white">
+        <option v-for="v in venues" :key="v.id" :value="v.id">{{ v.name }}</option>
+      </select>
+    </div>
     <div>
       <label for="expense-amount" class="block mb-1.5 font-semibold text-gray-900">Monto</label>
       <div class="relative">
@@ -67,17 +73,20 @@ const FIELD = 'w-full rounded-lg border border-gray-400 min-h-[44px] focus:ring-
 const props = defineProps({
   expense: { type: Object, default: null }, // null when adding
   booking: { type: Object, default: null }, // the event it is for, when it is opened from there
+  venues: { type: Array, default: () => [] },
+  venue: { type: Number, default: undefined }, // the place on screen. An event already has its own
 })
 const emit = defineEmits(['close', 'saved', 'deleted'])
 
 const today = toDateString(new Date())
 const form = ref({
   amount: props.expense ? Number(props.expense.amount) : '',
-  category: props.expense?.category ?? '',
+  category: props.expense?.category ?? (props.venues.find(v => v.id === props.venue)?.coming_soon ? 'construction' : ''),
   description: props.expense?.description ?? '',
   date: props.expense?.date ?? today,
   method: props.expense?.method ?? 'cash',
   repeats: props.expense?.repeats ?? false,
+  venue: props.expense?.venue ?? props.venue,
 })
 const repeatsHelp = computed(() => {
   if (!form.value.repeats || !form.value.date) return 'Para internet, renta, sueldos…'

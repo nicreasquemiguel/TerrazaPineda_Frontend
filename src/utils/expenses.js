@@ -10,8 +10,11 @@ export const EXPENSE_CATEGORIES = {
   advertising: 'Publicidad',
   taxes: 'Impuestos y trámites',
   refund: 'Devolución a cliente',
+  construction: 'Construcción',
   other: 'Otro',
 }
+export const MAIN_VENUE = 1 // the place clients can book today
+
 export const EXPENSE_METHODS = { cash: 'Efectivo', transfer: 'Transferencia', card: 'Tarjeta' }
 
 export const expenseName = (expense) => expense.description || EXPENSE_CATEGORIES[expense.category]

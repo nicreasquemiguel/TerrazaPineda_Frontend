@@ -138,6 +138,7 @@ import StatTile from '@/components/admin/StatTile.vue'
 import { useAuthStore } from '@/stores/auth'
 import { BOOKING_STATUSES, statusBadge, statusLabel } from '@/utils/bookings'
 import { parseDay } from '@/utils/dates'
+import { MAIN_VENUE } from '@/utils/expenses'
 import { formatMoney } from '@/utils/money'
 import { isAdmin } from '@/utils/roles'
 import { plural } from '@/utils/text'
@@ -163,7 +164,7 @@ async function fetchReport() {
   try {
     const [money, spending] = await Promise.all([
       api.get('/api/dashboard/dashboard/money/', { params }),
-      isAdmin(authStore.user) && api.get('/api/dashboard/expenses/summary/', { params }).catch(() => null), // the page works without it
+      isAdmin(authStore.user) && api.get('/api/dashboard/expenses/summary/', { params: { ...params, venue: MAIN_VENUE } }).catch(() => null), // the page works without it
     ])
     if (request !== lastRequest) return
     report.value = money.data

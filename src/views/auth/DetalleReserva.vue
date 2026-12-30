@@ -1114,8 +1114,8 @@ const saveTimeEdit = async () => {
       start_datetime: `${datePart}T${editStartTime.value}:00`,
       end_datetime: `${endDatePart}T${editEndTime.value}:00`,
     })
-    editingTimes.value = false
     await reload()
+    editingTimes.value = false
   } catch (e) {
     toast.error(e.response?.status === 400 ? 'Ese horario no está disponible.' : 'No se pudo guardar el horario. Intenta de nuevo.')
   } finally {
@@ -1392,8 +1392,8 @@ async function saveDescription() {
   try {
     const wasGCal = event.value.description?.startsWith('[GCal]\n')
     await update({ description: wasGCal ? `[GCal]\n${editDescriptionValue.value}` : editDescriptionValue.value })
-    editingDescription.value = false
     await reload()
+    editingDescription.value = false
   } catch (e) {
     toast.error('No se pudo guardar la descripción. Intenta de nuevo.')
   } finally {

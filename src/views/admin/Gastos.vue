@@ -11,13 +11,29 @@
     </div>
 
     <template v-else>
+      <div v-if="venues.length > 1" class="flex flex-wrap gap-2" role="group" aria-label="Lugar">
+        <button
+          v-for="v in venues"
+          :key="v.id"
+          type="button"
+          class="px-4 text-sm font-semibold rounded-full border min-h-[44px]"
+          :class="venue === v.id ? 'text-white bg-primary-600 border-primary-600' : 'text-gray-700 bg-white border-gray-300 hover:border-primary-600'"
+          :aria-pressed="venue === v.id"
+          @click="venue = v.id"
+        >{{ v.name }}</button>
+      </div>
       <div class="flex flex-wrap gap-3 justify-between items-center">
         <p class="text-gray-700" aria-live="polite">Del {{ longDay(summary.start) }} al {{ longDay(summary.end) }}</p>
         <PeriodPicker v-model="period" />
       </div>
 
       <div class="space-y-6" :class="loading ? 'opacity-50' : ''">
-        <section class="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Resumen">
+        <!-- A place that isn't open yet only has costs -->
+        <section v-if="building" class="grid gap-3 sm:grid-cols-2" aria-label="Resumen">
+          <StatTile label="Gastos" :value="formatMoney(summary.spent)">{{ formatMoney(summary.spent_previous) }} en el periodo anterior</StatTile>
+          <StatTile label="Total invertido" :value="formatMoney(summary.spent_all_time)">Todo lo gastado hasta hoy en este lugar</StatTile>
+        </section>
+        <section v-else class="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Resumen">
           <StatTile label="Cobrado" :value="formatMoney(summary.collected)" to="/metricas">Pagos recibidos</StatTile>
           <StatTile label="Gastos" :value="formatMoney(summary.spent)">{{ formatMoney(summary.spent_previous) }} en el periodo anterior</StatTile>
           <StatTile label="Te queda" :value="formatMoney(summary.profit)" class="col-span-2 lg:col-span-1">
@@ -55,15 +71,15 @@
             <section class="p-4 bg-white rounded-xl border border-gray-200 sm:p-5">
               <h2 class="text-lg font-bold text-gray-900">Mes por mes</h2>
               <p class="mb-3 text-sm text-gray-600">Los últimos 12 meses</p>
-              <p v-if="!months.length" class="py-4 text-gray-600">Todavía no hay pagos ni gastos.</p>
+              <p v-if="!months.length" class="py-4 text-gray-600">{{ building ? 'Todavía no hay gastos.' : 'Todavía no hay pagos ni gastos.' }}</p>
               <table v-else class="w-full text-sm">
-                <thead><tr class="text-gray-600"><th scope="col" class="py-1 font-medium text-left">Mes</th><th scope="col" class="py-1 font-medium text-right">Cobrado</th><th scope="col" class="py-1 font-medium text-right">Gastos</th><th scope="col" class="py-1 font-medium text-right">Te queda</th></tr></thead>
+                <thead><tr class="text-gray-600"><th scope="col" class="py-1 font-medium text-left">Mes</th><th v-if="!building" scope="col" class="py-1 font-medium text-right">Cobrado</th><th scope="col" class="py-1 font-medium text-right">Gastos</th><th v-if="!building" scope="col" class="py-1 font-medium text-right">Te queda</th></tr></thead>
                 <tbody>
                   <tr v-for="m in months" :key="m.month" class="border-t border-gray-200 tabular-nums">
                     <th scope="row" class="py-2 font-normal text-left text-gray-900 first-letter:uppercase">{{ shortMonth(m.month) }}</th>
-                    <td class="py-2 text-right text-gray-900">{{ formatMoney(m.collected) }}</td>
+                    <td v-if="!building" class="py-2 text-right text-gray-900">{{ formatMoney(m.collected) }}</td>
                     <td class="py-2 text-right text-gray-900">{{ formatMoney(m.spent) }}</td>
-                    <td class="py-2 font-semibold text-right" :class="m.collected < m.spent ? 'text-red-700' : 'text-gray-900'">{{ formatMoney(m.collected - m.spent) }}</td>
+                    <td v-if="!building" class="py-2 font-semibold text-right" :class="m.collected < m.spent ? 'text-red-700' : 'text-gray-900'">{{ formatMoney(m.collected - m.spent) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -73,7 +89,7 @@
       </div>
     </template>
 
-    <ExpenseForm v-if="form" :expense="form.id ? form : null" @close="form = null" @saved="onSaved" @deleted="onDeleted" />
+    <ExpenseForm v-if="form" :expense="form.id ? form : null" :venues="venues" :venue="venue" @close="form = null" @saved="onSaved" @deleted="onDeleted" />
   </AdminPage>
 </template>
 
@@ -88,7 +104,7 @@ import PeriodPicker from '@/components/admin/PeriodPicker.vue'
 import RankedBars from '@/components/admin/RankedBars.vue'
 import StatTile from '@/components/admin/StatTile.vue'
 import { parseDay } from '@/utils/dates'
-import { EXPENSE_CATEGORIES } from '@/utils/expenses'
+import { EXPENSE_CATEGORIES, MAIN_VENUE } from '@/utils/expenses'
 import { formatMoney } from '@/utils/money'
 import { plural } from '@/utils/text'
 
@@ -96,6 +112,8 @@ const toast = useToast()
 const summary = ref(null)
 const expenses = ref([])
 const count = ref(0)
+const venue = ref(MAIN_VENUE)
+const building = ref(false) // the place on screen isn't open yet
 const period = ref('month')
 const category = ref('')
 const loading = ref(false)
@@ -108,13 +126,14 @@ async function load(offset = 0) {
   loading.value = true
   error.value = ''
   try {
-    const params = { period: period.value, category: category.value || undefined, offset }
+    const where = { period: period.value, venue: venue.value }
     const [totals, list] = await Promise.all([
-      api.get('/api/dashboard/expenses/summary/', { params: { period: period.value } }),
-      api.get('/api/dashboard/expenses/', { params }),
+      api.get('/api/dashboard/expenses/summary/', { params: where }),
+      api.get('/api/dashboard/expenses/', { params: { ...where, category: category.value || undefined, offset } }),
     ])
     if (request !== latest) return // an older answer that arrived late
     summary.value = totals.data
+    building.value = !!venues.value.find(v => v.id === where.venue)?.coming_soon
     expenses.value = offset ? [...expenses.value, ...list.data.results] : list.data.results
     count.value = list.data.count
   } catch (err) {
@@ -127,11 +146,13 @@ async function load(offset = 0) {
   }
 }
 load()
-watch([period, category], () => load())
+watch([venue, period, category], () => load())
 
-function onSaved({ date, repeats }) {
+function onSaved({ date, repeats, venue: savedIn }) {
   form.value = null
-  if (summary.value && !repeats && (date < summary.value.start || date > summary.value.end)) toast.success('Gasto guardado. Es de otras fechas, por eso no aparece en esta lista.')
+  const elsewhere = savedIn !== venue.value && venues.value.find(v => v.id === savedIn)
+  if (elsewhere) toast.success(`Gasto guardado en ${elsewhere.name}.`)
+  else if (summary.value && !repeats && (date < summary.value.start || date > summary.value.end)) toast.success('Gasto guardado. Es de otras fechas, por eso no aparece en esta lista.')
   else toast.success('Gasto guardado.')
   load()
 }
@@ -142,6 +163,7 @@ function onDeleted() {
   load()
 }
 
+const venues = computed(() => summary.value?.venues || []) // the server may not have places yet
 const longDay = (day) => parseDay(day).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
 const shortMonth = (month) => parseDay(`${month}-01`).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' })
 const categoryRows = computed(() => summary.value.by_category.map(c => ({

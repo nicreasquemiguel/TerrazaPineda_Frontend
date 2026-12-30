@@ -66,7 +66,7 @@ async function fetchVenues() {
   venuesLoading.value = true
   try {
     const res = await getVenues()
-    venues.value = Array.isArray(res.data) ? res.data : (res.data.results || [])
+    venues.value = (res.data.results || res.data).filter(v => !v.coming_soon) // the ones being built have no lights yet
     if (venues.value.length && !selectedVenueId.value) {
       selectedVenueId.value = venues.value[0].id
     }

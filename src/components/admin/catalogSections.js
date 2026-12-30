@@ -65,12 +65,17 @@ export const CATALOG_SECTIONS = [
     intro: 'Por ahora todas las reservas nuevas se hacen en el lugar principal. La dirección y el mapa de Inicio no se cambian desde aquí.',
     name: i => i.name,
     summary: i => i.address,
-    badge: i => (i.id === 1 ? 'Principal' : ''),
+    badge: i => (i.id === 1 ? 'Principal' : i.coming_soon ? 'Próximamente' : ''),
     locked: i => i.id === 1,
     active: 'active',
     fields: [
       { key: 'name', label: 'Nombre', type: 'text', required: true, maxlength: 255 },
       { key: 'address', label: 'Dirección', type: 'text', maxlength: 255 },
+      {
+        key: 'coming_soon', label: 'Anunciar en Inicio que abre pronto', type: 'choice', default: false,
+        options: [{ value: false, label: 'No' }, { value: true, label: 'Sí' }],
+        when: (form, item) => item?.id !== 1,
+      },
     ],
   },
   {

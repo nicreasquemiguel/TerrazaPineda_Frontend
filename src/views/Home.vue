@@ -78,6 +78,8 @@
       </div>
     </section>
 
+    <ComingSoon />
+
     <!-- How it works -->
     <section class="py-14 sm:py-20">
       <div class="px-4 mx-auto max-w-7xl sm:px-8">
@@ -143,6 +145,7 @@ import TpMark from '@/components/TpMark.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '@/services/api'
+import ComingSoon from '@/components/ComingSoon.vue'
 import HeroBackground from '@/components/HeroBackground.vue'
 import NextEvent from '@/components/NextEvent.vue'
 import { terrazaPhotos } from '@/assets/terraza/photos'
