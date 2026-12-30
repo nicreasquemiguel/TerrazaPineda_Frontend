@@ -519,6 +519,8 @@
             <ClientLink v-if="event.needs_account && !isClosed(event)" :booking="event" />
           </section>
 
+          <EventExpenses v-if="isAdmin(authStore.user)" :booking="event" class="order-2" />
+
         <!-- Share Confirmation Card -->
         <div
           v-if="!isStaff && ['apartado','liquidado','liquidado_entregado','entregado','finalizado'].includes(event.status)"
@@ -830,6 +832,7 @@ import ClientDialog from '@/components/event/ClientDialog.vue'
 import DateDialog from '@/components/event/DateDialog.vue'
 import TpLoader from '@/components/TpLoader.vue'
 import TpMark from '@/components/TpMark.vue'
+import EventExpenses from '@/components/event/EventExpenses.vue'
 import EventHeader from '@/components/event/EventHeader.vue'
 import EventSteps from '@/components/event/EventSteps.vue'
 import FeeLines from '@/components/event/FeeLines.vue'

@@ -269,6 +269,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
 const adminItems = computed(() => [
   { label: 'Dashboard',     path: '/dashboard',     icon: 'fa-solid fa-tachometer-alt' },
   { label: 'Métricas',      path: '/metricas',      icon: 'fa-solid fa-chart-line' },
+  ...(isAdmin(authStore.user) ? [{ label: 'Gastos', path: '/gastos', icon: 'fa-solid fa-receipt' }] : []),
   { label: 'Reservas',      path: '/reservas',      icon: 'fa-solid fa-calendar-alt' },
   { label: 'Catálogo',      path: '/catalogo',      icon: 'fa-solid fa-tags' },
   ...(isAdmin(authStore.user) ? [{ label: 'Usuarios', path: '/usuarios', icon: 'fa-solid fa-users' }] : []),

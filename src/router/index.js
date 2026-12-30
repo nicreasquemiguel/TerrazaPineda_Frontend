@@ -146,6 +146,12 @@ const routes = [
     meta: { title: 'Métricas', requiresStaff: true }
   },
   {
+    path: '/gastos',
+    name: 'Gastos',
+    component: () => import('@/views/admin/Gastos.vue'),
+    meta: { title: 'Gastos', requiresStaff: true, requiresAdmin: true }
+  },
+  {
     path: '/catalogo/:seccion(paquetes|extras|lugares|reglamento|cupones)',
     name: 'Catalogo',
     component: () => import('@/views/admin/Catalogo.vue'),

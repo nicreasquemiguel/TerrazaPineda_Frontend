@@ -66,7 +66,10 @@ import { plural } from '@/utils/text'
 const authStore = useAuthStore()
 const manageLinks = computed(() => [
   ...CATALOG_SECTIONS.map(s => ({ label: s.label, icon: s.icon, to: `/catalogo/${s.key}` })),
-  ...(isAdmin(authStore.user) ? [{ label: 'Usuarios', icon: 'fa-solid fa-users', to: '/usuarios' }] : []),
+  ...(isAdmin(authStore.user) ? [
+    { label: 'Gastos', icon: 'fa-solid fa-receipt', to: '/gastos' },
+    { label: 'Usuarios', icon: 'fa-solid fa-users', to: '/usuarios' },
+  ] : []),
   { label: 'Configuración', icon: 'fa-solid fa-sliders', to: '/configuracion' },
 ])
 

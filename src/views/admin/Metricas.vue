@@ -61,24 +61,21 @@
             <h2 id="period-title" class="text-xl font-bold text-gray-900">Detalle por periodo</h2>
             <p class="text-sm text-gray-600" aria-live="polite">{{ periodLabel }}</p>
           </div>
-          <div class="flex flex-wrap p-1 bg-gray-200 rounded-lg">
-            <button
-              v-for="option in PERIODS"
-              :key="option.value"
-              type="button"
-              class="px-3 text-sm font-semibold rounded-md min-h-[40px]"
-              :class="selected === option.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-800 hover:text-black'"
-              :aria-pressed="selected === option.value"
-              @click="choosePeriod(option.value)"
-            >{{ option.label }}</button>
-          </div>
+          <PeriodPicker v-model="selected" />
         </div>
 
         <div class="space-y-4" :class="loadingPeriod ? 'opacity-50' : ''">
-          <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div class="grid grid-cols-2 gap-3" :class="expenses ? 'xl:grid-cols-3' : 'xl:grid-cols-4'">
             <StatTile label="Cobrado" :value="formatMoney(period.collected)">
               <MoneyDelta :current="period.collected" :previous="period.collected_previous" than="en el periodo anterior" />
             </StatTile>
+            <template v-if="expenses">
+              <StatTile label="Gastos" :value="formatMoney(expenses.spent)" to="/gastos">Ver los gastos</StatTile>
+              <StatTile label="Te queda" :value="formatMoney(expenses.profit)" to="/gastos">
+                <span v-if="expenses.profit < 0" class="font-semibold text-red-700">Gastaste más de lo que cobraste</span>
+                <template v-else>Lo cobrado menos los gastos</template>
+              </StatTile>
+            </template>
             <StatTile label="Eventos" :value="period.events">
               {{ period.booked_days }} de {{ period.days }} días ocupados<template v-if="period.cancelled"> · {{ plural(period.cancelled, 'cancelado', 'cancelados') }}</template>
             </StatTile>
@@ -130,27 +127,26 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import api from '@/services/api'
 import AdminPage from '@/components/admin/AdminPage.vue'
 import MoneyDelta from '@/components/admin/MoneyDelta.vue'
 import MonthlyChart from '@/components/admin/MonthlyChart.vue'
+import PeriodPicker from '@/components/admin/PeriodPicker.vue'
 import RankedBars from '@/components/admin/RankedBars.vue'
 import StatTile from '@/components/admin/StatTile.vue'
+import { useAuthStore } from '@/stores/auth'
 import { BOOKING_STATUSES, statusBadge, statusLabel } from '@/utils/bookings'
 import { parseDay } from '@/utils/dates'
 import { formatMoney } from '@/utils/money'
+import { isAdmin } from '@/utils/roles'
 import { plural } from '@/utils/text'
 
-const PERIODS = [
-  { value: 'month', label: 'Este mes' },
-  { value: 'last_month', label: 'Mes pasado' },
-  { value: 'quarter', label: '3 meses' },
-  { value: 'year', label: 'Este año' },
-]
 const METHODS = { card: 'Tarjeta', cash: 'Efectivo', transfer: 'Transferencia', paypal: 'PayPal' }
 
+const authStore = useAuthStore()
 const report = ref(null)
+const expenses = ref(null) // only for administrators
 const history = ref(null)
 const error = ref('')
 const selected = ref('month')
@@ -163,9 +159,15 @@ let lastRequest = 0
 async function fetchReport() {
   const request = ++lastRequest
   loadingPeriod.value = true
+  const params = { period: selected.value }
   try {
-    const { data } = await api.get('/api/dashboard/dashboard/money/', { params: { period: selected.value } })
-    if (request === lastRequest) report.value = data
+    const [money, spending] = await Promise.all([
+      api.get('/api/dashboard/dashboard/money/', { params }),
+      isAdmin(authStore.user) && api.get('/api/dashboard/expenses/summary/', { params }).catch(() => null), // the page works without it
+    ])
+    if (request !== lastRequest) return
+    report.value = money.data
+    expenses.value = spending?.data
   } catch (err) {
     if (request !== lastRequest) return
     error.value = err.response?.status === 404
@@ -184,10 +186,7 @@ function load() {
 }
 load()
 
-function choosePeriod(value) {
-  selected.value = value
-  fetchReport()
-}
+watch(selected, fetchReport)
 
 const longDay = (day) => parseDay(day).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
 const eventDay = (datetime) => new Date(datetime).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' })
