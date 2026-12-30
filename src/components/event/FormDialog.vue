@@ -1,7 +1,7 @@
 <!-- A dialog that saves something. If the server refuses, it stays open and says why -->
 <template>
   <AppDialog :title="title" @close="emit('close')">
-    <form class="flex flex-col gap-4" @submit.prevent="submit">
+    <form ref="form" class="flex flex-col gap-4" @submit.prevent="submit">
       <slot />
       <p v-if="error" class="p-3 font-medium text-red-800 bg-red-50 rounded-lg" role="alert">{{ error }}</p>
       <!-- Always in view, also when the list above is long -->
@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import AppDialog from '@/components/admin/AppDialog.vue'
 
 const props = defineProps({
@@ -27,6 +27,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'saved'])
 
+const form = ref(null)
 const busy = ref(false)
 const error = ref('')
 
@@ -38,6 +39,8 @@ async function submit() {
     emit('saved')
   } catch (err) {
     error.value = props.reason(err) || 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.'
+    await nextTick()
+    form.value.closest('dialog').scrollTo(0, 10000) // in a long form the message is under the buttons
   } finally {
     busy.value = false
   }

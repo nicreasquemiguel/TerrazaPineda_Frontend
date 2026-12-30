@@ -1,4 +1,4 @@
-<!-- Expenses, newest first. Touching one opens it to change or delete it -->
+<!-- Touching an expense opens it to change or delete it -->
 <template>
   <ul class="divide-y divide-gray-200">
     <li v-for="expense in expenses" :key="expense.id">
@@ -25,13 +25,16 @@ import { formatMoney } from '@/utils/money'
 const props = defineProps({
   expenses: { type: Array, required: true },
   showEvent: { type: Boolean, default: false },
+  showNext: { type: Boolean, default: false }, // for the monthly ones: when the next one is, instead of when this one was
 })
 const emit = defineEmits(['edit'])
 
+const shortDay = (day) => parseDay(day).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
 const details = (expense) => [
-  parseDay(expense.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }),
+  props.showNext ? `Próximo: ${shortDay(expense.next_date)}` : shortDay(expense.date),
   expense.description && EXPENSE_CATEGORIES[expense.category],
   EXPENSE_METHODS[expense.method],
+  !props.showNext && expense.repeats && 'Se repite',
   props.showEvent && expense.event && `Evento de ${expense.event.name}`,
 ].filter(Boolean).join(' · ')
 </script>

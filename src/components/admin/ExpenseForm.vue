@@ -30,10 +30,17 @@
       <input id="expense-date" v-model="form.date" type="date" :max="today" required :class="FIELD" class="px-3 bg-white" />
     </div>
     <PillChoice v-model="form.method" label="¿Cómo se pagó?" :options="EXPENSE_METHODS" />
+    <label v-if="!event" class="flex gap-3 items-start -mt-4 cursor-pointer">
+      <input v-model="form.repeats" type="checkbox" class="mt-0.5 w-5 h-5 rounded border-gray-400 shrink-0 text-primary-600 focus:ring-primary-500" aria-describedby="expense-repeats-help" />
+      <span>
+        <span class="block font-semibold text-gray-900">Se repite cada mes</span>
+        <span id="expense-repeats-help" class="block text-sm text-gray-600">{{ repeatsHelp }}</span>
+      </span>
+    </label>
 
     <template v-if="expense">
       <div v-if="confirmingDelete" ref="question" class="p-4 bg-red-50 rounded-lg" role="alert">
-        <p class="mb-3 font-medium text-red-900">¿Eliminar este gasto de {{ formatMoney(expense.amount) }}? No se puede deshacer.</p>
+        <p class="mb-3 font-medium text-red-900">¿Eliminar este gasto de {{ formatMoney(expense.amount) }}? {{ expense.repeats ? 'También dejará de repetirse.' : '' }} No se puede deshacer.</p>
         <p v-if="deleteError" class="mb-3 font-medium text-red-800">{{ deleteError }}</p>
         <div class="flex gap-2">
           <button type="button" class="text-white bg-red-700 btn hover:bg-red-800" :disabled="deleting" @click="remove">{{ deleting ? 'Eliminando…' : 'Sí, eliminar' }}</button>
@@ -70,13 +77,24 @@ const form = ref({
   description: props.expense?.description ?? '',
   date: props.expense?.date ?? today,
   method: props.expense?.method ?? 'cash',
+  repeats: props.expense?.repeats ?? false,
+})
+const repeatsHelp = computed(() => {
+  if (!form.value.repeats || !form.value.date) return 'Para internet, renta, sueldos…'
+  const day = Number(form.value.date.slice(8))
+  const when = `Se agregará solo el día ${day} de cada mes${day > 28 ? ', o el último si el mes es más corto' : ''}.`
+  if (props.expense?.repeats) return `${when} Los siguientes salen con estos datos.`
+  return form.value.date.slice(0, 7) < today.slice(0, 7) ? `${when} También los meses que ya pasaron desde esa fecha.` : when
 })
 const event = computed(() => (props.booking ? bookingLabel(props.booking) : props.expense?.event?.name))
 
 const url = `/api/dashboard/expenses/${props.expense ? `${props.expense.id}/` : ''}`
-const save = () => (props.expense
-  ? api.patch(url, form.value)
-  : api.post(url, { ...form.value, booking: props.booking?.id ?? null }))
+const save = () => {
+  if (!props.expense) return api.post(url, { ...form.value, booking: props.booking?.id ?? null })
+  const { repeats, ...rest } = form.value
+  // Only when it was touched: the next one may have been added, and repeats now, since this was opened
+  return api.patch(url, repeats === !!props.expense.repeats ? rest : form.value)
+}
 // The server answers with the problem of each field
 const reason = ({ response }) => response?.data?.detail || (response?.status === 400 && Object.values(response.data).flat()[0])
 

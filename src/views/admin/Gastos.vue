@@ -43,6 +43,11 @@
           </section>
 
           <div class="space-y-6 min-w-0 lg:col-span-2">
+            <section v-if="summary.monthly?.length" class="p-4 bg-white rounded-xl border border-gray-200 sm:p-5">
+              <h2 class="text-lg font-bold text-gray-900">Se repiten cada mes</h2>
+              <p class="mb-1 text-sm text-gray-600">Suman {{ formatMoney(monthlyTotal) }} al mes</p>
+              <ExpenseList :expenses="summary.monthly" show-next @edit="form = $event" />
+            </section>
             <section class="p-4 bg-white rounded-xl border border-gray-200 sm:p-5">
               <h2 class="mb-4 text-lg font-bold text-gray-900">Por categoría</h2>
               <RankedBars :rows="categoryRows" empty="No hay gastos en este periodo." />
@@ -124,9 +129,9 @@ async function load(offset = 0) {
 load()
 watch([period, category], () => load())
 
-function onSaved({ date }) {
+function onSaved({ date, repeats }) {
   form.value = null
-  if (summary.value && (date < summary.value.start || date > summary.value.end)) toast.success('Gasto guardado. Es de otras fechas, por eso no aparece en esta lista.')
+  if (summary.value && !repeats && (date < summary.value.start || date > summary.value.end)) toast.success('Gasto guardado. Es de otras fechas, por eso no aparece en esta lista.')
   else toast.success('Gasto guardado.')
   load()
 }
@@ -142,5 +147,6 @@ const shortMonth = (month) => parseDay(`${month}-01`).toLocaleDateString('es-MX'
 const categoryRows = computed(() => summary.value.by_category.map(c => ({
   label: EXPENSE_CATEGORIES[c.category], note: plural(c.count, 'gasto', 'gastos'), amount: c.amount,
 })))
+const monthlyTotal = computed(() => summary.value.monthly.reduce((sum, e) => sum + Number(e.amount), 0))
 const months = computed(() => summary.value.by_month.filter(m => m.collected || m.spent).reverse())
 </script>
