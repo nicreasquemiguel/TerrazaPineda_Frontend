@@ -32,7 +32,7 @@
         <p class="mb-4 text-gray-600">No dudes en enviarnos un correo con tu consulta a:</p>
         <div class="flex flex-col gap-2 justify-center items-center px-4 py-2 mx-auto bg-white rounded-lg shadow sm:flex-row">
           <span class="font-mono text-gray-800 select-all">terrazapineda7@gmail.com</span>
-          <button @click="copyEmail" class="px-2 py-1 rounded bg-primary-600 text-white text-sm font-semibold focus:outline-none">Copiar</button>
+          <button @click="copyEmail" class="px-4 text-sm btn-primary">Copiar<span class="sr-only"> correo</span></button>
         </div>
         <div v-if="copied" class="mt-2 text-sm text-green-600">¡Correo copiado!</div>
       </div>

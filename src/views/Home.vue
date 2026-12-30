@@ -72,7 +72,7 @@
           <div class="pt-4 mt-4 mb-6 border-t border-white/40">
             <p class="text-lg font-bold text-balance">{{ WEEKDAY_PROMO.title }}</p>
             <p>{{ WEEKDAY_PROMO.note }}</p>
-            <a :href="WEEKDAY_PROMO.askUrl" target="_blank" rel="noopener" class="inline-flex gap-2 items-center font-semibold underline min-h-[44px] underline-offset-4 hover:no-underline">
+            <a :href="WEEKDAY_PROMO.askUrl" target="_blank" rel="noopener" class="inline-flex gap-2 items-center mt-1.5 font-semibold underline min-h-[44px] underline-offset-4 hover:no-underline">
               <Icon icon="mdi:whatsapp" class="w-5 h-5 shrink-0" aria-hidden="true" />
               {{ WEEKDAY_PROMO.ask }}
             </a>

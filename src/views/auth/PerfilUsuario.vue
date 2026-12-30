@@ -4,16 +4,16 @@
     <!-- ─── PROFILE HEADER ─── -->
     <div class="bg-gradient-to-br from-gray-900 to-black">
       <div class="px-4 mx-auto max-w-3xl sm:px-6">
-        <div class="flex items-center gap-4 pt-8 pb-6">
+        <div class="flex items-center gap-3 pt-8 pb-6 sm:gap-4">
           <!-- Avatar -->
           <div class="relative flex-shrink-0">
             <div class="flex items-center justify-center w-20 h-20 rounded-full bg-accent-600 border-4 border-white/10 overflow-hidden shadow-xl">
               <img
-                v-if="user?.profile?.image && user.profile.image.trim() !== ''"
+                v-if="showPhoto"
                 :src="user.profile.image"
                 :alt="userName"
                 class="object-cover w-full h-full"
-                @error="$event.target.style.display='none'"
+                @error="brokenPhoto = user.profile.image"
               />
               <span v-else class="text-3xl font-bold text-white">{{ userInitials }}</span>
             </div>
@@ -24,7 +24,7 @@
 
           <!-- Info -->
           <div class="flex-1 min-w-0">
-            <h1 class="text-xl font-bold text-white truncate">{{ userName }}</h1>
+            <h1 class="text-xl font-bold leading-tight text-white break-words">{{ userName }}</h1>
             <p class="text-sm text-gray-400">{{ userRole }}</p>
             <p class="text-xs text-gray-400 truncate">{{ user?.email }}</p>
           </div>
@@ -34,7 +34,7 @@
             v-if="!isEditing"
             @click="toggleEdit"
             aria-label="Editar perfil"
-            class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-white/10 rounded-xl hover:bg-white/20 transition-colors flex-shrink-0 border border-white/10"
+            class="flex items-center justify-center gap-2 px-4 min-w-[44px] min-h-[44px] text-sm font-semibold text-white bg-white/10 rounded-xl hover:bg-white/20 transition-colors flex-shrink-0 border border-white/10"
           >
             <i class="fa-solid fa-pen text-xs"></i>
             <span class="hidden sm:inline">Editar</span>
@@ -45,26 +45,29 @@
         <div class="flex border-b border-white/10">
           <button
             @click="activeTab = 'profile'"
-            class="flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px"
+            :aria-pressed="activeTab === 'profile'"
+            class="flex flex-auto gap-1.5 justify-center items-center px-2 py-3 -mb-px text-sm font-medium border-b-2 transition-colors min-h-[44px] sm:flex-none sm:px-4"
             :class="activeTab === 'profile' ? 'text-white border-white' : 'text-gray-400 border-transparent hover:text-gray-200'"
           >
-            <i class="fa-solid fa-user text-xs"></i>Perfil
+            <i class="hidden text-xs fa-solid fa-user min-[380px]:inline" aria-hidden="true"></i>Perfil
           </button>
           <button
             @click="activeTab = 'notifications'"
-            class="flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px"
+            :aria-pressed="activeTab === 'notifications'"
+            class="flex flex-auto gap-1.5 justify-center items-center px-2 py-3 -mb-px text-sm font-medium border-b-2 transition-colors min-h-[44px] sm:flex-none sm:px-4"
             :class="activeTab === 'notifications' ? 'text-white border-white' : 'text-gray-400 border-transparent hover:text-gray-200'"
           >
-            <i class="fa-solid fa-bell text-xs"></i>
+            <i class="hidden text-xs fa-solid fa-bell min-[380px]:inline" aria-hidden="true"></i>
             Notificaciones
             <span v-if="unreadCount > 0" class="inline-flex items-center px-1.5 py-0.5 text-xs font-bold text-white bg-red-500 rounded-full leading-none">{{ unreadCount }}</span>
           </button>
           <button
             @click="activeTab = 'security'"
-            class="flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px"
+            :aria-pressed="activeTab === 'security'"
+            class="flex flex-auto gap-1.5 justify-center items-center px-2 py-3 -mb-px text-sm font-medium border-b-2 transition-colors min-h-[44px] sm:flex-none sm:px-4"
             :class="activeTab === 'security' ? 'text-white border-white' : 'text-gray-400 border-transparent hover:text-gray-200'"
           >
-            <i class="fa-solid fa-shield-alt text-xs"></i>Seguridad
+            <i class="hidden text-xs fa-solid fa-shield-alt min-[380px]:inline" aria-hidden="true"></i>Seguridad
           </button>
         </div>
       </div>
@@ -170,20 +173,20 @@
             </div>
             <div class="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Nombre</label>
-                <input v-model="formData.first_name" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
+                <label for="perfil-first_name" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Nombre</label>
+                <input id="perfil-first_name" v-model="formData.first_name" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
               </div>
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Apellido</label>
-                <input v-model="formData.last_name" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
+                <label for="perfil-last_name" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Apellido</label>
+                <input id="perfil-last_name" v-model="formData.last_name" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
               </div>
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Teléfono</label>
-                <input v-model="formData.phone" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
+                <label for="perfil-phone" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Teléfono</label>
+                <input id="perfil-phone" v-model="formData.phone" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
               </div>
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Género</label>
-                <select v-model="formData.profile.gender" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50">
+                <label for="perfil-gender" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Género</label>
+                <select id="perfil-gender" v-model="formData.profile.gender" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50">
                   <option value="">Seleccionar</option>
                   <option value="M">Masculino</option>
                   <option value="F">Femenino</option>
@@ -191,20 +194,20 @@
                 </select>
               </div>
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">País</label>
-                <input v-model="formData.profile.country" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
+                <label for="perfil-country" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">País</label>
+                <input id="perfil-country" v-model="formData.profile.country" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
               </div>
               <div>
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Estado / Ciudad</label>
-                <input v-model="formData.profile.state" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
+                <label for="perfil-state" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Estado / Ciudad</label>
+                <input id="perfil-state" v-model="formData.profile.state" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Imagen de perfil (URL)</label>
-                <input v-model="formData.profile.image" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" placeholder="https://..." />
+                <label for="perfil-image" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Imagen de perfil (URL)</label>
+                <input id="perfil-image" v-model="formData.profile.image" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50" placeholder="https://..." />
               </div>
               <div class="sm:col-span-2">
-                <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Dirección</label>
-                <textarea v-model="formData.profile.address" rows="2" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50 resize-none"></textarea>
+                <label for="perfil-address" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Dirección</label>
+                <textarea id="perfil-address" v-model="formData.profile.address" rows="2" class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50 resize-none"></textarea>
               </div>
             </div>
           </div>
@@ -225,15 +228,11 @@
       <div v-if="activeTab === 'notifications'">
 
         <!-- Header -->
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h3 class="text-sm font-semibold text-gray-800">Notificaciones</h3>
-            <p class="text-xs text-gray-500">{{ unreadCount }} sin leer</p>
-          </div>
-          <button @click="markAllAsRead" :disabled="isMarkingAllRead || unreadCount === 0"
-            class="p-2 text-gray-500 hover:text-gray-700 transition-colors disabled:opacity-30" title="Marcar todas como leídas">
-            <i v-if="isMarkingAllRead" class="fa-solid fa-spinner fa-spin"></i>
-            <i v-else class="fa-solid fa-rotate text-base"></i>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 justify-between items-center mb-4">
+          <h2 class="text-base font-semibold text-gray-900">{{ unreadCount ? `${unreadCount} sin leer` : 'Todo leído' }}</h2>
+          <button v-if="unreadCount > 0" @click="markAllAsRead" :disabled="isMarkingAllRead"
+            class="text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline disabled:opacity-50">
+            {{ isMarkingAllRead ? 'Marcando...' : 'Marcar todas como leídas' }}
           </button>
         </div>
 
@@ -249,15 +248,16 @@
             ]"
             :key="f.key"
             @click="notifFilter = f.key"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors flex-shrink-0"
+            :aria-pressed="notifFilter === f.key"
+            class="flex items-center gap-1.5 px-4 min-h-[44px] rounded-full text-sm font-semibold whitespace-nowrap transition-colors flex-shrink-0"
             :class="notifFilter === f.key
               ? 'bg-gray-900 text-white'
-              : 'bg-white text-gray-500 border border-gray-200 hover:border-gray-300'"
+              : 'bg-white text-gray-700 border border-gray-300 hover:border-gray-400'"
           >
             {{ f.label }}
             <span
-              class="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full text-xs leading-none"
-              :class="notifFilter === f.key ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
+              class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs leading-none"
+              :class="notifFilter === f.key ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700'"
             >{{ notifCountByFilter[f.key] }}</span>
           </button>
         </div>
@@ -280,7 +280,7 @@
           <div
             v-for="notification in filteredNotifications"
             :key="notification.id"
-            class="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-gray-50/50"
+            class="flex gap-3 items-start px-4 pt-4 pb-2 sm:gap-4 sm:px-5"
             :class="!notification.read ? 'bg-primary-50/30' : ''"
           >
             <!-- Type icon -->
@@ -290,36 +290,15 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-semibold text-gray-900 leading-snug">{{ getNotificationTitle(notification) }}</p>
-                <div v-if="!notification.read" class="flex-shrink-0 w-2 h-2 mt-1.5 bg-primary-600 rounded-full"></div>
+                <span v-if="!notification.read" class="flex-shrink-0 w-2.5 h-2.5 mt-1 bg-primary-600 rounded-full"><span class="sr-only">Sin leer</span></span>
               </div>
-              <p class="mt-0.5 text-xs leading-relaxed text-gray-500 line-clamp-2">{{ notification.message }}</p>
-
-              <!-- Tag + actions row -->
-              <div class="flex flex-wrap items-center gap-2 mt-2">
-                <!-- Context tag -->
-                <span
-                  v-if="notifTag(notification)"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold"
-                  :class="notifTag(notification).bg"
-                >
-                  <i class="fa-solid fa-tag text-xs opacity-70"></i>
-                  {{ notifTag(notification).label }}
-                </span>
-
-                <!-- Timestamp -->
-                <span class="text-xs text-gray-500">{{ formatDate(notification.created_at) }}</span>
-
-                <!-- Actions -->
-                <div class="ml-auto flex items-center gap-2">
-                  <button v-if="notification.booking" @click.stop="viewBooking(notification.booking)"
-                    class="text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors">
-                    Ver reserva →
-                  </button>
-                  <button v-if="!notification.read" @click.stop="markAsRead(notification.id)"
-                    class="text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors">
-                    <i class="fa-solid fa-check"></i>
-                  </button>
-                </div>
+              <p class="mt-1 text-sm leading-relaxed text-gray-700 break-words">{{ notification.message }}</p>
+              <p class="mt-1 text-xs text-gray-600">{{ formatDate(notification.created_at) }}</p>
+              <div class="flex flex-wrap gap-x-6 items-center">
+                <button v-if="notification.booking" @click="viewBooking(notification.booking)"
+                  class="text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Ver reserva</button>
+                <button v-if="!notification.read" @click="markAsRead(notification.id)"
+                  class="text-sm font-medium text-gray-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Marcar como leída</button>
               </div>
             </div>
           </div>
@@ -331,24 +310,16 @@
           <div class="flex gap-3">
             <button @click="loadNotifications(notificationsPagination.previous)"
               :disabled="!notificationsPagination.previous || notificationsLoading"
-              class="flex-1 py-2.5 text-sm font-semibold text-gray-700 bg-white rounded-2xl border border-gray-200 hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              class="flex-1 py-2.5 min-h-[44px] text-sm font-semibold text-gray-700 bg-white rounded-2xl border border-gray-200 hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
               <i class="fa-solid fa-chevron-left mr-1 text-xs"></i>Anterior
             </button>
             <span class="flex items-center px-4 text-xs font-medium text-gray-500">Pág. {{ getCurrentPage() }}</span>
             <button @click="loadNotifications(notificationsPagination.next)"
               :disabled="!notificationsPagination.next || notificationsLoading"
-              class="flex-1 py-2.5 text-sm font-semibold text-white bg-gray-900 rounded-2xl hover:bg-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              class="flex-1 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-gray-900 rounded-2xl hover:bg-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
               Siguiente<i class="fa-solid fa-chevron-right ml-1 text-xs"></i>
             </button>
           </div>
-        </div>
-
-        <!-- Bottom actions -->
-        <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-          <button @click="markAllAsRead" :disabled="isMarkingAllRead || unreadCount === 0"
-            class="text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 transition-colors disabled:opacity-40">
-            Marcar todas como leídas
-          </button>
         </div>
       </div>
 
@@ -360,20 +331,20 @@
           </div>
           <div class="p-5 space-y-4 max-w-md">
             <div>
-              <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Contraseña Actual</label>
-              <input v-model="passwordData.current_password" type="password"
+              <label for="perfil-current_password" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Contraseña Actual</label>
+              <input id="perfil-current_password" v-model="passwordData.current_password" type="password"
                 class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50"
                 placeholder="Tu contraseña actual" />
             </div>
             <div>
-              <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Nueva Contraseña</label>
-              <input v-model="passwordData.new_password" type="password"
+              <label for="perfil-new_password" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Nueva Contraseña</label>
+              <input id="perfil-new_password" v-model="passwordData.new_password" type="password"
                 class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50"
                 placeholder="Mínimo 8 caracteres" />
             </div>
             <div>
-              <label class="block mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Confirmar Nueva Contraseña</label>
-              <input v-model="passwordData.re_new_password" type="password"
+              <label for="perfil-re_new_password" class="block mb-1.5 text-xs font-semibold text-gray-700 uppercase tracking-wide">Confirmar Nueva Contraseña</label>
+              <input id="perfil-re_new_password" v-model="passwordData.re_new_password" type="password"
                 class="px-3 py-2.5 w-full text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50"
                 placeholder="Repite tu nueva contraseña" />
             </div>
@@ -474,12 +445,6 @@ function notifIcon(type) {
   return { icon: 'fa-bell', bg: 'bg-gray-100', text: 'text-gray-500' }
 }
 
-function notifTag(notification) {
-  if (notification.booking) return { label: `Reserva #${String(notification.booking).slice(0,6).toUpperCase()}`, bg: 'bg-blue-50 text-blue-600' }
-  if (['payment_received','payment_failed'].includes(notification.type)) return { label: 'Pago', bg: 'bg-green-50 text-green-600' }
-  return null
-}
-
 const formData = reactive({
   first_name: '',
   last_name: '',
@@ -517,6 +482,13 @@ const userName = computed(() => {
 })
 
 const userRole = computed(() => roleLabel(user.value))
+
+// Initials take over when there is no picture, it is the default one or it doesn't load
+const brokenPhoto = ref('')
+const showPhoto = computed(() => {
+  const image = String(user.value?.profile?.image || '').trim()
+  return Boolean(image) && !image.includes('default_user') && user.value.profile.image !== brokenPhoto.value
+})
 
 const userInitials = computed(() => {
   if (!user.value) return 'U'

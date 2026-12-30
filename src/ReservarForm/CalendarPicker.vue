@@ -283,7 +283,7 @@ onMounted(() => {
 
 /* ── Weekday labels ── */
 :deep(.my-calendar .vc-weekday) {
-  font-size: 0.68rem !important;
+  font-size: 0.75rem !important;
   font-weight: 700 !important;
   color: #4b5563 !important;
   text-transform: uppercase !important;

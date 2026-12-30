@@ -5,7 +5,7 @@
       <div class="flex justify-between items-center h-16">
         <!-- Logo -->
         <div class="flex-shrink-0">
-          <router-link to="/" class="flex items-center space-x-2">
+          <router-link to="/" class="flex items-center space-x-2 min-h-[44px]">
             <TpMark class="mr-1 h-8 text-white" />
             <span class="text-xl font-bold text-white">Terraza Pineda</span>
           </router-link>
@@ -181,8 +181,8 @@
                 data-user-menu-mobile
                 aria-label="Menú de usuario"
                 :aria-expanded="showUserMenuMobile"
-                class="flex items-center justify-center w-9 h-9 rounded-full bg-accent-600 border-2 border-white shadow overflow-hidden"
-              >
+                class="flex justify-center items-center w-11 h-11"
+              ><span class="flex overflow-hidden justify-center items-center w-9 h-9 rounded-full border-2 border-white bg-accent-600">
                 <img
                   v-if="authStore.user?.profile?.image && !String(authStore.user.profile.image).includes('default_user')"
                   :src="authStore.user.profile.image"
@@ -193,7 +193,7 @@
                   {{ authStore.user.first_name.charAt(0).toUpperCase() + authStore.user.last_name.charAt(0).toUpperCase() }}
                 </span>
                 <span v-else class="text-base font-bold text-white"><i class="fa-regular fa-user"></i></span>
-              </button>
+              </span></button>
               <span v-if="unreadCount > 0" class="pointer-events-none flex absolute -top-1 -right-1 justify-center items-center px-1 h-5 text-xs font-bold text-white bg-red-500 rounded-full border-2 border-black min-w-5">
                 {{ unreadCount > 99 ? '99+' : unreadCount }}
               </span>
@@ -414,7 +414,7 @@
               <span class="text-xs font-bold text-white">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
     </div>
   </div>
-          <div class="flex-1">
+          <div class="flex-1 min-w-0">
             <router-link 
               to="/perfil" 
               class="block text-lg font-bold text-white transition-colors cursor-pointer hover:text-primary-400"
@@ -422,9 +422,9 @@
               {{ userName }}
             </router-link>
             <div class="text-sm text-gray-400">{{ userRole }}</div>
-            <div v-if="user && user.email" class="text-xs text-gray-500 truncate">{{ user.email }}</div>
-            <div v-if="user && user.phone" class="text-xs text-gray-500">{{ user.phone }}</div>
-            <div v-if="user && user.profile && user.profile.pid" class="text-xs text-gray-600">ID: {{ user.profile.pid }}</div>
+            <div v-if="user && user.email" class="text-xs text-gray-400 truncate">{{ user.email }}</div>
+            <div v-if="user && user.phone" class="text-xs text-gray-400">{{ user.phone }}</div>
+            <div v-if="user && user.profile && user.profile.pid" class="text-xs text-gray-400">ID: {{ user.profile.pid }}</div>
           </div>
           <div class="flex flex-col space-y-2">
             <!-- Notification icon -->
@@ -463,7 +463,7 @@
             active-class=""
             exact-active-class="text-white bg-gray-800"
           >
-            <i :class="getNavigationIcon(item.name) + ' mr-3 text-lg'"></i>
+            <i :class="getNavigationIcon(item.name) + ' w-6 mr-3 text-lg text-center'"></i>
             <span class="text-base">{{ item.name }}</span>
           </router-link>
           
@@ -479,7 +479,7 @@
               active-class=""
               exact-active-class="text-white bg-gray-800"
             >
-              <i :class="getNavigationIcon(item.name) + ' mr-3 text-lg'"></i>
+              <i :class="getNavigationIcon(item.name) + ' w-6 mr-3 text-lg text-center'"></i>
               <span class="text-base">{{ item.name }}</span>
             </router-link>
           </template>
@@ -487,26 +487,21 @@
       </div>
       
       <!-- Sidebar Footer -->
-      <div class="p-6 border-t border-gray-700">
-        <!-- Not logged in user actions -->
-        <template v-if="!authStore.isAuthenticated">
-          <div class="space-y-2">
-            <button 
-              @click="goToPage('/login'); closeMobileSidebar()"
-              class="flex justify-center items-center px-4 py-3 w-full text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700"
-            >
-              <i class="mr-3 text-lg fa-solid fa-sign-in-alt"></i>
-              <span class="text-base font-medium">Iniciar Sesión</span>
-            </button>
-            <button 
-              @click="goToPage('/registrar'); closeMobileSidebar()"
-              class="flex justify-center items-center px-4 py-3 w-full text-white rounded-lg border-2 border-white/60 transition-colors hover:bg-white/10"
-            >
-              <i class="mr-3 text-lg fa-solid fa-user-plus"></i>
-              <span class="text-base font-medium">Registrarse</span>
-      </button>
-          </div>
-        </template>
+      <div v-if="!authStore.isAuthenticated" class="p-6 space-y-2 border-t border-gray-700">
+        <button 
+          @click="goToPage('/login'); closeMobileSidebar()"
+          class="flex justify-center items-center px-4 py-3 w-full text-white bg-primary-600 rounded-lg transition-colors hover:bg-primary-700"
+        >
+          <i class="mr-3 text-lg fa-solid fa-sign-in-alt"></i>
+          <span class="text-base font-medium">Iniciar Sesión</span>
+        </button>
+        <button 
+          @click="goToPage('/registrar'); closeMobileSidebar()"
+          class="flex justify-center items-center px-4 py-3 w-full text-white rounded-lg border-2 border-white/60 transition-colors hover:bg-white/10"
+        >
+          <i class="mr-3 text-lg fa-solid fa-user-plus"></i>
+          <span class="text-base font-medium">Registrarse</span>
+        </button>
       </div>
     </div>
   </div>

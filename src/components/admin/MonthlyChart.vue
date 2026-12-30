@@ -5,7 +5,7 @@
       <div class="flex flex-col justify-between w-10 h-48 text-xs text-gray-600 tabular-nums" aria-hidden="true">
         <span v-for="tick in ticks" :key="tick" class="flex justify-end items-center h-0">{{ short(tick) }}</span>
       </div>
-      <div class="relative flex-1">
+      <div class="relative flex-1 min-w-0">
         <div class="flex absolute inset-x-0 top-0 flex-col justify-between h-48" aria-hidden="true">
           <span v-for="tick in ticks" :key="tick" class="h-0 border-t border-gray-200"></span>
         </div>
@@ -13,15 +13,15 @@
           <li
             v-for="(row, i) in rows"
             :key="row.month"
-            class="relative flex-1 group focus-visible:outline-offset-0"
+            class="relative flex-1 min-w-0 group focus-visible:outline-offset-0"
             tabindex="0"
             :aria-label="`${row.long}: ${formatMoney(row.amount)}`"
           >
             <div class="flex flex-col justify-end items-center h-48">
-              <span v-if="row.labeled" class="mb-1 text-xs font-semibold text-gray-900 whitespace-nowrap">{{ short(row.amount) }}</span>
+              <span v-if="row.labeled" class="relative z-10 px-0.5 mb-1 text-xs font-semibold text-gray-900 whitespace-nowrap rounded bg-white/90" :class="{ 'self-start': i === 0, 'self-end': i === rows.length - 1, 'max-sm:hidden': row.crowded }">{{ short(row.amount) }}</span>
               <span class="w-3/5 rounded-t max-w-[24px] bg-primary-500 group-hover:bg-primary-700 group-focus:bg-primary-700" :style="{ height: `${row.height}%`, minHeight: row.amount ? '2px' : 0 }"></span>
             </div>
-            <span class="block pt-1.5 text-xs text-center text-gray-600" aria-hidden="true">{{ row.short }}</span>
+            <span class="block pt-1.5 text-xs text-center text-gray-600" aria-hidden="true"><span class="sm:hidden">{{ row.short[0].toUpperCase() }}</span><span class="max-sm:hidden">{{ row.short }}</span></span>
             <span
               class="hidden absolute bottom-full z-10 px-3 py-2 mb-1 text-sm whitespace-nowrap bg-gray-900 rounded-lg shadow-lg pointer-events-none group-hover:block group-focus:block"
               :class="i < 2 ? 'left-0' : i > rows.length - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'"
@@ -78,6 +78,7 @@ const rows = computed(() => {
       amount,
       height: (amount / top.value) * 100,
       labeled: amount > 0 && (isCurrent || amount === peak),
+      crowded: !isCurrent && i > props.months.length - 4, // on phones it would touch the one of the current month
       short: date.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '').slice(0, 3),
       long: date.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) + (isCurrent ? ' (en curso)' : ''),
     }

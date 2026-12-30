@@ -17,7 +17,7 @@
             v-for="option in VIEWS"
             :key="option.value"
             type="button"
-            class="px-3 text-sm font-semibold rounded-md min-h-[36px]"
+            class="px-3 text-sm font-semibold rounded-md min-h-[40px]"
             :class="view === option.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-700 hover:text-gray-900'"
             :aria-pressed="view === option.value"
             @click="view = option.value"

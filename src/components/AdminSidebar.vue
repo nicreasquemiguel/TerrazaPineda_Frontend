@@ -67,8 +67,8 @@
   <div class="fixed top-0 left-0 right-0 z-40 flex items-center h-14 px-4 bg-black border-b border-gray-800 md:hidden">
     <img src="/tp-white.svg" alt="Logo" class="w-7 h-7 mr-2 flex-shrink-0" />
     <span class="text-sm font-bold text-white">Terraza Pineda</span>
-    <span class="ml-1.5 text-xs text-gray-500 font-medium">Admin</span>
-    <div class="ml-auto flex items-center gap-2">
+    <span class="ml-1.5 text-xs text-gray-400 font-medium">Admin</span>
+    <div class="flex gap-1 items-center ml-auto">
       <!-- Profile circle + dropdown -->
       <div class="relative">
         <button
@@ -76,9 +76,9 @@
           data-profile-btn
           aria-label="Menú de perfil"
           :aria-expanded="showProfileMenu"
-          class="flex items-center justify-center w-9 h-9 rounded-full bg-accent-600 border-2 border-white shadow overflow-hidden flex-shrink-0"
+          class="flex justify-center items-center w-11 h-11"
         >
-          <span class="text-sm font-bold text-white">{{ userInitials }}</span>
+          <span class="flex justify-center items-center w-9 h-9 text-sm font-bold text-white rounded-full border-2 border-white bg-accent-600">{{ userInitials }}</span>
         </button>
         <span v-if="unreadCount > 0" class="pointer-events-none flex absolute -top-1 -right-1 justify-center items-center px-1 h-5 text-xs font-bold text-white bg-red-500 rounded-full border-2 border-black min-w-5">
           {{ unreadCount > 99 ? '99+' : unreadCount }}
@@ -160,10 +160,11 @@
       <!-- Hamburger for sidebar drawer -->
       <button
         @click="showDrawer = !showDrawer"
-        class="p-2 text-gray-400 hover:text-white transition-colors"
+        class="flex justify-center items-center -mr-2 w-11 h-11 text-white transition-colors hover:text-primary-300"
         aria-label="Menú"
+        :aria-expanded="showDrawer"
       >
-        <i class="fa-solid fa-bars text-sm"></i>
+        <i class="text-xl fa-solid fa-bars" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -180,7 +181,7 @@
             <img src="/tp-white.svg" alt="Logo" class="w-7 h-7" />
             <span class="text-sm font-bold text-white">Terraza Pineda</span>
           </div>
-          <button @click="showDrawer = false" aria-label="Cerrar menú" class="p-1.5 text-gray-400 hover:text-white transition-colors">
+          <button @click="showDrawer = false" aria-label="Cerrar menú" class="flex justify-center items-center -mr-3 w-11 h-11 text-gray-300 transition-colors hover:text-white">
             <i class="fa-solid fa-xmark text-base"></i>
           </button>
         </div>

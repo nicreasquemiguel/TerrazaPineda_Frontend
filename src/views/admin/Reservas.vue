@@ -1,337 +1,195 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pt-14 md:pt-0">
-    <AdminSidebar />
+  <AdminPage title="Reservas" subtitle="Tus eventos por mes o en lista.">
+    <template #actions>
+      <router-link to="/reservas/nueva" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva reserva</router-link>
+    </template>
 
-    <!-- Main content with sidebar offset on desktop -->
-    <div class="md:ml-64">
-    <!-- Header -->
-    <div class="sticky top-0 z-20 bg-white border-b border-gray-200 shadow-sm">
-      <div class="flex items-center gap-3 px-4 py-3">
-        <div class="flex justify-center items-center w-9 h-9 bg-primary-100 rounded-xl flex-shrink-0">
-          <i class="fa-solid fa-calendar-days text-primary-500 text-sm"></i>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-base font-bold text-gray-900">Reservas</div>
-          <div class="text-xs text-gray-500">
-            {{ loading ? 'Cargando...' : `${filteredBookings.length} evento${filteredBookings.length !== 1 ? 's' : ''}` }}
-          </div>
-        </div>
-        <!-- New booking -->
-        <button @click="$router.push('/reservas/nueva')"
-          class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 active:scale-95 transition-all flex-shrink-0">
-          <i class="fa-solid fa-plus text-[10px]"></i> Nueva
-        </button>
-        <!-- View toggle -->
-        <div class="flex bg-gray-100 rounded-xl p-1 gap-1">
-          <button @click="view = 'calendar'"
-            :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-              view === 'calendar' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800']">
-            <i class="fa-solid fa-calendar-week mr-1"></i>Calendario
-          </button>
-          <button @click="view = 'list'"
-            :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-              view === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800']">
-            <i class="fa-solid fa-list mr-1"></i>Lista
-          </button>
-        </div>
+    <div class="space-y-3">
+      <div class="flex flex-wrap gap-3">
+        <ToggleGroup v-model="view" label="Vista" :options="VIEWS" class="w-full sm:w-auto" />
+        <input v-model.trim="search" type="search" aria-label="Buscar en todas las reservas" placeholder="Buscar nombre o nota" autocomplete="off" class="flex-1 px-3 min-w-[14rem] bg-white rounded-lg border border-gray-400 min-h-[48px] focus:ring-2 focus:ring-primary-500 focus:border-primary-500" />
       </div>
-
-      <!-- Search + filters -->
-      <div class="px-4 pb-3 flex flex-col gap-2">
-        <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
-          <i class="fa-solid fa-magnifying-glass text-gray-300 text-sm flex-shrink-0"></i>
-          <input v-model="searchQuery" type="text" placeholder="Buscar por nombre, descripción..."
-            class="flex-1 text-sm bg-transparent outline-none text-gray-900 placeholder-gray-400" />
-          <button v-if="searchQuery" @click="searchQuery = ''" aria-label="Borrar búsqueda" class="text-gray-300 hover:text-gray-500">
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
-        </div>
-        <!-- Status filter chips -->
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-          <button @click="toggleStatus('all')"
-            :class="['px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all flex-shrink-0',
-              selectedStatuses.length === 0 ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
-            Todos
-          </button>
-          <button v-for="s in statusOptions" :key="s.value" @click="toggleStatus(s.value)"
-            :class="['px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all flex-shrink-0',
-              selectedStatuses.includes(s.value) ? `${s.activeBg} ${s.activeText}` : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
-            {{ s.label }}
-          </button>
-        </div>
+      <!-- They also explain the colors of the calendar. On phones they slide sideways -->
+      <div class="flex overflow-x-auto gap-2 px-4 pb-1 -mx-4 md:flex-wrap md:px-0 md:mx-0" role="group" aria-label="Filtrar por estado">
+        <button
+          v-for="s in ['', ...BOOKING_STATUSES]"
+          :key="s"
+          type="button"
+          class="flex gap-2 items-center px-4 text-sm font-semibold whitespace-nowrap rounded-full border shrink-0 min-h-[44px]"
+          :class="status === s ? 'text-white bg-primary-600 border-primary-600' : 'text-gray-700 bg-white border-gray-300 hover:border-primary-600'"
+          :aria-pressed="status === s"
+          @click="status = s"
+        >
+          <span v-if="s" class="w-3 h-3 rounded-full" :class="[statusDot(s), status === s ? 'ring-2 ring-white' : '']" aria-hidden="true"></span>
+          {{ s ? statusLabel(s) : 'Todos' }}
+        </button>
       </div>
     </div>
 
-    <!-- ── CALENDAR VIEW ──────────────────────────────────────────────────── -->
-    <div v-if="view === 'calendar'" class="px-3 py-4">
-      <!-- Month navigation -->
-      <div class="flex items-center justify-between mb-4 px-1">
-        <button @click="prevMonth" aria-label="Mes anterior" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
-          <i class="fa-solid fa-chevron-left text-xs"></i>
-        </button>
-        <div class="text-sm font-bold text-gray-900 capitalize">{{ monthLabel }}</div>
-        <button @click="nextMonth" aria-label="Mes siguiente" class="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 transition shadow-sm">
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
-      </div>
-
-      <!-- Day headers -->
-      <div class="grid grid-cols-7 mb-1">
-        <div v-for="d in ['Lu','Ma','Mi','Ju','Vi','Sa','Do']" :key="d"
-          class="text-center text-[10px] font-bold text-gray-500 py-1">{{ d }}</div>
-      </div>
-
-      <!-- Calendar grid -->
-      <div class="grid grid-cols-7 gap-px bg-gray-200 rounded-2xl overflow-hidden border border-gray-200">
-        <div v-for="(cell, i) in calendarCells" :key="i"
-          :class="['bg-white p-1 min-h-[72px] flex flex-col',
-            !cell.inMonth ? 'opacity-30' : '',
-            isToday(cell.date) ? 'ring-2 ring-inset ring-primary-400' : '']">
-          <!-- Date number -->
-          <div :class="['text-[11px] font-bold mb-1 w-5 h-5 flex items-center justify-center rounded-full flex-shrink-0',
-            isToday(cell.date) ? 'bg-primary-600 text-white' : 'text-gray-500']">
-            {{ cell.date.getDate() }}
-          </div>
-          <!-- Events on this day -->
-          <div class="flex flex-col gap-px overflow-hidden">
-            <router-link v-for="b in bookingsOnDay(cell.date)" :key="b.id"
-              :to="`/detalle-reserva/${b.id}`"
-              :class="['block px-1 py-px rounded text-[9px] leading-tight font-semibold truncate cursor-pointer transition hover:opacity-80', statusColor(b.status).chip]"
-              :title="bookingLabel(b)">
-              {{ bookingLabel(b) }}
-            </router-link>
-            <div v-if="bookingsOnDay(cell.date).length > 2" class="text-[9px] text-gray-500 pl-1">
-              +{{ bookingsOnDay(cell.date).length - 2 }} más
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Legend -->
-      <div class="flex flex-wrap gap-2 mt-4 px-1">
-        <div v-for="s in statusOptions" :key="s.value" class="flex items-center gap-1">
-          <div :class="['w-2.5 h-2.5 rounded-full flex-shrink-0', s.dot]"></div>
-          <span class="text-[10px] text-gray-500">{{ s.label }}</span>
-        </div>
-      </div>
+    <div v-if="error" class="p-6 text-center bg-white rounded-xl border border-gray-200" role="alert">
+      <p class="mb-4 text-gray-800">{{ error }}</p>
+      <button type="button" class="btn-secondary" @click="load()">Reintentar</button>
     </div>
 
-    <!-- ── LIST VIEW ──────────────────────────────────────────────────────── -->
-    <div v-if="view === 'list'" class="px-3 py-4">
-      <div v-if="loading" class="flex flex-col gap-3">
-        <div v-for="i in 6" :key="i" class="h-20 bg-white rounded-2xl border border-gray-100 animate-pulse"></div>
+    <section v-else-if="view === 'calendar'" :class="loading ? 'opacity-50' : ''" aria-label="Calendario">
+      <div class="flex justify-between items-center mb-2">
+        <button type="button" aria-label="Mes anterior" class="w-11 h-11 text-gray-700 bg-white rounded-full border border-gray-300 hover:border-primary-600" @click="moveMonth(-1)"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <h2 class="text-lg font-bold text-gray-900 first-letter:uppercase" aria-live="polite">{{ monthLabel }}</h2>
+        <button type="button" aria-label="Mes siguiente" class="w-11 h-11 text-gray-700 bg-white rounded-full border border-gray-300 hover:border-primary-600" @click="moveMonth(1)"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
       </div>
-
-      <div v-else-if="filteredBookings.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-500">
-        <i class="fa-solid fa-calendar-xmark text-3xl mb-3"></i>
-        <div class="text-sm font-semibold">Sin resultados</div>
-        <div class="text-xs mt-1">Intenta con otro filtro o búsqueda</div>
-      </div>
-
-      <div v-else class="flex flex-col gap-2">
-        <!-- Sort bar -->
-        <div class="flex items-center justify-between px-1 mb-1">
-          <span class="text-xs text-gray-500">{{ filteredBookings.length }} resultado{{ filteredBookings.length !== 1 ? 's' : '' }}</span>
-          <button @click="toggleSort" class="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 transition">
-            <i :class="['fa-solid text-[10px]', sortAsc ? 'fa-arrow-up' : 'fa-arrow-down']"></i>
-            {{ sortAsc ? 'Más antiguo' : 'Más reciente' }}
-          </button>
+      <!-- Edge to edge on phones, so that each day has room for a name -->
+      <div class="-mx-4 md:mx-0">
+        <div class="grid grid-cols-7" aria-hidden="true">
+          <div v-for="d in ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']" :key="d" class="py-1.5 text-xs font-semibold text-center text-gray-600">{{ d }}</div>
         </div>
-
-        <router-link v-for="b in sortedBookings" :key="b.id" :to="`/detalle-reserva/${b.id}`"
-          class="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-primary-200 hover:shadow-md transition-all">
-          <!-- Status dot + date -->
-          <div class="flex flex-col items-center flex-shrink-0 w-10">
-            <div :class="['w-2.5 h-2.5 rounded-full mb-1', statusColor(b.status).dot]"></div>
-            <div class="text-[10px] font-bold text-gray-500 text-center leading-tight">
-              {{ formatShortDate(b.start_datetime) }}
-            </div>
-          </div>
-          <!-- Info -->
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-gray-900 truncate">{{ bookingLabel(b) }}</div>
-            <div class="text-xs text-gray-500 mt-0.5 truncate">
-              {{ formatTime(b.start_datetime) }} – {{ formatTime(b.end_datetime) }}
-              <span v-if="b.package" class="ml-1">· {{ b.package.title }}</span>
-            </div>
-          </div>
-          <!-- Price + chevron -->
-          <div class="flex flex-col items-end flex-shrink-0 gap-1">
-            <span :class="['text-[10px] font-bold px-2 py-0.5 rounded-full', statusColor(b.status).badge]">
-              {{ statusLabel(b.status) }}
+        <div class="grid overflow-hidden grid-cols-7 gap-px bg-gray-200 border-gray-200 border-y md:rounded-xl md:border">
+          <div v-for="day in days" :key="day.key" class="p-0.5 min-w-0 min-h-[4.75rem] sm:p-1 sm:min-h-[6rem]" :class="day.inMonth ? 'bg-white' : 'bg-gray-100'">
+            <span class="flex justify-center items-center w-6 h-6 text-xs font-semibold rounded-full" :class="day.isToday ? 'bg-primary-600 text-white' : 'text-gray-600'">
+              {{ day.number }}<span v-if="day.isToday" class="sr-only">, hoy</span>
             </span>
-            <span class="text-xs font-semibold text-gray-500">${{ (parseFloat(b.total_price) || 0).toLocaleString() }}</span>
+            <router-link
+              v-for="b in day.bookings"
+              :key="b.id"
+              :to="`/detalle-reserva/${b.id}`"
+              class="flex items-center px-1 mt-0.5 text-xs font-semibold rounded min-h-[44px] sm:min-h-[28px] hover:underline"
+              :class="statusBadge(b.status)"
+              :aria-label="`${bookingLabel(b)}, ${eventDay(b)}, ${statusLabel(b.status)}`"
+            >
+              <span class="truncate sm:hidden">{{ bookingLabel(b).split(' ')[0] }}</span>
+              <span class="hidden truncate sm:block">{{ bookingLabel(b) }}</span>
+            </router-link>
           </div>
-          <i class="fa-solid fa-chevron-right text-gray-300 text-xs flex-shrink-0"></i>
-        </router-link>
+        </div>
       </div>
-    </div>
-    </div><!-- end md:ml-64 -->
-  </div>
+    </section>
+
+    <section v-else aria-label="Lista">
+      <div class="flex flex-wrap gap-3 justify-between items-center mb-3">
+        <ToggleGroup v-if="!search" v-model="range" label="Fechas" :options="RANGES" />
+        <p class="text-gray-700" aria-live="polite">{{ loading && !bookings.length ? 'Cargando…' : plural(count, 'evento', 'eventos') }}</p>
+      </div>
+      <p v-if="!loading && !bookings.length" class="p-6 text-gray-700 bg-white rounded-xl border border-gray-200">
+        {{ search || status ? 'No hay eventos con esa búsqueda.' : 'No hay eventos.' }}
+      </p>
+      <ul v-else-if="bookings.length" class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200" :class="loading ? 'opacity-50' : ''">
+        <li v-for="b in bookings" :key="b.id">
+          <router-link :to="`/detalle-reserva/${b.id}`" class="flex gap-3 items-center px-4 py-3 hover:bg-gray-50">
+            <span class="flex-1 min-w-0">
+              <span class="flex flex-wrap gap-x-2 gap-y-1 items-center">
+                <strong class="font-semibold text-gray-900 break-words">{{ bookingLabel(b) }}</strong>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full" :class="statusBadge(b.status)">{{ statusLabel(b.status) }}</span>
+              </span>
+              <span class="block mt-0.5 text-sm text-gray-700 first-letter:uppercase">{{ eventDay(b, 'numeric') }}</span>
+              <span class="block text-sm text-gray-600">{{ hours(b) }}<template v-if="b.package && !isImported(b)"> · {{ b.package.title }}</template></span>
+            </span>
+            <!-- The price of an imported event is made up -->
+            <span v-if="!isImported(b)" class="font-semibold text-gray-900 tabular-nums">{{ formatMoney(b.total_price) }}</span>
+            <i class="text-sm text-gray-500 fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </router-link>
+        </li>
+      </ul>
+      <button v-if="bookings.length < count" type="button" class="mt-4 w-full sm:w-auto btn-secondary" :disabled="loading" @click="load(true)">{{ loading ? 'Cargando…' : 'Ver más' }}</button>
+    </section>
+  </AdminPage>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import api from '@/services/api'
-import AdminSidebar from '@/components/AdminSidebar.vue'
-import { bookingLabel } from '@/utils/bookings'
+import AdminPage from '@/components/admin/AdminPage.vue'
+import ToggleGroup from '@/components/admin/ToggleGroup.vue'
+import { formatTimeAmPm } from '@/stores/venueConfig'
+import { BOOKING_STATUSES, bookingLabel, eventDay, isImported, statusBadge, statusDot, statusLabel } from '@/utils/bookings'
+import { formatMoney } from '@/utils/money'
+import { plural } from '@/utils/text'
 
-// ── state ──────────────────────────────────────────────────────────────────
-const bookings    = ref([])
-const loading     = ref(false)
-const view        = ref('calendar')
-const searchQuery = ref('')
-const sortAsc     = ref(false)
-const selectedStatuses = ref([])
+const VIEWS = { calendar: 'Calendario', list: 'Lista' }
+const RANGES = { next: 'Próximos', past: 'Anteriores' }
 
+const view = ref('calendar')
+const range = ref('next')
+const status = ref('')
+const search = ref('')
 const today = new Date()
-const calendarYear  = ref(today.getFullYear())
-const calendarMonth = ref(today.getMonth()) // 0-indexed
+const month = ref(new Date(today.getFullYear(), today.getMonth(), 1))
 
-// ── status config ──────────────────────────────────────────────────────────
-const statusOptions = [
-  { value: 'solicitud',           label: 'Solicitud',  dot: 'bg-gray-400',   chip: 'bg-gray-100 text-gray-700',   badge: 'bg-gray-100 text-gray-600',   activeBg: 'bg-gray-500',   activeText: 'text-white' },
-  { value: 'aceptacion',          label: 'Aceptado',   dot: 'bg-blue-400',   chip: 'bg-blue-100 text-blue-700',   badge: 'bg-blue-100 text-blue-600',   activeBg: 'bg-blue-500',   activeText: 'text-white' },
-  { value: 'apartado',            label: 'Apartado',   dot: 'bg-amber-400',  chip: 'bg-amber-100 text-amber-700', badge: 'bg-amber-100 text-amber-600', activeBg: 'bg-amber-400',  activeText: 'text-white' },
-  { value: 'liquidado',           label: 'Liquidado',  dot: 'bg-green-400',  chip: 'bg-green-100 text-green-700', badge: 'bg-green-100 text-green-600', activeBg: 'bg-green-500',  activeText: 'text-white' },
-  { value: 'liquidado_entregado', label: 'Entregado',  dot: 'bg-teal-400',   chip: 'bg-teal-100 text-teal-700',   badge: 'bg-teal-100 text-teal-600',   activeBg: 'bg-teal-500',   activeText: 'text-white' },
-  { value: 'finalizado',          label: 'Finalizado', dot: 'bg-purple-400',  chip: 'bg-purple-50 text-purple-700', badge: 'bg-purple-100 text-purple-600', activeBg: 'bg-purple-500',  activeText: 'text-white' },
-  { value: 'cancelado',           label: 'Cancelado',  dot: 'bg-red-400',    chip: 'bg-red-100 text-red-700',     badge: 'bg-red-100 text-red-600',     activeBg: 'bg-red-500',    activeText: 'text-white' },
-]
+const bookings = ref([])
+const count = ref(0)
+const loading = ref(false)
+const error = ref('')
+let page = 1
+let latest = 0
 
-function statusColor(status) {
-  return statusOptions.find(s => s.value === status) || statusOptions[0]
+// The server filters and sorts: there are years of events, far more than fit in one answer
+function query() {
+  const common = { status: status.value || undefined }
+  if (view.value === 'calendar') {
+    const [year, m] = [month.value.getFullYear(), month.value.getMonth()]
+    // With the days of the months before and after that share a week
+    return { ...common, start_from: new Date(year, m, -6).toISOString(), start_to: new Date(year, m + 1, 8).toISOString(), page_size: 500 }
+  }
+  const list = { ...common, page, page_size: 30, ordering: '-start_datetime' }
+  if (search.value) return { ...list, search: search.value }
+  const now = new Date().toISOString()
+  return range.value === 'next' ? { ...list, end_from: now, ordering: 'start_datetime' } : { ...list, end_to: now }
 }
-function statusLabel(status) {
-  return statusOptions.find(s => s.value === status)?.label || status
-}
 
-// ── fetch ──────────────────────────────────────────────────────────────────
-async function fetchBookings() {
+async function load(more = false) {
+  const request = ++latest
+  page = more ? page + 1 : 1
   loading.value = true
+  error.value = ''
   try {
-    // Fetch all bookings for the current calendar month (±1 week buffer)
-    const firstDay = new Date(calendarYear.value, calendarMonth.value, 1)
-    const lastDay  = new Date(calendarYear.value, calendarMonth.value + 1, 0)
-
-    const from = new Date(firstDay); from.setDate(from.getDate() - 7)
-    const to   = new Date(lastDay);  to.setDate(to.getDate() + 7)
-
-    // For list view or when calendar has a search, fetch broader
-    const params = new URLSearchParams()
-    if (view.value === 'calendar') {
-      // Use a wide window so bookings that START before the month but END in it are included
-      params.set('start_from', from.toISOString())
-      params.set('start_to',   to.toISOString())
-    }
-    if (searchQuery.value) params.set('search', searchQuery.value)
-    params.set('page_size', '200')
-
-    const res = await api.get(`/api/bookings/bookings/?${params}`)
-    const data = res.data
-    bookings.value = Array.isArray(data) ? data : (data.results || [])
-  } catch (e) {
-    console.error(e)
+    const { data } = await api.get('/api/bookings/bookings/', { params: query() })
+    if (request !== latest) return // an older answer that arrived late
+    bookings.value = more ? [...bookings.value, ...data.results] : data.results
+    count.value = data.count
+  } catch {
+    if (request !== latest) return
+    if (more) page--
+    else bookings.value = []
+    error.value = 'No pudimos cargar las reservas. Revisa tu conexión.'
   } finally {
-    loading.value = false
+    if (request === latest) loading.value = false
   }
 }
-
-onMounted(fetchBookings)
-watch([calendarYear, calendarMonth, view], fetchBookings)
-
-// debounce search
-let searchTimer = null
-watch(searchQuery, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(fetchBookings, 350)
+load()
+watch([month, range, status], () => load())
+watch(view, () => {
+  bookings.value = [] // the other view asks for different dates
+  if (view.value === 'calendar') search.value = ''
+  load()
 })
 
-// ── filters ────────────────────────────────────────────────────────────────
-function toggleStatus(value) {
-  if (value === 'all') { selectedStatuses.value = []; return }
-  const idx = selectedStatuses.value.indexOf(value)
-  if (idx > -1) selectedStatuses.value.splice(idx, 1)
-  else selectedStatuses.value.push(value)
-}
-
-const filteredBookings = computed(() => {
-  let list = bookings.value
-  if (selectedStatuses.value.length > 0) {
-    list = list.filter(b => selectedStatuses.value.includes(b.status))
+let timer
+watch(search, () => {
+  clearTimeout(timer)
+  if (view.value === 'calendar') {
+    if (search.value) view.value = 'list' // it looks in every month
+    return
   }
-  return list
+  timer = setTimeout(load, 350)
 })
 
-const sortedBookings = computed(() => {
-  return [...filteredBookings.value].sort((a, b) => {
-    const diff = new Date(a.start_datetime) - new Date(b.start_datetime)
-    return sortAsc.value ? diff : -diff
+const moveMonth = (n) => { month.value = new Date(month.value.getFullYear(), month.value.getMonth() + n, 1) }
+const monthLabel = computed(() => month.value.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }))
+
+const days = computed(() => {
+  const [year, m] = [month.value.getFullYear(), month.value.getMonth()]
+  const before = (month.value.getDay() + 6) % 7 // weeks start on Monday
+  const weeks = Math.ceil((before + new Date(year, m + 1, 0).getDate()) / 7)
+  return Array.from({ length: weeks * 7 }, (_, i) => {
+    const date = new Date(year, m, 1 - before + i)
+    const next = new Date(year, m, 2 - before + i)
+    return {
+      key: date.toDateString(),
+      number: date.getDate(),
+      inMonth: date.getMonth() === m,
+      isToday: date.toDateString() === today.toDateString(),
+      bookings: bookings.value.filter(b => new Date(b.start_datetime) < next && new Date(b.end_datetime) > date),
+    }
   })
 })
 
-function toggleSort() { sortAsc.value = !sortAsc.value }
-
-// ── calendar ───────────────────────────────────────────────────────────────
-const monthLabel = computed(() => {
-  return new Date(calendarYear.value, calendarMonth.value, 1)
-    .toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
-})
-
-function prevMonth() {
-  if (calendarMonth.value === 0) { calendarMonth.value = 11; calendarYear.value-- }
-  else calendarMonth.value--
-}
-function nextMonth() {
-  if (calendarMonth.value === 11) { calendarMonth.value = 0; calendarYear.value++ }
-  else calendarMonth.value++
-}
-
-const calendarCells = computed(() => {
-  const first = new Date(calendarYear.value, calendarMonth.value, 1)
-  // Start grid on Monday (0=Sun → shift)
-  let startDay = first.getDay() // 0=Sun
-  startDay = startDay === 0 ? 6 : startDay - 1 // convert to Mon=0
-
-  const cells = []
-  for (let i = 0; i < 42; i++) {
-    const d = new Date(calendarYear.value, calendarMonth.value, 1 - startDay + i)
-    cells.push({
-      date: d,
-      inMonth: d.getMonth() === calendarMonth.value,
-    })
-  }
-  // Trim trailing empty weeks
-  while (cells.length > 35 && !cells[cells.length - 7].inMonth) cells.splice(-7)
-  return cells
-})
-
-function isToday(date) {
-  return date.toDateString() === today.toDateString()
-}
-
-function bookingsOnDay(date) {
-  const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0)
-  const dayEnd   = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999)
-  return filteredBookings.value.filter(b => {
-    const bStart = new Date(b.start_datetime)
-    const bEnd   = new Date(b.end_datetime)
-    return bStart <= dayEnd && bEnd > dayStart
-  })
-}
-
-// ── labels ─────────────────────────────────────────────────────────────────
-function formatShortDate(dt) {
-  const d = new Date(dt)
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
-}
-
-function formatTime(dt) {
-  return new Date(dt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })
-}
+const hours = (b) => `${formatTimeAmPm(b.start_datetime.slice(11, 16))} a ${formatTimeAmPm(b.end_datetime.slice(11, 16))}`
 </script>
-
-<style scoped>
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-</style>

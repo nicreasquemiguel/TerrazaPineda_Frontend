@@ -32,7 +32,7 @@
                 v-for="item in RULE_VALUES"
                 :key="item.token"
                 type="button"
-                class="px-3 text-sm font-medium rounded-lg border min-h-[36px] text-primary-800 border-primary-200 bg-primary-50 hover:border-primary-600"
+                class="px-3 text-sm font-medium rounded-lg border min-h-[44px] text-primary-800 border-primary-200 bg-primary-50 hover:border-primary-600"
                 @click="insertValue(field.key, item.token)"
               >{{ item.label }}</button>
             </div>

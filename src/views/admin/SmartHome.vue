@@ -11,8 +11,8 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="text-base font-bold text-gray-900">Control de Luces</div>
-            <div class="text-xs text-gray-400">
-              {{ venuesLoading ? 'Cargando...' : `${venues.length} venue${venues.length !== 1 ? 's' : ''}` }}
+            <div class="text-xs text-gray-600">
+              {{ venuesLoading ? 'Cargando...' : plural(venues.length, 'lugar', 'lugares') }}
             </div>
           </div>
         </div>
@@ -24,7 +24,7 @@
             :key="venue.id"
             @click="selectedVenueId = venue.id"
             :class="['px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all flex-shrink-0',
-              selectedVenueId === venue.id ? 'bg-yellow-400 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200']"
+              selectedVenueId === venue.id ? 'bg-yellow-400 text-gray-900' : 'bg-gray-100 text-gray-700 hover:bg-gray-200']"
           >
             {{ venue.name }}
           </button>
@@ -32,11 +32,11 @@
       </div>
 
       <div class="px-4 py-4">
-        <div v-if="devicesLoading" class="p-4 text-sm text-center text-gray-400 bg-white rounded-2xl border border-gray-200 shadow-sm">
+        <div v-if="devicesLoading" class="p-4 text-sm text-center text-gray-600 bg-white rounded-2xl border border-gray-200 shadow-sm">
           Cargando dispositivos...
         </div>
-        <div v-else-if="!devices.length" class="p-4 text-sm text-center text-gray-400 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          No hay luces registradas para este venue.
+        <div v-else-if="!devices.length" class="p-4 text-sm text-center text-gray-600 bg-white rounded-2xl border border-gray-200 shadow-sm">
+          No hay luces registradas en este lugar.
         </div>
         <div v-else class="p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">
           <SmartHomeControls
@@ -55,6 +55,7 @@ import { ref, watch, onMounted } from 'vue'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import SmartHomeControls from '@/components/SmartHomeControls.vue'
 import { getVenues, getAdminDevices, controlAdminDevice, getAdminDeviceStatus } from '@/services/api'
+import { plural } from '@/utils/text'
 
 const venues = ref([])
 const venuesLoading = ref(false)

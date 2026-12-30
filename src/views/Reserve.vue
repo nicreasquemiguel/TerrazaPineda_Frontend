@@ -81,7 +81,7 @@
 
           <!-- Step 1: Date -->
           <div v-if="currentStep === 1" class="flex flex-col gap-4 items-center w-full">
-            <h2 class="mb-1 text-2xl font-extrabold text-gray-900">Selecciona tu fecha</h2>
+            <h2 class="mb-1 text-2xl font-extrabold text-center text-gray-900">Selecciona tu fecha</h2>
             <CalendarPicker v-model="date" :is-staff="!!authStore.user?.is_staff" />
             <div class="flex flex-col items-center mt-6 w-full">
               <template v-if="date">
@@ -102,31 +102,31 @@
 
           <!-- Step 2: Package -->
           <div v-else-if="currentStep === 2" class="flex flex-col gap-4 items-center w-full">
-            <h2 class="mb-1 text-2xl font-extrabold text-gray-900">Elige un paquete</h2>
+            <h2 class="mb-1 text-2xl font-extrabold text-center text-gray-900">Elige un paquete</h2>
             <SliderPersonas v-model="selectedPackage" />
           </div>
 
           <!-- Step 3: Extras -->
           <div v-else-if="currentStep === 3" class="flex flex-col gap-4 items-center w-full">
-            <h2 class="mb-1 text-2xl font-extrabold text-gray-900">Servicios extra (opcional)</h2>
+            <h2 class="mb-1 text-2xl font-extrabold text-center text-gray-900">Servicios extra (opcional)</h2>
             <ExtrasSlider v-model="selectedExtras" />
           </div>
 
           <!-- Step 4: Description -->
           <div v-else-if="currentStep === 4" class="flex flex-col gap-4 items-center w-full">
-            <h2 class="mb-1 text-2xl font-extrabold text-gray-900">Descripción del evento</h2>
+            <h2 class="mb-1 text-2xl font-extrabold text-center text-gray-900">Descripción del evento</h2>
             <DescriptionInput v-model="description" :min-length="MIN_DESCRIPTION" />
           </div>
 
           <!-- Step 5: Summary -->
           <div v-else-if="currentStep === 5" class="flex flex-col gap-4 items-center w-full">
-            <h2 class="mb-1 text-2xl font-extrabold text-gray-900">Resumen y Enviar</h2>
+            <h2 class="mb-1 text-2xl font-extrabold text-center text-gray-900">Resumen y Enviar</h2>
             <div class="flex flex-col gap-4 p-4 w-full max-w-md bg-gray-50 rounded-xl shadow">
               <!-- Fecha -->
               <div class="relative">
                 <div class="flex justify-between items-center mb-2 font-bold text-gray-700">
                   <span>Fecha seleccionada</span>
-                  <button type="button" aria-label="Editar fecha" @click="goToStep(1)" class="ml-2 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors bg-primary-100 text-primary-700 hover:bg-primary-200">Editar</button>
+                  <button type="button" aria-label="Editar fecha" @click="goToStep(1)" class="px-2 -my-2 -mr-2 ml-2 text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Editar</button>
                 </div>
                 <div class="flex gap-2 items-center p-2 bg-white rounded-lg border">
                   <span class="text-xl"><Icon icon="mdi:calendar" /></span>
@@ -139,7 +139,7 @@
               <div class="relative">
                 <div class="flex justify-between items-center mb-2 font-bold text-gray-700">
                   <span>Paquete seleccionado</span>
-                  <button type="button" aria-label="Editar paquete" @click="goToStep(2)" class="ml-2 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors bg-primary-100 text-primary-700 hover:bg-primary-200">Editar</button>
+                  <button type="button" aria-label="Editar paquete" @click="goToStep(2)" class="px-2 -my-2 -mr-2 ml-2 text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Editar</button>
                 </div>
                 <div class="flex gap-2 items-center p-2 bg-white rounded-lg border">
                   <span class="text-2xl">
@@ -149,7 +149,7 @@
                   <div class="flex-1">
                     <div class="font-semibold">{{ selectedPackage?.title || selectedPackage?.label || 'No seleccionado' }}</div>
                   </div>
-                  <span class="text-base font-bold text-gray-500">{{ formatMoney(selectedPackage?.price) }}</span>
+                  <span class="text-base font-bold text-gray-700">{{ formatMoney(selectedPackage?.price) }}</span>
                 </div>
               </div>
               <!-- Extras -->
@@ -157,7 +157,7 @@
                 <div class="flex justify-between items-center mb-2 font-bold text-gray-700">
                   <span>Servicios extra</span>
                   <div class="flex gap-2">
-                    <button type="button" aria-label="Editar extras" @click="goToStep(3)" class="px-3 py-1.5 text-xs font-semibold rounded-full transition-colors bg-primary-100 text-primary-700 hover:bg-primary-200">Editar</button>
+                    <button type="button" aria-label="Editar extras" @click="goToStep(3)" class="px-2 -my-2 -mr-2 text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Editar</button>
                     <button v-if="isStaff" @click="showCustomChargeModal = true" class="flex gap-1 items-center px-2 py-0.5 text-[11px] font-semibold text-orange-700 bg-orange-50 rounded-full border border-orange-200 shadow-sm hover:bg-orange-100 transition">
                       <i class="fa-solid fa-plus text-[9px]"></i>
                       Cargo
@@ -170,7 +170,7 @@
                       <span v-if="extra.icon"><Icon :icon="extra.icon" class="text-lg" /></span>
                       {{ extra.name || extra.title }}
                     </span>
-                    <span class="text-base font-bold text-gray-500">{{ formatMoney(extra.price) }}</span>
+                    <span class="text-base font-bold text-gray-700">{{ formatMoney(extra.price) }}</span>
                   </div>
                   <div v-for="(charge, i) in customCharges" :key="'cc-'+i" class="flex justify-between items-center px-3 py-1 text-sm bg-orange-50 rounded-lg border border-orange-200">
                     <span class="flex gap-2 items-center font-semibold text-orange-800">
@@ -179,17 +179,17 @@
                     </span>
                     <div class="flex gap-2 items-center">
                       <span class="font-bold text-gray-500">{{ formatMoney(charge.price) }}</span>
-                      <button type="button" :aria-label="`Quitar ${charge.description}`" @click="removeLocalCharge(i)" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-xmark text-xs"></i></button>
+                      <button type="button" :aria-label="`Quitar ${charge.description}`" @click="removeLocalCharge(i)" class="-my-1 -mr-3 w-11 h-11 text-gray-600 hover:text-red-600"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     </div>
                   </div>
-                  <div v-if="!selectedExtrasDetails.length && !customCharges.length" class="text-xs text-gray-500">Ninguno</div>
+                  <div v-if="!selectedExtrasDetails.length && !customCharges.length" class="text-sm text-gray-600">Ninguno</div>
                 </div>
               </div>
               <!-- Descripción -->
               <div>
                 <div class="flex justify-between items-center mb-2 font-bold text-gray-700">
                   <span>Descripción del evento</span>
-                  <button type="button" aria-label="Editar descripción" @click="goToStep(4)" class="ml-2 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors bg-primary-100 text-primary-700 hover:bg-primary-200">Editar</button>
+                  <button type="button" aria-label="Editar descripción" @click="goToStep(4)" class="px-2 -my-2 -mr-2 ml-2 text-sm font-semibold text-primary-700 underline min-h-[44px] underline-offset-4 hover:no-underline">Editar</button>
                 </div>
                 <div class="px-3 py-2 text-sm break-words whitespace-pre-line bg-white rounded-lg border">{{ description }}</div>
               </div>
@@ -201,36 +201,36 @@
                 </label>
                 <label class="flex gap-3 items-center min-h-[44px] text-sm">
                   <input type="checkbox" v-model="acceptTerms" class="w-5 h-5 accent-primary-600" />
-                  <span>Acepto los <button type="button" class="font-semibold underline text-primary-600" @click.prevent="showTermsModal = true">términos y condiciones</button></span>
+                  <span>Acepto los <button type="button" class="py-3 -my-3 font-semibold underline text-primary-600" @click.prevent="showTermsModal = true">términos y condiciones</button></span>
                 </label>
               </div>
               <!-- Cupón de descuento -->
               <div class="flex flex-col gap-2">
                 <div class="font-bold text-gray-700">Cupón de descuento</div>
                 <div class="flex gap-2">
-                  <div class="flex flex-1 items-center gap-2 px-3 py-2 bg-white rounded-lg border text-sm">
+                  <div class="flex flex-1 gap-2 items-center px-3 min-w-0 text-sm bg-white rounded-lg border border-gray-400 focus-within:ring-2 focus-within:ring-primary-500">
                     <i class="fa-solid fa-ticket text-gray-300"></i>
                     <input v-model="couponCode" type="text" aria-label="Código de cupón" placeholder="CODIGO2026"
                       @input="clearCoupon"
-                      class="flex-1 bg-transparent outline-none uppercase placeholder-gray-400 text-gray-900" />
+                      class="flex-1 min-w-0 bg-transparent outline-none uppercase placeholder-gray-500 text-gray-900 min-h-[42px]" />
                   </div>
                   <button @click="validateCoupon" :disabled="!couponCode.trim() || validatingCoupon"
-                    class="px-3 py-2 text-xs font-bold text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-40 transition">
+                    class="px-4 text-sm btn-primary">
                     <i v-if="validatingCoupon" class="fa-solid fa-spinner fa-spin"></i>
                     <span v-else>Verificar</span>
                   </button>
                 </div>
-                <div v-if="couponError" class="text-xs text-red-600 font-semibold">
+                <div v-if="couponError" class="text-sm text-red-700 font-semibold" role="alert">
                   <i class="fa-solid fa-circle-xmark mr-1"></i>{{ couponError }}
                 </div>
                 <div v-if="couponPreview" class="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
                   <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
                   <div class="flex-1">
                     <div class="text-sm font-bold text-green-800">{{ couponPreview.label }}</div>
-                    <div class="text-xs text-green-600">-{{ formatMoney(couponDiscount) }}</div>
+                    <div class="text-sm text-green-800">-{{ formatMoney(couponDiscount) }}</div>
                   </div>
-                  <button @click="clearCoupon(); couponCode = ''" aria-label="Quitar cupón" class="text-gray-400 hover:text-gray-600">
-                    <i class="fa-solid fa-xmark text-xs"></i>
+                  <button @click="clearCoupon(); couponCode = ''" aria-label="Quitar cupón" class="-my-2 -mr-3 w-11 h-11 text-gray-600 hover:text-red-600">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>
@@ -249,7 +249,7 @@
               </div>
             </div>
             <!-- Nota -->
-            <div class="p-3 mx-auto mt-4 w-full max-w-md text-xs text-yellow-800 bg-yellow-50 rounded border-l-4 border-yellow-400 md:p-4 md:text-sm">
+            <div class="p-3 mx-auto mt-4 w-full max-w-md text-sm text-yellow-900 bg-yellow-50 rounded border-l-4 border-yellow-400 md:p-4">
               <strong>Nota:</strong> Esta es solo una solicitud de reservación. La fecha y servicios seleccionados están sujetos a disponibilidad y aprobación. Serás notificado si tu solicitud es aceptada. Después de la aceptación, tendrás 3 días para realizar el pago de anticipo de ${{ minimumDeposit.toLocaleString() }} MXN y asegurar tu evento.
             </div>
             <button type="button" @click="onSubmitClick" :disabled="!isOver18 || !acceptTerms || isSending || validatingCoupon" class="mt-4 w-full text-lg btn-primary min-h-[52px]">
@@ -422,7 +422,7 @@ const steps = [
   'Fecha',
   'Paquete',
   'Extras',
-  'Descripción',
+  'Detalles', // short: five names share the width of a phone
   'Resumen',
 ];
 

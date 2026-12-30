@@ -2,19 +2,20 @@ import { parseDay, toDateString } from '@/utils/dates'
 import { formatMoney } from '@/utils/money'
 
 const STATUSES = {
-  solicitud:           { label: 'Solicitud',             badge: 'bg-gray-200 text-gray-800' },
-  aceptacion:          { label: 'Aceptado',              badge: 'bg-blue-100 text-blue-800' },
-  apartado:            { label: 'Apartado',              badge: 'bg-orange-100 text-orange-800' },
-  liquidado:           { label: 'Liquidado',             badge: 'bg-green-100 text-green-800' },
-  liquidado_entregado: { label: 'Liquidado y entregado', badge: 'bg-green-100 text-green-800' },
-  entregado:           { label: 'Entregado',             badge: 'bg-teal-100 text-teal-800' },
-  finalizado:          { label: 'Finalizado',            badge: 'bg-purple-100 text-purple-800' },
-  rechazado:           { label: 'Rechazado',             badge: 'bg-red-100 text-red-800' },
-  cancelado:           { label: 'Cancelado',             badge: 'bg-gray-100 text-gray-700' },
+  solicitud:           { label: 'Solicitud',             badge: 'bg-gray-200 text-gray-800', dot: 'bg-gray-500' },
+  aceptacion:          { label: 'Aceptado',              badge: 'bg-blue-100 text-blue-800', dot: 'bg-blue-500' },
+  apartado:            { label: 'Apartado',              badge: 'bg-orange-100 text-orange-800', dot: 'bg-orange-500' },
+  liquidado:           { label: 'Liquidado',             badge: 'bg-green-100 text-green-800', dot: 'bg-green-500' },
+  liquidado_entregado: { label: 'Liquidado y entregado', badge: 'bg-green-100 text-green-800', dot: 'bg-green-700' },
+  entregado:           { label: 'Entregado',             badge: 'bg-teal-100 text-teal-800', dot: 'bg-teal-500' },
+  finalizado:          { label: 'Finalizado',            badge: 'bg-purple-100 text-purple-800', dot: 'bg-purple-500' },
+  rechazado:           { label: 'Rechazado',             badge: 'bg-red-100 text-red-800', dot: 'bg-red-500' },
+  cancelado:           { label: 'Cancelado',             badge: 'bg-gray-100 text-gray-700', dot: 'bg-gray-300' },
 }
 
 export const BOOKING_STATUSES = Object.keys(STATUSES)
 export const statusLabel = (status) => STATUSES[status]?.label || status
+export const statusDot = (status) => STATUSES[status]?.dot || 'bg-gray-500'
 export const statusBadge = (status) => STATUSES[status]?.badge || 'bg-gray-100 text-gray-800'
 
 // Events imported from Google Calendar belong to staff: the client's name and phone are in the description
@@ -46,11 +47,11 @@ export function eventDay(b, year) {
     .toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year }).replace(',', '')
 }
 
-// What the client has to do, or wait for
 // What the first payment has to be to reserve the date. 0 once something is paid or when it is the whole price
 export const depositToReserve = (b, minimum) =>
   ['solicitud', 'aceptacion'].includes(b.status) && !(Number(b.advance_paid) > 0) && minimum < Number(b.total_price) ? minimum : 0
 
+// What the client has to do, or wait for
 export function nextStep(b) {
   const due = amountDue(b)
   if (b.status === 'solicitud') return 'La estamos revisando. Te avisamos en cuanto la confirmemos.'

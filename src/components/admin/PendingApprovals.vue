@@ -8,7 +8,7 @@
           v-for="t in tabs"
           :key="t.value"
           type="button"
-          class="px-3 text-sm font-semibold rounded-md min-h-[36px]"
+          class="px-3 text-sm font-semibold rounded-md min-h-[40px]"
           :class="tab === t.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-700 hover:text-gray-900'"
           :aria-pressed="tab === t.value"
           @click="tab = t.value"
