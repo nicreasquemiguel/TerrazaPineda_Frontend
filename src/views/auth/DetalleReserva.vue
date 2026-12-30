@@ -266,7 +266,7 @@
         </div>
         <PaymentHistory v-else-if="allPayments.length" id="historial" :payments="allPayments" :staff="!!isStaff" class="scroll-mt-20" @changed="reload" />
 
-        <!-- Smart Home Lighting Controls (shown only on the day of the booking) -->
+        <!-- Smart Home Lighting Controls (shown only during the day of the event) -->
         <div v-if="showSmartHomeControls && smartDevices.length" class="p-5 bg-white rounded-2xl border border-gray-200 shadow-sm">
           <div class="flex justify-between items-center mb-4">
             <h2 class="text-lg font-bold text-gray-900">Control de Luces</h2>
@@ -1153,16 +1153,20 @@ const isPaying = ref(false)
 
 const paymentAmount = ref('')
 const canSendPayment = computed(() => Number(paymentAmount.value) > 0 && Number(paymentAmount.value) >= minimumPayment.value)
-// Smart home lighting controls — only available to the client on the day of their booking
-function isToday(dateStr) {
-  if (!dateStr) return false
-  return new Date(dateStr).toDateString() === new Date().toDateString()
+// Smart home lighting controls — same rule as the API: the day of the event in the venue's
+// time zone or, if the event runs past midnight, until it ends
+function isHappening({ start_datetime, end_datetime }) {
+  if (!start_datetime) return false
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
+  const now = Date.now()
+  return start_datetime.slice(0, 10) === today ||
+    (Date.parse(start_datetime) <= now && now <= Date.parse(end_datetime))
 }
 
 const smartDevices = ref([])
 const showSmartHomeControls = computed(() => {
   return !!event.value &&
-    isToday(event.value.start_datetime) &&
+    isHappening(event.value) &&
     ['aceptacion', 'apartado', 'liquidado', 'liquidado_entregado', 'entregado'].includes(event.value.status)
 })
 

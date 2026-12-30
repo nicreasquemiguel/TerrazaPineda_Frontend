@@ -91,24 +91,18 @@ function hexToHsv(hex) {
   return { h, s, v }
 }
 
-function findByCodePrefix(statusList, prefix) {
-  return (statusList || []).find((item) => item.code?.startsWith(prefix))
-}
-
 async function hydrateStatus(device) {
-  deviceState[device.id] = deviceState[device.id] || { isOn: false, hexColor: '#ffffff', loading: false, error: false }
+  const state = deviceState[device.id]
   try {
-    const res = await props.statusFn(device.id)
-    const statusList = res.data?.status || []
-    const powerItem = findByCodePrefix(statusList, 'switch')
-    const colorItem = findByCodePrefix(statusList, 'colour_data')
-    deviceState[device.id].isOn = powerItem ? !!powerItem.value : false
-    deviceState[device.id].error = false
-    if (colorItem?.value) {
-      deviceState[device.id].hexColor = hsvToHex(colorItem.value.h, colorItem.value.s, colorItem.value.v)
-    }
+    const { data } = await props.statusFn(device.id)
+    state.isOn = !!data.is_on
+    // No color means white light or a scene
+    state.hexColor = data.color ? hsvToHex(data.color.h, data.color.s, data.color.v) : '#ffffff'
+    state.error = false
   } catch (e) {
-    deviceState[device.id].error = true
+    state.error = true
+  } finally {
+    state.loading = false
   }
 }
 
@@ -147,8 +141,16 @@ async function onColorChange(device, hex) {
 
 watch(
   () => props.devices,
-  (devices) => {
-    devices.forEach((device) => hydrateStatus(device))
+  async (devices) => {
+    // Can't be used until we know their state
+    devices.forEach((device) => {
+      deviceState[device.id] = { isOn: false, hexColor: '#ffffff', loading: true, error: false }
+    })
+    // One at a time: the server has few processes and each request waits for Tuya
+    for (const device of devices) {
+      if (props.devices !== devices) return
+      await hydrateStatus(device)
+    }
   },
   { immediate: true }
 )
