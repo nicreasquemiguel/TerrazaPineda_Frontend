@@ -10,7 +10,16 @@
         <div class="min-w-0">
           <div class="text-sm font-semibold text-gray-800 truncate">{{ device.name }}</div>
           <div v-if="device.staff_only" class="text-xs text-gray-600">Solo personal</div>
-          <div v-if="deviceState[device.id]?.error" class="text-xs text-red-500">No se pudo conectar con las luces</div>
+          <div v-if="deviceState[device.id]?.offline" class="text-xs text-red-600">
+            <span class="font-semibold">Sin conexión</span>: no tiene corriente o Wi-Fi.
+            <button
+              type="button"
+              class="font-semibold underline disabled:opacity-50"
+              :disabled="deviceState[device.id]?.loading"
+              @click="refresh(device)"
+            >Revisar de nuevo</button>
+          </div>
+          <div v-else-if="deviceState[device.id]?.error" class="text-xs text-red-500">No se pudo conectar con las luces</div>
         </div>
       </div>
 
@@ -18,16 +27,16 @@
         <input
           v-if="device.supports_color"
           type="color"
-          class="w-8 h-8 rounded cursor-pointer border border-gray-200"
+          class="w-8 h-8 rounded cursor-pointer border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
           :value="deviceState[device.id]?.hexColor || '#ffffff'"
-          :disabled="deviceState[device.id]?.loading"
+          :disabled="deviceState[device.id]?.loading || deviceState[device.id]?.offline"
           @change="onColorChange(device, $event.target.value)"
         />
         <button
           type="button"
           role="switch"
           :aria-checked="!!deviceState[device.id]?.isOn"
-          :disabled="deviceState[device.id]?.loading"
+          :disabled="deviceState[device.id]?.loading || deviceState[device.id]?.offline"
           @click="toggleDevice(device)"
           class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50"
           :class="deviceState[device.id]?.isOn ? 'bg-green-500' : 'bg-gray-300'"
@@ -92,10 +101,23 @@ function hexToHsv(hex) {
   return { h, s, v }
 }
 
+// Without power or Wi-Fi: nobody knows its state and it can't be controlled
+function markOffline(state) {
+  Object.assign(state, { offline: true, isOn: false, hexColor: '#ffffff', error: false })
+}
+
+async function refresh(device) {
+  deviceState[device.id].loading = true
+  await hydrateStatus(device)
+  if (deviceState[device.id].offline) toast.info(`${device.name} sigue sin conexión. Puede tardar unos minutos en volver.`)
+}
+
 async function hydrateStatus(device) {
   const state = deviceState[device.id]
   try {
     const { data } = await props.statusFn(device.id)
+    if (data.online === false) return markOffline(state)
+    state.offline = false
     state.isOn = !!data.is_on
     // No color means white light or a scene
     state.hexColor = data.color ? hsvToHex(data.color.h, data.color.s, data.color.v) : '#ffffff'
@@ -118,6 +140,7 @@ async function toggleDevice(device) {
     state.error = false
     toast.success(nextOn ? `${device.name} encendida` : `${device.name} apagada`)
   } catch (e) {
+    if (e?.response?.data?.online === false) markOffline(state)
     toast.error(e?.response?.data?.error || `No se pudo controlar ${device.name}`)
   } finally {
     state.loading = false
@@ -134,6 +157,7 @@ async function onColorChange(device, hex) {
     state.hexColor = hex
     toast.success(`Color de ${device.name} actualizado`)
   } catch (e) {
+    if (e?.response?.data?.online === false) markOffline(state)
     toast.error(e?.response?.data?.error || `No se pudo cambiar el color de ${device.name}`)
   } finally {
     state.loading = false
@@ -145,7 +169,7 @@ watch(
   async (devices) => {
     // Can't be used until we know their state
     devices.forEach((device) => {
-      deviceState[device.id] = { isOn: false, hexColor: '#ffffff', loading: true, error: false }
+      deviceState[device.id] = { isOn: false, hexColor: '#ffffff', loading: true, error: false, offline: false }
     })
     // One at a time: the server has few processes and each request waits for Tuya
     for (const device of devices) {
