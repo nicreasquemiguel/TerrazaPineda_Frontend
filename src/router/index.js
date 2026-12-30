@@ -17,13 +17,13 @@ import ResetPassword from '@/views/auth/ResetPassword.vue'
 import VincularReserva from '@/views/auth/VincularReserva.vue'
 import { useAuthStore } from '@/stores/auth'
 import { isAdmin } from '@/utils/roles'
+import { updateHead } from '@/utils/seo'
 
 const routes = [
   {
     path: '/',
     name: 'Home',
-    component: Home,
-    meta: { title: 'Home' }
+    component: Home
   },
   {
     path: '/login',
@@ -210,8 +210,6 @@ const router = createRouter({
 const isStaffUser = (user) => !!user && (user.is_staff || user.role === 'admin')
 
 router.beforeEach(async (to) => {
-  document.title = to.meta.title ? `${to.meta.title} - Terraza Pineda` : 'Terraza Pineda'
-
   const authStore = useAuthStore()
   const toLogin = { path: '/login', query: { next: to.fullPath } }
 
@@ -244,5 +242,7 @@ router.beforeEach(async (to) => {
     if (to.path === '/reservar') return '/reservas/nueva'
   }
 })
+
+router.afterEach((to, from, failure) => { if (!failure) updateHead(to) })
 
 export default router 
