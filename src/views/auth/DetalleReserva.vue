@@ -10,7 +10,7 @@
         <i class="text-sm fa-solid fa-arrow-left" aria-hidden="true"></i>{{ isStaff ? 'Reservas' : 'Mis reservas' }}
       </router-link>
 
-      <EventHeader :booking="event" :payments="allPayments" :minimum-deposit="minimumDeposit" :staff="!!isStaff" class="mb-4" @pay="goToPay" @review="goTo('historial')">
+      <EventHeader :booking="event" :payments="allPayments" :minimum-deposit="minimumDeposit" :staff="!!isStaff" class="mb-4" @pay="goToPay" @review="goTo('historial')" @share="goTo('invitacion')">
         <div v-if="isStaff && event.status === 'solicitud'" class="grid grid-cols-2 gap-3 mt-4 sm:flex">
           <button type="button" class="btn-primary" :disabled="isSubmitting" @click="approveBooking">
             <i class="fa-solid fa-check" aria-hidden="true"></i>{{ isSubmitting ? 'Procesando...' : 'Aprobar' }}
@@ -320,10 +320,19 @@
                     <i aria-hidden="true" class="fa-solid fa-pen mr-1"></i>Editar reseña
                   </button>
 
-                  <ShareCard kind="review" :booking-id="event.id" class="mt-4"
-                    title="¡Comparte tu experiencia!" intro="Crea una tarjeta con tu reseña."
-                    card-alt="Tarjeta con tu reseña de Terraza Pineda" filename="terraza-pineda-resena"
-                    message-title="Recomiéndanos con un mensaje" :message="reviewMessage" />
+                  <div v-if="venueConfigStore.googleReviewUrl" class="p-4 mb-4 rounded-xl border bg-primary-50 border-primary-100">
+                    <p class="font-bold text-gray-900">¿Nos ayudas también en Google?</p>
+                    <p class="mt-1 text-sm text-gray-700">{{ myReview.review ? 'Copiamos tu reseña. En Google solo elige las estrellas y pégala.' : 'En Google solo elige las estrellas.' }}</p>
+                    <a :href="venueConfigStore.googleReviewUrl" target="_blank" rel="noopener" class="mt-3 w-full btn-primary" @click="copyReview">
+                      <i class="fa-brands fa-google" aria-hidden="true"></i>Publicar en Google
+                    </a>
+                  </div>
+
+                  <ShareCard kind="review" :booking-id="event.id"
+                    title="¡Comparte tu experiencia!" intro="Recomiéndanos con tus amigos."
+                    card-alt="Tarjeta con tu reseña de Terraza Pineda" filename="terraza-pineda-resena">
+                    <ShareMessage title="Manda un mensaje" :message="reviewMessage" />
+                  </ShareCard>
                 </div>
 
                 <!-- Edit form (shown when editingReview=true) -->
@@ -458,10 +467,7 @@
 
           <EventExpenses v-if="isAdmin(authStore.user)" :booking="event" class="order-2" />
 
-          <ShareCard v-if="canInvite" kind="confirmation" :booking-id="event.id" class="order-4"
-            title="Invita a tu fiesta" intro="Crea una tarjeta con tu fecha y compártela." again="Otra frase"
-            :card-alt="`Invitación para el ${eventDay(event, 'numeric')} en Terraza Pineda`" filename="terraza-pineda-invitacion"
-            message-title="Manda también cómo llegar" :message="invitation" />
+          <InviteCard v-if="canInvite(event)" id="invitacion" :booking="event" :staff="!!isStaff" class="order-4 scroll-mt-20" />
 
           <!-- Change, cancel and rules -->
           <section v-if="!isLocked" class="order-5 p-5 bg-white rounded-2xl border border-gray-200 shadow-sm">
@@ -680,11 +686,13 @@ import LineItemDialog from '@/components/event/LineItemDialog.vue'
 import OptionsDialog from '@/components/event/OptionsDialog.vue'
 import PaymentHistory from '@/components/event/PaymentHistory.vue'
 import PillChoice from '@/components/event/PillChoice.vue'
+import InviteCard from '@/components/event/InviteCard.vue'
 import ShareCard from '@/components/event/ShareCard.vue'
+import ShareMessage from '@/components/event/ShareMessage.vue'
 import TextDialog from '@/components/event/TextDialog.vue'
-import { amountDue, bookingLabel, daysUntil, depositToReserve, eventDay, isClosed, isImported } from '@/utils/bookings'
+import { amountDue, bookingLabel, canInvite, daysUntil, depositToReserve, eventDay, isClosed, isImported } from '@/utils/bookings'
 import { SITE } from '@/data/pages'
-import { VENUE_ADDRESS, WHATSAPP_PHONE, whatsappLink } from '@/utils/contact'
+import { WHATSAPP_PHONE, whatsappLink } from '@/utils/contact'
 import { isAdmin } from '@/utils/roles'
 import { formatMoney } from '@/utils/money'
 import { plural } from '@/utils/text'
@@ -1458,19 +1466,9 @@ const approveBooking = async () => {
 }
 
 // ── What clients share ──
-const canInvite = computed(() => !isStaff.value
-  && ['apartado', 'liquidado', 'liquidado_entregado', 'entregado'].includes(event.value.status)
-  && new Date(event.value.end_datetime) > new Date())
-
-// WhatsApp shows a preview of the first link
-const invitation = computed(() => [
-  '¡Te invito a mi fiesta! 🎉',
-  `📅 ${eventDay(event.value, 'numeric').replace(/^./, (letter) => letter.toUpperCase())}`,
-  `📍 Terraza Pineda, ${VENUE_ADDRESS}`,
-  `Conoce el lugar: ${SITE}/fotos`,
-  `Cómo llegar: ${SITE}/mapa`,
-].join('\n'))
-
 const reviewMessage = computed(() =>
   `¡Tuve mi evento en Terraza Pineda! ${'★'.repeat(myReview.value.rating || 5)} ¡Totalmente recomendado!\n${SITE}`)
+
+// The link opens Google at the same time. Without permission to copy, they write it there
+const copyReview = () => navigator.clipboard?.writeText(myReview.value.review || '').catch(() => {})
 </script>

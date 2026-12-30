@@ -1,33 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { CLAIM_PAGE, PAGES, SITE } from './src/data/pages.js'
-
-const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-
-// `data-page` marks what the site itself changes when someone moves to another page (src/utils/seo.js)
-function head(page, ...tags) {
-  const image = `${SITE}/compartir/${page.image}`
-  return [
-    `<title>${escape(page.title)}</title>`,
-    `<meta name="description" content="${escape(page.description)}" />`,
-    '<meta property="og:type" content="website" />',
-    '<meta property="og:site_name" content="Terraza Pineda" />',
-    '<meta property="og:locale" content="es_MX" />',
-    `<meta property="og:title" content="${escape(page.title)}" />`,
-    `<meta property="og:description" content="${escape(page.description)}" />`,
-    `<meta property="og:image" content="${image}" />`,
-    '<meta property="og:image:type" content="image/jpeg" />',
-    '<meta property="og:image:width" content="1200" />',
-    '<meta property="og:image:height" content="630" />',
-    `<meta property="og:image:alt" content="${escape(page.alt)}" />`,
-    '<meta name="twitter:card" content="summary_large_image" />',
-    ...tags,
-  ].join('\n    ')
-}
-
-const ogUrl = (url) => `<meta property="og:url" content="${url}" />`
-const canonical = (url) => `<link rel="canonical" href="${url}" data-page />`
-const NOINDEX = '<meta name="robots" content="noindex" data-page />'
+import { CLAIM_PAGE, INVITATION_PAGE, PAGES, SITE } from './src/data/pages.js'
+import { NOINDEX, canonical, ogUrl, previewTags } from './src/utils/previewTags.js'
 
 const MARK = '<!-- page-preview -->'
 
@@ -42,21 +16,23 @@ export default function pagePreviews() {
       handler(html, ctx) {
         if (!html.includes(MARK)) throw new Error(`index.html has no ${MARK}`)
         // While developing there is only one file. The build fills each copy below
-        return ctx.server ? html.replace(MARK, head(PAGES['/'])) : html
+        return ctx.server ? html.replace(MARK, previewTags(PAGES['/'])) : html
       },
     },
     closeBundle() {
       const file = path.join(outDir, 'index.html')
       if (!fs.existsSync(file)) return // the build failed
       const html = fs.readFileSync(file, 'utf8')
-      const write = (name, ...parts) => fs.writeFileSync(path.join(outDir, name), html.replace(MARK, () => head(...parts)))
+      const write = (name, tags) => fs.writeFileSync(path.join(outDir, name), html.replace(MARK, () => tags))
       for (const [route, page] of Object.entries(PAGES)) {
         const url = SITE + route
         // index.html is also login and the panel, so it doesn't say it is the home page. The site adds that
-        if (route === '/') write('index.html', page, ogUrl(url))
-        else write(`${route.slice(1)}.html`, page, ogUrl(url), canonical(url))
+        if (route === '/') write('index.html', previewTags(page, ogUrl(url)))
+        else write(`${route.slice(1)}.html`, previewTags(page, ogUrl(url), canonical(url)))
       }
-      write('vincular.html', CLAIM_PAGE, NOINDEX)
+      write('vincular.html', previewTags(CLAIM_PAGE, NOINDEX))
+      // The marks stay, so Netlify can put the title and picture of each party between them
+      write('invitacion.html', `${MARK}\n    ${previewTags(INVITATION_PAGE, NOINDEX)}\n    ${MARK}`)
     },
   }
 }

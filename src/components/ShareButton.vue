@@ -1,7 +1,7 @@
 <!-- Shares the link of a public page: the phone's own menu, or a copied link where there is none -->
 <template>
   <button type="button" class="btn-secondary" @click="share">
-    <i class="mr-2 fa-solid fa-share-nodes" aria-hidden="true"></i><slot>Compartir</slot>
+    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i><slot>Compartir</slot>
   </button>
 </template>
 

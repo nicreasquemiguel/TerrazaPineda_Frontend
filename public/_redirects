@@ -11,6 +11,9 @@
 # The link staff send to clients has its own preview
 /vincular/*   /vincular.html   200
 
+# Invitations. netlify/edge-functions/invitation.js adds the title and picture of each party
+/invitacion/*   /invitacion.html   200
+
 # SPA redirects - all routes go to index.html
 /*    /index.html   200
 

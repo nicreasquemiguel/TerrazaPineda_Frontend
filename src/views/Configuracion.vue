@@ -171,6 +171,28 @@
               </p>
             </div>
           </section>
+
+          <!-- Google -->
+          <section class="p-4 bg-white sm:p-6 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-50 flex-shrink-0">
+                <i class="text-primary-500 fa-brands fa-google" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-gray-800">Reseñas en Google</h2>
+                <p class="text-sm text-gray-600 mt-0.5">Después de calificar su evento, el cliente ve un botón para publicarlo también en Google</p>
+              </div>
+            </div>
+            <label for="config-google_review_url" class="block mb-1.5 text-sm font-semibold text-gray-700">Enlace para opinar</label>
+            <input
+              id="config-google_review_url" v-model.trim="form.google_review_url"
+              type="url" inputmode="url" placeholder="https://g.page/r/.../review" autocomplete="off"
+              class="p-3 w-full text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            />
+            <p class="mt-2 text-sm text-gray-600">
+              Busca tu negocio en Google con tu cuenta, toca “Pedir opiniones” y pega aquí el enlace. Sin él, el botón no aparece.
+            </p>
+          </section>
         </div>
       </div>
     </div><!-- end md:ml-64 -->
@@ -217,6 +239,7 @@ const emptyForm = () => ({
   date_change_notice_days: 21,
   cancellation_refund_threshold_days: 45,
   cancellation_refund_percent: 50,
+  google_review_url: '',
 })
 
 const form = ref(emptyForm())
@@ -254,6 +277,7 @@ onMounted(async () => {
       date_change_notice_days: parseInt(res.data.date_change_notice_days ?? 21, 10),
       cancellation_refund_threshold_days: parseInt(res.data.cancellation_refund_threshold_days ?? 45, 10),
       cancellation_refund_percent: parseFloat(res.data.cancellation_refund_percent ?? 50),
+      google_review_url: res.data.google_review_url ?? '',
     }
     form.value = { ...loaded }
     originalForm.value = { ...loaded }
@@ -273,7 +297,7 @@ const save = async () => {
     toast.success('Configuración guardada correctamente.')
     venueConfigStore.fetchConfig(true)
   } catch (e) {
-    toast.error('Error al guardar. Verifica los valores e intenta de nuevo.')
+    toast.error(e.response?.data?.google_review_url?.[0] || 'Error al guardar. Verifica los valores e intenta de nuevo.')
   } finally {
     saving.value = false
   }

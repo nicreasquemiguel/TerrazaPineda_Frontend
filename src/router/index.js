@@ -122,6 +122,12 @@ const routes = [
     meta: { title: 'Tu Reserva' }
   },
   {
+    path: '/invitacion/:token',
+    name: 'Invitacion',
+    component: () => import('@/views/Invitation.vue'),
+    meta: { title: 'Invitación' }
+  },
+  {
     path: '/auth/forgot-password',
     name: 'ForgotPassword',
     component: ForgotPassword,

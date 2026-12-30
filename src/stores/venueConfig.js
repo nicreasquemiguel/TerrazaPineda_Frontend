@@ -33,6 +33,7 @@ export const useVenueConfigStore = defineStore('venueConfig', () => {
   const dateChangeNoticeDays = ref(21)
   const cancellationRefundThresholdDays = ref(45)
   const cancellationRefundPercent = ref(50)
+  const googleReviewUrl = ref('') // where clients can leave a review on Google
   const loaded = ref(false)
   let loadingPromise = null
 
@@ -56,6 +57,7 @@ export const useVenueConfigStore = defineStore('venueConfig', () => {
         if (data.cancellation_refund_percent !== undefined && data.cancellation_refund_percent !== null) {
           cancellationRefundPercent.value = parseFloat(data.cancellation_refund_percent)
         }
+        googleReviewUrl.value = data.google_review_url || ''
         loaded.value = true
       })
       .catch((err) => {
@@ -70,7 +72,7 @@ export const useVenueConfigStore = defineStore('venueConfig', () => {
 
   return {
     openTime, closeTime, minimumDeposit,
-    dateChangeNoticeDays, cancellationRefundThresholdDays, cancellationRefundPercent,
+    dateChangeNoticeDays, cancellationRefundThresholdDays, cancellationRefundPercent, googleReviewUrl,
     loaded, fetchConfig,
   }
 })

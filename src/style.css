@@ -45,6 +45,11 @@
     @apply btn border-primary-600 bg-white text-primary-700 hover:bg-primary-50;
   }
 
+  /* The secondary button on a dark background */
+  .btn-on-dark {
+    @apply btn bg-white/10 text-white hover:bg-white/20;
+  }
+
   /* Highlighted word in a page title */
   .text-brand {
     @apply text-accent-600;

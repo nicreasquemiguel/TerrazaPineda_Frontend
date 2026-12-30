@@ -17,9 +17,14 @@
 
       <template v-if="!staff">
         <p v-if="!due || deposit" class="mt-4 font-semibold text-gray-900">{{ nextStep(booking) }}</p>
-        <a v-if="!isClosed(booking) && booking.status !== 'finalizado'" :href="MAPS_URL" target="_blank" rel="noopener" class="inline-flex gap-2 items-center mt-1 font-semibold underline text-primary-700 underline-offset-4 min-h-[44px] hover:text-primary-900">
-          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>Cómo llegar
-        </a>
+        <div v-if="!isClosed(booking) && booking.status !== 'finalizado'" class="flex flex-wrap gap-x-5 gap-y-2 items-center mt-2">
+          <button v-if="canInvite(booking)" type="button" class="btn-secondary" @click="emit('share')">
+            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>Compartir invitación
+          </button>
+          <a :href="MAPS_URL" target="_blank" rel="noopener" class="inline-flex gap-2 items-center font-semibold underline text-primary-700 underline-offset-4 min-h-[44px] hover:text-primary-900">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>Cómo llegar
+          </a>
+        </div>
       </template>
 
       <p v-if="reason" class="mt-1 text-gray-700">Motivo: {{ reason }}</p>
@@ -33,9 +38,14 @@
       <!-- Staff: approve or reject a request -->
       <slot />
 
-      <div v-if="staff && phone" class="grid grid-cols-2 gap-3 mt-4 sm:flex">
-        <a :href="whatsappLink(phone)" target="_blank" rel="noopener" class="btn-secondary"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
-        <a :href="`tel:${phone.replace(/[^\d+]/g, '')}`" class="btn-secondary"><i class="fa-solid fa-phone" aria-hidden="true"></i>Llamar</a>
+      <div v-if="staff && (phone || canInvite(booking))" class="grid grid-cols-2 gap-3 mt-4 sm:flex sm:flex-wrap">
+        <template v-if="phone">
+          <a :href="whatsappLink(phone)" target="_blank" rel="noopener" class="btn-secondary"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+          <a :href="`tel:${phone.replace(/[^\d+]/g, '')}`" class="btn-secondary"><i class="fa-solid fa-phone" aria-hidden="true"></i>Llamar</a>
+        </template>
+        <button v-if="canInvite(booking)" type="button" class="col-span-2 btn-secondary" @click="emit('share')">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>Compartir invitación
+        </button>
       </div>
     </div>
 
@@ -65,7 +75,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatTimeAmPm } from '@/stores/venueConfig'
-import { amountDue, bookingLabel, daysUntil, depositToReserve, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
+import { amountDue, bookingLabel, canInvite, countdownText, daysUntil, depositToReserve, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
 import { MAPS_URL, WHATSAPP_PHONE, clientPhone, whatsappLink } from '@/utils/contact'
 import { formatMoney } from '@/utils/money'
 
@@ -75,7 +85,7 @@ const props = defineProps({
   minimumDeposit: { type: Number, default: 0 },
   staff: { type: Boolean, default: false },
 })
-const emit = defineEmits(['pay', 'review'])
+const emit = defineEmits(['pay', 'review', 'share'])
 
 const total = computed(() => Number(props.booking.total_price) || 0)
 const paid = computed(() => Number(props.booking.advance_paid) || 0)
@@ -96,11 +106,8 @@ const money = computed(() => {
   return { label: props.booking.status === 'solicitud' ? 'Precio total' : 'Pagado por completo', amount: total.value }
 })
 
-const countdown = computed(() => {
-  const days = daysUntil(props.booking)
-  if (days < 0 || isClosed(props.booking) || props.booking.status === 'finalizado') return ''
-  return days === 0 ? 'Es hoy' : days === 1 ? 'Es mañana' : `Faltan ${days} días`
-})
+const countdown = computed(() =>
+  isClosed(props.booking) || props.booking.status === 'finalizado' ? '' : countdownText(daysUntil(props.booking)))
 
 const time = (datetime) => formatTimeAmPm(datetime.slice(11, 16))
 const hours = computed(() => `${time(props.booking.start_datetime)} a ${time(props.booking.end_datetime)}`)

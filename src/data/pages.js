@@ -48,3 +48,10 @@ export const CLAIM_PAGE = {
   image: 'reserva.jpg',
   alt: POOL.alt,
 }
+
+// An invitation whose details could not be read in time. See netlify/edge-functions/invitation.js
+export const INVITATION_PAGE = {
+  title: 'Tienes una invitación',
+  description: 'Mira la fecha, la hora y cómo llegar a Terraza Pineda, en Zapopan.',
+  ...POOL,
+}
