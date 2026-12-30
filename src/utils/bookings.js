@@ -47,6 +47,10 @@ export function eventDay(b, year) {
 }
 
 // What the client has to do, or wait for
+// What the first payment has to be to reserve the date. 0 once something is paid or when it is the whole price
+export const depositToReserve = (b, minimum) =>
+  ['solicitud', 'aceptacion'].includes(b.status) && !(Number(b.advance_paid) > 0) && minimum < Number(b.total_price) ? minimum : 0
+
 export function nextStep(b) {
   const due = amountDue(b)
   if (b.status === 'solicitud') return 'La estamos revisando. Te avisamos en cuanto la confirmemos.'

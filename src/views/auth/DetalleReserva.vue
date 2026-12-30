@@ -63,7 +63,7 @@
           <!-- Payment methods -->
           <section v-if="canPay" id="pagar" class="p-5 bg-white rounded-2xl border border-gray-200 shadow-sm scroll-mt-20">
             <h2 class="text-lg font-bold text-gray-900">{{ isStaff ? 'Registrar un pago' : 'Elige cómo pagar' }}</h2>
-            <p class="mb-4 text-gray-700">{{ isStaff ? 'Falta cobrar' : 'Te falta pagar' }} <strong>{{ formatMoney(remainingAmount) }}</strong>.</p>
+            <p class="mb-4 text-gray-700">{{ isStaff ? 'Falta cobrar' : 'Te falta pagar' }} <strong>{{ formatMoney(remainingAmount) }}</strong>.<template v-if="toReserve">{{ isStaff ? ' El mínimo para apartar la fecha es' : ' Puedes apartar tu fecha con' }} <strong>{{ formatMoney(toReserve) }}</strong>{{ isStaff ? '' : ' y pagar el resto después' }}.</template></p>
             <div class="space-y-3">
               <!-- Stripe Payment Accordion -->
               <div class="overflow-hidden bg-white rounded-xl border border-gray-200">
@@ -841,7 +841,7 @@ import OptionsDialog from '@/components/event/OptionsDialog.vue'
 import PaymentHistory from '@/components/event/PaymentHistory.vue'
 import PillChoice from '@/components/event/PillChoice.vue'
 import TextDialog from '@/components/event/TextDialog.vue'
-import { amountDue, bookingLabel, daysUntil, eventDay, isClosed, isImported } from '@/utils/bookings'
+import { amountDue, bookingLabel, daysUntil, depositToReserve, eventDay, isClosed, isImported } from '@/utils/bookings'
 import { WHATSAPP_PHONE, whatsappLink } from '@/utils/contact'
 import { isAdmin } from '@/utils/roles'
 import { formatMoney } from '@/utils/money'
@@ -1013,6 +1013,7 @@ const refundRule = computed(() => daysUntilEvent.value > cancellationRefundThres
 // A client's first payment has to cover the deposit that reserves the date; staff record whatever they received
 const minimumPayment = computed(() =>
   isStaff.value || parseFloat(event.value?.advance_paid) > 0 ? 0 : Math.min(minimumDeposit.value, remainingAmount.value))
+const toReserve = computed(() => depositToReserve(event.value, minimumDeposit.value))
 const canPay = computed(() =>
   remainingAmount.value > 0 &&
   ['aceptacion', 'apartado', 'liquidado', 'liquidado_entregado', 'entregado'].includes(event.value.status))

@@ -48,6 +48,9 @@
         </div>
         <p class="mt-2 text-gray-700">Pagado: {{ formatMoney(paid) }} de {{ formatMoney(total) }}</p>
       </template>
+      <p v-if="toReserve && !deposit" class="mt-2 text-gray-700">
+        {{ staff ? 'Mínimo para apartar:' : 'Cuando la aceptemos, apartas tu fecha con' }} <strong class="text-gray-900">{{ formatMoney(toReserve) }}</strong>{{ staff ? '' : '.' }}
+      </p>
       <p v-if="pending" class="mt-2 font-semibold text-accent-700">
         {{ staff ? `Hay ${formatMoney(pending)} por revisar.` : `Tu pago de ${formatMoney(pending)} está en revisión.` }}
         <button v-if="staff" type="button" class="font-semibold underline min-h-[44px] underline-offset-4" @click="emit('review')">Revisar</button>
@@ -62,7 +65,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatTimeAmPm } from '@/stores/venueConfig'
-import { amountDue, bookingLabel, daysUntil, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
+import { amountDue, bookingLabel, daysUntil, depositToReserve, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
 import { MAPS_URL, WHATSAPP_PHONE, clientPhone, whatsappLink } from '@/utils/contact'
 import { formatMoney } from '@/utils/money'
 
@@ -83,6 +86,8 @@ const reason = computed(() => props.booking.cancellation_reason || props.booking
 
 // The first payment reserves the date, so clients see that amount and not the whole price
 const deposit = computed(() => !props.staff && !paid.value && due.value > props.minimumDeposit ? props.minimumDeposit : 0)
+// The same amount for staff, and for clients whose request is still waiting
+const toReserve = computed(() => depositToReserve(props.booking, props.minimumDeposit))
 
 const money = computed(() => {
   if (isClosed(props.booking)) return paid.value ? { label: 'Pagado', amount: paid.value } : null
