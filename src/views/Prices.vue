@@ -28,6 +28,10 @@
           <div>
             <p class="text-xl font-extrabold tracking-tight sm:text-2xl">{{ WEEKDAY_PROMO.title }}</p>
             <p>{{ WEEKDAY_PROMO.note }}</p>
+            <a :href="WEEKDAY_PROMO.askUrl" target="_blank" rel="noopener" class="inline-flex gap-2 items-center font-semibold underline min-h-[44px] underline-offset-4 hover:no-underline">
+              <Icon icon="mdi:whatsapp" class="w-5 h-5 shrink-0" aria-hidden="true" />
+              {{ WEEKDAY_PROMO.ask }}
+            </a>
           </div>
         </div>
         <p v-if="paquetesLoading" class="text-gray-600">Cargando paquetes...</p>
