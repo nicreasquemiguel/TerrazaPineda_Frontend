@@ -600,9 +600,9 @@
                     <div v-if="log.old_status && log.new_status && log.old_status !== log.new_status" class="mt-1.5">
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs sm:text-xs font-semibold rounded-full"
                         :class="getLogActionClass(log.action)">
-                        {{ formatStatus(log.old_status) }}
+                        {{ statusLabel(log.old_status) }}
                         <i aria-hidden="true" class="fa-solid fa-arrow-right text-[8px]"></i>
-                        {{ formatStatus(log.new_status) }}
+                        {{ statusLabel(log.new_status) }}
                       </span>
                     </div>
 
@@ -611,7 +611,7 @@
                       <li v-for="change in log.metadata.changes" :key="change"
                         class="flex items-start gap-1.5 text-xs sm:text-xs text-gray-500">
                         <span class="flex-shrink-0 text-emerald-400 mt-px">•</span>
-                        <span class="break-all">{{ change }}</span>
+                        <span class="min-w-0 break-words">{{ change }}</span>
                       </li>
                     </ul>
                   </div>
@@ -690,7 +690,7 @@ import InviteCard from '@/components/event/InviteCard.vue'
 import ShareCard from '@/components/event/ShareCard.vue'
 import ShareMessage from '@/components/event/ShareMessage.vue'
 import TextDialog from '@/components/event/TextDialog.vue'
-import { amountDue, bookingLabel, canInvite, daysUntil, depositToReserve, eventDay, isClosed, isImported } from '@/utils/bookings'
+import { amountDue, bookingLabel, canInvite, daysUntil, depositToReserve, eventDay, isClosed, isImported, statusLabel } from '@/utils/bookings'
 import { SITE } from '@/data/pages'
 import { WHATSAPP_PHONE, whatsappLink } from '@/utils/contact'
 import { isAdmin } from '@/utils/roles'
@@ -1445,11 +1445,6 @@ const getLogIcon = (action) => {
     review_requested: 'fa-solid fa-star text-indigo-600',
   }
   return icons[action] || 'fa-solid fa-circle text-gray-400'
-}
-
-const formatStatus = (status) => {
-  if (!status) return ''
-  return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 }
 
 const approveBooking = async () => {
