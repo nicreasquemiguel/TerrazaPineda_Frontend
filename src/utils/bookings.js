@@ -41,13 +41,19 @@ export function amountDue(b) {
 export const daysUntil = (b) =>
   Math.round((parseDay(b.start_datetime.slice(0, 10)) - parseDay(toDateString(new Date()))) / 86400000)
 
+// Its day has passed and, if the party went on after midnight, it has ended too
+export const isOver = (b) => daysUntil(b) < 0 && Date.parse(b.end_datetime) < Date.now()
+
 // A reserved date that hasn't passed, so there is a party to invite people to
 export const canInvite = (b) =>
-  ['apartado', 'liquidado', 'liquidado_entregado', 'entregado'].includes(b.status) && daysUntil(b) >= 0
+  ['apartado', 'liquidado', 'liquidado_entregado', 'entregado'].includes(b.status) && !isOver(b)
 
-// How long until the event. Nothing once it has passed
-export const countdownText = (days) =>
-  days < 0 ? '' : days === 0 ? 'Es hoy' : days === 1 ? 'Es mañana' : `Faltan ${days} días`
+// How long until the event. Nothing once it is over
+export function countdownText(b) {
+  const days = daysUntil(b)
+  if (isOver(b)) return ''
+  return days <= 0 ? 'Es hoy' : days === 1 ? 'Es mañana' : `Faltan ${days} días`
+}
 
 // "sábado 2 de enero", with the year if asked
 export function eventDay(b, year) {

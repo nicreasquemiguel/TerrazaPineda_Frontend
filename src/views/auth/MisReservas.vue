@@ -53,7 +53,7 @@ import TpLoader from '@/components/TpLoader.vue'
 import TpMark from '@/components/TpMark.vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
-import { daysUntil, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
+import { eventDay, isClosed, isOver, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
 import { formatMoney } from '@/utils/money'
 
 const authStore = useAuthStore()
@@ -64,7 +64,7 @@ const { data: bookings, isLoading, refetch } = useQuery({
   queryFn: async () => (await api.get('/api/bookings/bookings/?page_size=500')).data.results,
 })
 
-const isAhead = (b) => daysUntil(b) >= 0 && !isClosed(b) && b.status !== 'finalizado'
+const isAhead = (b) => !isOver(b) && !isClosed(b) && b.status !== 'finalizado'
 
 const groups = computed(() => {
   const all = bookings.value || []

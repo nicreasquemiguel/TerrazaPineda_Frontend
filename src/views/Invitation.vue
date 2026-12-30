@@ -66,7 +66,7 @@ import HeroBackground from '@/components/HeroBackground.vue'
 import TpMark from '@/components/TpMark.vue'
 import api from '@/services/api'
 import { formatTimeAmPm } from '@/stores/venueConfig'
-import { countdownText, daysUntil, eventDay } from '@/utils/bookings'
+import { countdownText, eventDay } from '@/utils/bookings'
 import { MAPS_URL } from '@/utils/contact'
 import { plural } from '@/utils/text'
 
@@ -75,9 +75,9 @@ const party = ref(null)
 const loading = ref(true)
 const missing = ref(false)
 
-const event = computed(() => ({ start_datetime: party.value.date }))
+const event = computed(() => ({ start_datetime: party.value.date, end_datetime: party.value.ends || party.value.date }))
 const day = computed(() => eventDay(event.value, 'numeric'))
-const countdown = computed(() => countdownText(daysUntil(event.value)) || 'Esta fiesta ya pasó')
+const countdown = computed(() => countdownText(event.value) || 'Esta fiesta ya pasó')
 
 async function load() {
   loading.value = true

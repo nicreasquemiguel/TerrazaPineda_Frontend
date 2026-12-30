@@ -75,7 +75,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatTimeAmPm } from '@/stores/venueConfig'
-import { amountDue, bookingLabel, canInvite, countdownText, daysUntil, depositToReserve, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
+import { amountDue, bookingLabel, canInvite, countdownText, depositToReserve, eventDay, isClosed, nextStep, statusBadge, statusLabel } from '@/utils/bookings'
 import { MAPS_URL, WHATSAPP_PHONE, clientPhone, whatsappLink } from '@/utils/contact'
 import { formatMoney } from '@/utils/money'
 
@@ -107,7 +107,7 @@ const money = computed(() => {
 })
 
 const countdown = computed(() =>
-  isClosed(props.booking) || props.booking.status === 'finalizado' ? '' : countdownText(daysUntil(props.booking)))
+  isClosed(props.booking) || props.booking.status === 'finalizado' ? '' : countdownText(props.booking))
 
 const time = (datetime) => formatTimeAmPm(datetime.slice(11, 16))
 const hours = computed(() => `${time(props.booking.start_datetime)} a ${time(props.booking.end_datetime)}`)
