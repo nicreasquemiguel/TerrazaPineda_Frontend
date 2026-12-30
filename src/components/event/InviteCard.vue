@@ -77,7 +77,7 @@ const day = computed(() => eventDay(props.booking, 'numeric'))
 const phone = computed(() => (props.staff ? clientPhone(props.booking) : ''))
 const message = computed(() => [
   `🎉 ${invitation.value.title}`,
-  `📅 ${day.value.replace(/^./, (letter) => letter.toUpperCase())}, ${formatTimeAmPm(invitation.value.starts_at || props.booking.start_datetime.slice(11, 16))}`,
+  `⏰ ${day.value.replace(/^./, (letter) => letter.toUpperCase())}, ${formatTimeAmPm(invitation.value.starts_at || props.booking.start_datetime.slice(11, 16))}`,
   `📍 Terraza Pineda, ${VENUE_ADDRESS}`,
   `Mira la invitación: ${SITE}/invitacion/${invitation.value.token}`,
 ].join('\n'))
