@@ -8,6 +8,7 @@
         <p class="mx-auto max-w-2xl text-lg text-center text-gray-600">
           Descubre la belleza y el ambiente único de Terraza Pineda a través de nuestras fotos
         </p>
+        <div class="mt-5 text-center"><ShareButton page="/fotos">Compartir fotos</ShareButton></div>
       </div>
     </div>
 
@@ -101,6 +102,7 @@
 </template>
 
 <script setup>
+import ShareButton from '@/components/ShareButton.vue'
 import TpMark from '@/components/TpMark.vue'
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { terrazaPhotos as fotos } from '@/assets/terraza/photos'

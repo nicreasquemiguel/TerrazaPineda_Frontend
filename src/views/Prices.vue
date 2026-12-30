@@ -45,8 +45,9 @@
               <div class="text-gray-700">{{ paquete.n_people }} personas</div>
             </div>
           </div>
-          <div class="mt-8">
-            <router-link to="/reservar" class="px-8 w-full sm:w-auto text-lg btn-primary min-h-[52px]">Elegir fecha y paquete</router-link>
+          <div class="flex flex-col gap-3 mt-8 sm:flex-row">
+            <router-link to="/reservar" class="px-8 text-lg btn-primary min-h-[52px]">Elegir fecha y paquete</router-link>
+            <ShareButton page="/precios" class="px-8 text-lg min-h-[52px]">Compartir precios</ShareButton>
           </div>
         </template>
       </div>
@@ -105,6 +106,7 @@ import { Icon } from '@iconify/vue'
 import { ref, computed, onMounted } from 'vue'
 import api from '@/services/api'
 import HeroBackground from '@/components/HeroBackground.vue'
+import ShareButton from '@/components/ShareButton.vue'
 import PhotoCarousel from '@/components/PhotoCarousel.vue'
 import { terrazaPhotos } from '@/assets/terraza/photos'
 import { useVenueConfigStore, formatTimeAmPm } from '@/stores/venueConfig'

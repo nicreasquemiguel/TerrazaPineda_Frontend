@@ -2,6 +2,15 @@
 /icons/apple-touch-icon.png           /apple-touch-icon.png   200
 /apple-touch-icon-precomposed.png     /apple-touch-icon.png   200
 
+# A short link to Google Maps, for invitations
+/mapa   https://www.google.com/maps/search/?api=1&query=Terraza+Pineda,+Privada+Bugambilias+443,+Vicente+Guerrero,+45134+Zapopan,+Jal.   302
+
+# Another address of the questions
+/faq   /preguntas-frecuentes.html   200
+
+# The link staff send to clients has its own preview
+/vincular/*   /vincular.html   200
+
 # SPA redirects - all routes go to index.html
 /*    /index.html   200
 

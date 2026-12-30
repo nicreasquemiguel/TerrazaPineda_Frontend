@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
+import pagePreviews from './vite-page-previews.js'
 
 export default defineConfig({
     assetsInclude: ['**/*.HEIC'],
-  plugins: [vue()],
+  plugins: [vue(), pagePreviews()],
   // Drop console.log from production builds: several log customer and payment data
   esbuild: { pure: ['console.log'] },
   define: {
